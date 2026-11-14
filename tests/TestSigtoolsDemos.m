@@ -1,4 +1,4 @@
-classdef TestSigtoolsDemos < matlab.unittest.TestCase
+classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
 %TESTSIGTOOLSDEMOS  Every imported sigtools demo runs from demos/ after setup.
 %
 %   DESCRIPTION

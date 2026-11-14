@@ -42,19 +42,6 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
         tc.verifyLessThan(std(est), 0.05);                % low scatter
     end
 
-    function arma21RecoveryMultiSeed(tc)
-        phi = [0.5 -0.3]; th = 0.4; nrep = 10;
-        A = zeros(nrep,2); M = zeros(nrep,1);
-        for r = 1:nrep
-            rng(600 + r);
-            x = local_simARMA(phi, th, 4000);
-            m = timeSeriesPreparation.tsmodels.tsFitArima(x, 2, 0, 1);
-            A(r,:) = m.ar; M(r) = m.ma(1);
-        end
-        tc.verifyEqual(mean(A,1), phi, 'AbsTol', 0.04);
-        tc.verifyEqual(mean(M),  th,  'AbsTol', 0.05);
-    end
-
     % ---- standard errors are calibrated (true value within ~k*SE) ------
     function seCoversTruth(tc)
         % Fraction of 95% Wald intervals covering the truth ~ 0.95.
@@ -204,6 +191,24 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
         tc.verifyLessThan(max(abs(roots([1 -m.ar]))), 1.0);
     end
 
+    end
+
+    methods (Test, TestTags = {'reference', 'extended'})
+    % 'extended': a slow statistical recovery study (> 60 s on A8, 2026-11-14),
+    % run by the extended suite, not on every pull request.
+
+    function arma21RecoveryMultiSeed(tc)
+        phi = [0.5 -0.3]; th = 0.4; nrep = 10;
+        A = zeros(nrep,2); M = zeros(nrep,1);
+        for r = 1:nrep
+            rng(600 + r);
+            x = local_simARMA(phi, th, 4000);
+            m = timeSeriesPreparation.tsmodels.tsFitArima(x, 2, 0, 1);
+            A(r,:) = m.ar; M(r) = m.ma(1);
+        end
+        tc.verifyEqual(mean(A,1), phi, 'AbsTol', 0.04);
+        tc.verifyEqual(mean(M),  th,  'AbsTol', 0.05);
+    end
     end
 end
 

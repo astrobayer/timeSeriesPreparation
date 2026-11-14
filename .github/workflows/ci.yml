@@ -44,14 +44,20 @@
 name: ci
 
 on:
-  # push limited to main: an unrestricted push next to pull_request fires
-  # both events for every commit on a branch with an open PR (measured in
-  # gracefoReading), and the second run queues behind the first on the one
-  # self-hosted runner.
-  push:
-    branches: [main]
+  # No push trigger: main takes changes only through pull requests whose
+  # required checks are strict (the branch contains the latest main), so a
+  # run after the merge would test the same tree again and occupy A8.
+  # Re-run main by hand with workflow_dispatch when needed (2026-11-14).
   pull_request:
   workflow_dispatch:
+    inputs:
+      extended:
+        description: >-
+          Run the EXTENDED suite instead of the unit suite: the benchmarks
+          (tag speed) and the one-time verifications and slow studies (tag
+          extended). Pull requests run the unit suite only (2026-11-14).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -120,7 +126,7 @@ jobs:
       - name: MATLAB gate
         uses: matlab-actions/run-command@bfa857648f4895aa98a446fe41c85e0788421ed5 # v3
         with:
-          command: timeSeriesPreparationCiGate
+          command: timeSeriesPreparationCiGate(Suite = "${{ inputs.extended && 'extended' || 'unit' }}")
 
       - name: Publish test report and coverage
         if: always()

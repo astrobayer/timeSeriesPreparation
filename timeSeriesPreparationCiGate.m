@@ -29,6 +29,15 @@ function results = timeSeriesPreparationCiGate(options)
 %                                            +timeSeriesPreparation.
 %     SearchDatabase  (1,1) logical  [true]  Build the help search database
 %                                            with html/buildSearchDatabase.m.
+%     Suite           (1,1) string   ["unit"] Which tests run (2026-11-14):
+%                                            "unit" every test WITHOUT the
+%                                            tags 'speed' and 'extended' - the
+%                                            pull-request gate; "extended"
+%                                            only the tests WITH one of them
+%                                            (benchmarks, one-time
+%                                            verifications, slow studies) -
+%                                            the CI workflow's manual
+%                                            'extended' run; "all" both.
 %
 %   OUTPUTS
 %     results  (1,:) matlab.unittest.TestResult   -   One element per test,
@@ -44,11 +53,13 @@ function results = timeSeriesPreparationCiGate(options)
 %       timeSeriesPreparation:timeSeriesPreparationCiGate:failed - at least
 %           one test failed.
 %       timeSeriesPreparation:timeSeriesPreparationCiGate:empty - the tests
-%           folder yields no test.
+%           folder yields no test, or the chosen Suite selects none.
 %
 %   EXAMPLE
 %     % Exactly what the CI job runs:
 %     %   matlab -batch timeSeriesPreparationCiGate
+%     % The benchmarks and one-time verifications, as the manual CI run does:
+%     %   timeSeriesPreparationCiGate(Suite = "extended")
 %     % A quick local run without coverage and search database:
 %     %   results = timeSeriesPreparationCiGate(Coverage = false, SearchDatabase = false);
 %
@@ -70,6 +81,7 @@ function results = timeSeriesPreparationCiGate(options)
         options.OutputDir (1,1) string = ""
         options.Coverage (1,1) logical = true
         options.SearchDatabase (1,1) logical = true
+        options.Suite (1,1) string {mustBeMember(options.Suite, ["unit" "extended" "all"])} = "unit"
     end
 
     import matlab.unittest.TestRunner
@@ -101,9 +113,17 @@ function results = timeSeriesPreparationCiGate(options)
     if ~isfolder(outDir), mkdir(outDir); end
 
     suite = TestSuite.fromFolder(char(testsFolder), "IncludingSubfolders", true);
+    % The pull-request gate runs the unit tests; benchmarks ('speed') and
+    % one-time verifications and slow studies ('extended') run on demand.
+    slow = arrayfun(@(s) any(ismember(s.Tags, ["speed" "extended"])), suite);
+    switch options.Suite
+        case "unit",     suite = suite(~slow);
+        case "extended", suite = suite(slow);
+    end
+    fprintf("suite: %s (%d tests)\n", options.Suite, numel(suite));
     if isempty(suite)
         error("timeSeriesPreparation:timeSeriesPreparationCiGate:empty", ...
-            "No test found in %s.", testsFolder);
+            "No test found in %s for Suite ""%s"".", testsFolder, options.Suite);
     end
 
     runner = TestRunner.withTextOutput;

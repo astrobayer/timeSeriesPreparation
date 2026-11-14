@@ -112,15 +112,6 @@ classdef tsmodelsTest < matlab.unittest.TestCase
         tc.verifyEqual(m.logL, ll, 'AbsTol', 1e-6);
     end
 
-    % -------------------------------------------------- order selection
-    function autoSelectsTrueOrder(tc)
-        rng(114);
-        phi = [0.6; -0.25]; x = local_simAR(phi, 3000);
-        best = timeSeriesPreparation.tsmodels.tsAutoArima(x, 3, 2, 0, 'Criterion', 'bic');
-        tc.verifyGreaterThanOrEqual(best.p, 2);
-        tc.verifyLessThanOrEqual(best.q, 1);
-    end
-
     % ------------------------------------------------------- forecasting
     function forecastAR1MeanRevert(tc)
         rng(115);
@@ -162,22 +153,6 @@ classdef tsmodelsTest < matlab.unittest.TestCase
         sol = L \ xo;
         ll  = -0.5*(mm*log(2*pi) + 2*sum(log(diag(L))) + sol'*sol);
         tc.verifyEqual(m.logL, ll, 'AbsTol', 1e-4);
-    end
-
-    function higherOrderRecovery(tc)
-        % ARMA(3,2): the reparametrised multi-start optimiser should recover
-        % the mean coefficients across several seeds (the old single-start
-        % fminsearch was unreliable here).
-        truePhi = [0.3; 0.2; -0.15]; trueTh = [0.4; -0.2];
-        arEst = zeros(3, 6); maEst = zeros(2, 6);
-        for r = 1:6
-            rng(300 + r);
-            x = local_simARMA(truePhi, trueTh, 3000);
-            m = timeSeriesPreparation.tsmodels.tsFitArima(x, 3, 0, 2);
-            arEst(:, r) = m.ar(:); maEst(:, r) = m.ma(:);
-        end
-        tc.verifyEqual(mean(arEst, 2), truePhi, 'AbsTol', 0.12);
-        tc.verifyEqual(mean(maEst, 2), trueTh,  'AbsTol', 0.15);
     end
 
     function seCoversTruth(tc)
@@ -380,6 +355,36 @@ classdef tsmodelsTest < matlab.unittest.TestCase
         tc.verifyEqual(pac(1), phi, 'AbsTol', 0.08);
     end
 
+    end
+
+    methods (Test, TestTags = {'reference', 'extended'})
+    % 'extended': a slow statistical recovery study (> 60 s on A8, 2026-11-14),
+    % run by the extended suite, not on every pull request.
+
+    % -------------------------------------------------- order selection
+    function autoSelectsTrueOrder(tc)
+        rng(114);
+        phi = [0.6; -0.25]; x = local_simAR(phi, 3000);
+        best = timeSeriesPreparation.tsmodels.tsAutoArima(x, 3, 2, 0, 'Criterion', 'bic');
+        tc.verifyGreaterThanOrEqual(best.p, 2);
+        tc.verifyLessThanOrEqual(best.q, 1);
+    end
+
+    function higherOrderRecovery(tc)
+        % ARMA(3,2): the reparametrised multi-start optimiser should recover
+        % the mean coefficients across several seeds (the old single-start
+        % fminsearch was unreliable here).
+        truePhi = [0.3; 0.2; -0.15]; trueTh = [0.4; -0.2];
+        arEst = zeros(3, 6); maEst = zeros(2, 6);
+        for r = 1:6
+            rng(300 + r);
+            x = local_simARMA(truePhi, trueTh, 3000);
+            m = timeSeriesPreparation.tsmodels.tsFitArima(x, 3, 0, 2);
+            arEst(:, r) = m.ar(:); maEst(:, r) = m.ma(:);
+        end
+        tc.verifyEqual(mean(arEst, 2), truePhi, 'AbsTol', 0.12);
+        tc.verifyEqual(mean(maEst, 2), trueTh,  'AbsTol', 0.15);
+    end
     end
 end
 

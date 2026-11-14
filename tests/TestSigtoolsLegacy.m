@@ -1,4 +1,4 @@
-classdef TestSigtoolsLegacy < matlab.unittest.TestCase
+classdef (TestTags = {'extended'}) TestSigtoolsLegacy < matlab.unittest.TestCase
 %TESTSIGTOOLSLEGACY  sigtools' legacy function-based suite, one counted test per case.
 %
 %   DESCRIPTION
