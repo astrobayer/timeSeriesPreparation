@@ -3,6 +3,28 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## Unreleased
+
+The pull-request gate runs the unit tests only (the owner's decision,
+2026-11-14). The A8 runs of that day measured the suite at 37 minutes, of
+which 30 were 76 tests that are benchmarks or one-time checks; one of them,
+`TestQcEquivalence/screenTwofold`, took 679 s on its own.
+
+- **`timeSeriesPreparationCiGate(Suite = ...)`**: `"unit"` (default, what a
+  pull request runs) leaves out every test tagged `speed` or `extended`;
+  `"extended"` runs only those; `"all"` both.
+- **Scope tag `extended`** (`TestTagPolicy` allows it beside a category,
+  never alone; two planted tests): the X-05b port equivalence
+  `TestQcEquivalence`, the legacy import `TestSigtoolsLegacy`, the demo runs
+  `TestSigtoolsDemos`, the V-1 verification `TestCrnVerification`, and the
+  three statistical recovery studies over 60 s (`tsmodelsTest/
+  autoSelectsTrueOrder`, `higherOrderRecovery`,
+  `tsmodelsExtraTest/arma21RecoveryMultiSeed`). Categories unchanged.
+- **CI**: no run after the merge (no push trigger); a manual run with the
+  input `extended` runs the extended suite.
+- Predicted: unit 663 tests (670 of the 737 measured, minus 9 `speed`, plus 2
+  policy tests), extended 76.
+
 ## 1.6.0 — 2026-11-09
 
 The repository owns its test-data list (the owner's request, 2026-11-09).

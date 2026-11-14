@@ -1,4 +1,4 @@
-classdef TestCrnVerification < matlab.unittest.TestCase
+classdef (TestTags = {'extended'}) TestCrnVerification < matlab.unittest.TestCase
 %TESTCRNVERIFICATION  V-1: the CRN preset reproduces GRACE-FO ACT1B from ACT1A, epoch by epoch.
 %
 %   DESCRIPTION

@@ -7,7 +7,12 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %     allowed, so the gate's per-tag counts (timeSeriesPreparationCiGate) mean
 %     what the concept says. A test without a tag is invisible to every
 %     category count; a misspelt tag ("vectorization") is a category nobody
-%     counts. Both are findings. The check is fault-injected: planted classes
+%     counts. Both are findings. One SCOPE tag may stand beside the
+%     categories: 'extended' marks a test the pull-request gate does not run
+%     (one-time verifications and slow studies; timeSeriesPreparationCiGate
+%     Suite = "extended" runs them, 2026-11-14). It is never a category on its
+%     own, so a test tagged 'extended' alone is a finding too.
+%     The check is fault-injected: planted classes
 %     in a temporary folder must fire it, a healthy one must not.
 %     No folder is exempt. tests/qc/ was exempt from X-05 to X-05b: the
 %     ported NonGravForces suites spelled "vectorization", and X-05b
@@ -17,9 +22,10 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %
 %   COVERAGE
 %     contract    - the repository's own tests/ has no finding.
-%     robustness  - an untagged test, a misspelt tag and an unknown tag each
-%                   fire; a correctly tagged class stays silent; an untagged
-%                   test in an exempt folder stays silent.
+%     robustness  - an untagged test, a misspelt tag, an unknown tag and a
+%                   scope tag without a category each fire; a correctly
+%                   tagged class, with or without the scope tag, stays
+%                   silent; an untagged test in an exempt folder stays silent.
 %
 %   ---------------------------------------------------------------------
 %   timeSeriesPreparation v1.6.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
@@ -27,6 +33,8 @@ classdef TestTagPolicy < matlab.unittest.TestCase
     properties (Constant)
         Allowed = ["contract" "reference" "precision" "speed" ...
                    "robustness" "vectorisation" "metamorphic"]
+        % Tags that state WHERE a test runs, never WHAT it checks.
+        Scope = "extended"
         % Folders exempt from the policy, relative to tests/ (none since X-05b).
         Exempt = strings(1, 0)
     end
@@ -37,7 +45,7 @@ classdef TestTagPolicy < matlab.unittest.TestCase
             suite = matlab.unittest.TestSuite.fromFolder(folder, "IncludingSubfolders", true);
             testCase.verifyNotEmpty(suite);
             testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, ...
-                string(folder) + filesep + testCase.Exempt), ...
+                string(folder) + filesep + testCase.Exempt, testCase.Scope), ...
                 "Tests in tests/ violate the tag policy of CONCEPT 9.");
         end
     end
@@ -45,35 +53,47 @@ classdef TestTagPolicy < matlab.unittest.TestCase
     methods (Test, TestTags = {'robustness'})
         function untaggedTestFires(testCase)
             suite = plantedSuite(testCase, "TspPlantedUntagged", "");
-            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, strings(0, 1))), 1);
+            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, strings(0, 1), testCase.Scope)), 1);
         end
 
         function misspeltTagFires(testCase)
             suite = plantedSuite(testCase, "TspPlantedMisspelt", "'vectorization'");
-            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, strings(0, 1))), 1);
+            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, strings(0, 1), testCase.Scope)), 1);
         end
 
         function unknownTagBesideValidOneFires(testCase)
             suite = plantedSuite(testCase, "TspPlantedUnknown", "'contract','smoke'");
-            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, strings(0, 1))), 1);
+            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, strings(0, 1), testCase.Scope)), 1);
         end
 
         function exemptFolderIsSilent(testCase)
             suite = plantedSuite(testCase, "TspPlantedExempt", "");
             folder = string(suite(1).BaseFolder);
-            testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, folder));
+            testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, folder, testCase.Scope));
+        end
+
+        function scopeTagAloneFires(testCase)
+            suite = plantedSuite(testCase, "TspPlantedScopeOnly", "'extended'");
+            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, ...
+                strings(0, 1), testCase.Scope)), 1);
+        end
+
+        function scopeTagBesideCategoryIsSilent(testCase)
+            suite = plantedSuite(testCase, "TspPlantedScoped", "'reference','extended'");
+            testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, ...
+                strings(0, 1), testCase.Scope));
         end
 
         function healthyClassIsSilent(testCase)
             suite = plantedSuite(testCase, "TspPlantedHealthy", "'contract','metamorphic'");
-            testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, strings(0, 1)));
+            testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, strings(0, 1), testCase.Scope));
         end
     end
 end
 
-function findings = tagFindings(suite, allowed, exempt)
-% One string per test that has no tag or a tag outside the allowed set,
-% skipping tests whose folder is one of EXEMPT.
+function findings = tagFindings(suite, allowed, exempt, scope)
+% One string per test that has no category tag or a tag outside the allowed
+% categories and SCOPE tags, skipping tests whose folder is one of EXEMPT.
     findings = strings(0, 1);
     for k = 1:numel(suite)
         if any(strcmpi(string(suite(k).BaseFolder), string(exempt)))
@@ -82,9 +102,11 @@ function findings = tagFindings(suite, allowed, exempt)
         tags = string(suite(k).Tags);
         if isempty(tags)
             findings(end+1, 1) = suite(k).Name + ": no tag"; %#ok<AGROW>
-        elseif ~all(ismember(tags, allowed))
+        elseif ~all(ismember(tags, [allowed, scope]))
             findings(end+1, 1) = suite(k).Name + ": unknown tag " + ...
-                strjoin(tags(~ismember(tags, allowed)), ", "); %#ok<AGROW>
+                strjoin(tags(~ismember(tags, [allowed, scope])), ", "); %#ok<AGROW>
+        elseif ~any(ismember(tags, allowed))
+            findings(end+1, 1) = suite(k).Name + ": scope tag without a category"; %#ok<AGROW>
         end
     end
 end

@@ -1,4 +1,4 @@
-classdef TestQcEquivalence < matlab.unittest.TestCase
+classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
 %TESTQCEQUIVALENCE  X-05b's gate: +qc gives the frozen port's outputs, bit for bit.
 %
 %   DESCRIPTION
