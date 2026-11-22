@@ -1,36 +1,23 @@
 # Continuous integration for timeSeriesPreparation (X-00b).
 #
-# TWO JOBS, AND THEIR NAMES ARE THE REQUIRED CONTEXTS
-#   `audit` and `matlab` are the contexts GUIDE section 2 names for this
-#   repository. O-2 (HANDOVER) adds them to the `Main Protection` ruleset
-#   once this workflow has run once and created them. Renaming a job renames
-#   its context, so the names are fixed from here on.
+# TWO JOBS, AND THEIR CHECKS ARE THE REQUIRED CONTEXTS
+#   `audit` and `local / MATLAB local` (the second the organisation's shared
+#   local workflow since 2026-11-22, CI_GUIDE stage 2). Renaming a job
+#   renames its context.
 #
 # audit - ubuntu-latest, no MATLAB
 #   The shared static audit (ci-actions C-01) and the shared documentation
 #   generator in check mode (C-03). Both read .github/*.json. Runs first and
-#   needs nothing installed, so a broken help block never consumes the single
-#   self-hosted runner.
+#   needs nothing installed.
 #
-# matlab - the self-hosted Windows runner
+# local - astrobayer/ci-actions matlab-local, on the local runner
 #   Probe, then the gate (timeSeriesPreparationCiGate). gracefoReading is an
-#   OPTIONAL dependency (CONCEPT 3.1): it is checked out into
-#   deps/gracefoReading at its release tag when REFERENCE_READ_TOKEN is
-#   visible, so the "present" branch of the resolution is exercised; without
-#   the secret the step is skipped and the one test that needs it is counted
-#   incomplete, never silently passed.
-#   lsqvce is a TEST-ONLY dependency (CONCEPT 10.1 X-07, Q12): checked out
-#   into deps/lsqvce the same way, for the agreement test between the
-#   sigtools numerics and lsqvce's kernels. No toolbox function calls it.
-#   The DATAPOOL root on the runner reaches the tests as an environment
-#   variable. Since 1.5.2 (the owner's data pool rule, toolboxInstaller
-#   docs/DATA_POOL.md) tests/dataPoolRoot.m reads DATAPOOL first and
-#   READING_DATA_POOL only when DATAPOOL is unset or empty. This workflow
-#   sets only READING_DATA_POOL, from the organisation variable of that name
-#   (HANDOVER F 2026-09-19), so a DATAPOOL in the runner's own environment
-#   wins over it. The pool tests (D-9, X-12, V-4, X-13, X-17) count as
-#   incomplete when neither variable is set, never silently passed.
-#   Read-only: no test writes below it.
+#   OPTIONAL dependency (CONCEPT 3.1) and lsqvce a TEST-ONLY one (X-07, Q12),
+#   both checked out into deps/ at their release tags with
+#   REFERENCE_READ_TOKEN. The DATAPOOL root reaches the tests as
+#   READING_DATA_POOL from the organisation variable; tests/dataPoolRoot.m
+#   reads DATAPOOL first. The pool tests count as incomplete when neither is
+#   set, never silently passed. Read-only: no test writes below it.
 #
 # PINS
 #   ci-actions by immutable tag (its README: a moving tag would change this
@@ -62,10 +49,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   audit:
     name: audit
@@ -82,55 +65,21 @@ jobs:
         with:
           config: .github/matlab-docs.json
 
-  matlab:
-    name: matlab
-    runs-on: [self-hosted, Windows]
-    # 60: the gate took 27 min 7 s at X-05 PR-C (run 36033100696, 622 tests
-    # with the D-9 DATAPOOL reads) against the former 30 (HANDOVER O-6).
-    timeout-minutes: 60
-    env:
-      # A secret cannot be tested in a step's `if:` directly; its presence can.
-      HAVE_REFERENCE_TOKEN: ${{ secrets.REFERENCE_READ_TOKEN != '' }}
-      # The DATAPOOL root for the real-day tests; read-only. The fallback
-      # name: tests/dataPoolRoot.m reads DATAPOOL first, then this.
-      READING_DATA_POOL: ${{ vars.READING_DATA_POOL }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-      # timeout-minutes sits here, not in the action: the composite schema
-      # rejects the key on a step (ci-actions README, measured).
-      - uses: astrobayer/ci-actions/matlab-probe@v1.3.2
-        timeout-minutes: 2
-
-      # Pinned to a release tag: the minimum version this repository is
-      # tested against moves in the PR that needs a newer one (GUIDE 3).
-      - name: Check out gracefoReading (optional dependency)
-        if: ${{ env.HAVE_REFERENCE_TOKEN == 'true' }}
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: astrobayer/gracefoReading
-          ref: v1.3.0
-          token: ${{ secrets.REFERENCE_READ_TOKEN }}
-          path: deps/gracefoReading
-
-      # Test-only (Q12); pinned like gracefoReading.
-      - name: Check out lsqvce (test-only dependency)
-        if: ${{ env.HAVE_REFERENCE_TOKEN == 'true' }}
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: astrobayer/lsqvce
-          ref: v7.0.1
-          token: ${{ secrets.REFERENCE_READ_TOKEN }}
-          path: deps/lsqvce
-
-      - name: MATLAB gate
-        uses: matlab-actions/run-command@bfa857648f4895aa98a446fe41c85e0788421ed5 # v3
-        with:
-          command: timeSeriesPreparationCiGate(Suite = "${{ inputs.extended && 'extended' || 'unit' }}")
-
-      - name: Publish test report and coverage
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: testresults-self-hosted-windows
-          path: artifacts/
+  # The gate on the local runner through the organisation's shared workflow
+  # (CI_GUIDE stage 2): gate job, MATLAB probe, checkout, siblings and upload
+  # live there; READING_DATA_POOL reaches the run from the organisation
+  # variable. Check: "local / MATLAB local". Siblings pinned to release tags:
+  # the minimum version tested moves in the PR that needs a newer one.
+  local:
+    uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v1.5.0
+    with:
+      # 60: the gate took 27 min 7 s at X-05 PR-C (run 36033100696).
+      timeout-minutes: 60
+      siblings: >-
+        [{"repository": "astrobayer/gracefoReading", "ref": "v1.3.0", "path": "deps/gracefoReading"},
+         {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
+      command: timeSeriesPreparationCiGate(Suite = "${{ inputs.extended && 'extended' || 'unit' }}")
+      artifact-name: testresults-self-hosted-windows
+      artifacts: artifacts/
+    secrets:
+      READ_TOKEN: ${{ secrets.REFERENCE_READ_TOKEN }}
