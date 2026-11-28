@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.dataPool</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.dataPool</h1>
+<p>The data pool root, resolved by the data pool convention (docs/DATA_POOL.md 1).</p>
+<h2>Syntax</h2>
+<pre><code>pool = timeSeriesPreparation.internal.dataPool()
+[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)</code></pre>
+<h2>Description</h2>
+<p>The one place this toolbox decides where the data pool is (the owner&#x27;s data pool convention of 2026-11-28, docs/DATA_POOL.md section 1), for setupTimeSeriesPreparation&#x27;s test-data download and for the real-data tests (tests/dataPoolRoot.m). The first of these that is set decides: the DataPool argument; the environment variable DATAPOOL; the MATLAB preference astrobayer/dataPool, which every astrobayer setup writes when it is given DataPool. READING_DATA_POOL, the name this toolbox read before 1.8.0, is honoured for one release as a fallback after those three, with a warning naming DATAPOOL. With none of them set, the call refuses. Whether the folder exists or holds a file is not checked here: a setup creates the product folders it fills, and a reader checks its own file.</p>
+<h2>Inputs</h2>
+<p>(none)</p>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>DataPool</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Pool root given by the caller; &quot;&quot; to resolve it from the environment.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>pool</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The pool root, as given (no trailing separator is added or removed).</td></tr>
+<tr><td><code>source</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Which setting decided: &quot;argument&quot;, &quot;DATAPOOL&quot;, &quot;preference&quot; or &quot;READING_DATA_POOL&quot;.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function computes no number.</p>
+<h2>Errors</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:dataPool:notSet</code></td><td>Pool location</td><td>neither the DataPool argument, DATAPOOL, the preference astrobayer/dataPool nor READING_DATA_POOL is set.</td></tr>
+</table>
+<h2>Warnings</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:dataPool:deprecatedVariable</code></td><td>Pool location</td><td>the pool came from READING_DATA_POOL, which goes after 1.8.0; set DATAPOOL.</td></tr>
+</table>
+<h2>Example</h2>
+<p>An explicit pool wins over every setting of the environment.</p>
+<pre><code>[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = tempdir);</code></pre>
+<h2>Limitations</h2>
+<p>Reads the environment and the preference on every call. The other fallbacks of the convention (ORBITINTEGRATION_DATAPOOL, a hard-coded E:\DATAPOOL, other toolboxes&#x27; preferences) are not read: this toolbox never used them.</p>
+<h2>References</h2>
+<p>docs/DATA_POOL.md sections 1 and 6.</p>
+<h2>See also</h2>
+<p><code>setupTimeSeriesPreparation</code>, <code>getpref</code></p>
+<p class="footer">timeSeriesPreparation v1.8.0 - generated from the help block of +timeSeriesPreparation/+internal/dataPool.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

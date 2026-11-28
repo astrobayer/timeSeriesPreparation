@@ -14,10 +14,15 @@ classdef TestDataSources < matlab.unittest.TestCase
 %     (comment lines removed) of the test classes that call dataPoolRoot:
 %       entry     - a field missing or of the wrong kind, a duplicate id, a
 %                   url that is not https, an absolute path or "..";
-%       layout    - a file outside the folders the pool tests look in:
+%       layout    - a file outside the product folders of the data pool
+%                   convention (docs/DATA_POOL.md 3) the pool tests look in:
 %                   GRACEFO\L1A|L1B\RL04\<yyyy>\<date>\ (poolFile, dayFile,
 %                   readDay, realDayAgainstItsg), GRACE\L1B\JPL\RL02\<yyyy>\
-%                   (classicFile) and GRACEFO-1|2\ (findItsgFiles);
+%                   <date>\ (classicFile) and ITSG\operational\GRACEFO-1|2\
+%                   <product>\<yyyy>\ (itsgFiles); or a source the setup
+%                   cannot place: an archive (.tgz, .tar.gz) whose files are
+%                   not all in one folder, or a .gz whose one file is not
+%                   named as the download (it is stored compressed);
 %       unread    - a listed file whose product and date no pool test names;
 %       unlisted  - a day a pool test names with literal product, date and
 %                   satellite (readDay / dayFile) that the list lacks.
@@ -28,10 +33,12 @@ classdef TestDataSources < matlab.unittest.TestCase
 %     contract    - the repository's file parses at schema 1 and has none of
 %                   the four findings.
 %     robustness  - each finding fires on a planted manifest or test text,
-%                   and the healthy planted case is silent.
+%                   and the healthy planted case is silent; the folders of
+%                   1.7.0 (flat RL02 year, GRACEFO-1 at the root) are
+%                   layout findings.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.7.0 | 2026-11-09 09:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.8.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         Manifest
@@ -103,6 +110,27 @@ classdef TestDataSources < matlab.unittest.TestCase
             testCase.verifyEqual(numel(layoutFindings(s)), 1);
         end
 
+        function oldPoolFoldersFire(testCase)
+            % The folders of 1.7.0 are read for one release, never listed.
+            s = healthySources();
+            s{2}.files{1} = ['GRACEFO-1/nonConservativeForces/2020/' ...
+                'GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz'];
+            testCase.verifyEqual(numel(layoutFindings(s)), 1, "ITSG at the pool root");
+            s = healthySources();
+            s{1}.files{1} = 'GRACE/L1B/JPL/RL02/2008/ACC1B_2008-07-02_A_02.dat';
+            testCase.verifyEqual(numel(layoutFindings(s)), 1, "RL02 without its day folder");
+        end
+
+        function unplaceableSourceFires(testCase)
+            s = healthySources();
+            s{1}.files{end + 1} = 'GRACEFO/L1B/RL04/2020/2020-01-03/ACT1B_2020-01-03_C_04.txt';
+            testCase.verifyEqual(numel(layoutFindings(s)), 1, "archive over two folders");
+            s = healthySources();
+            s{2}.files{1} = ['ITSG/operational/GRACEFO-1/nonConservativeForces/2020/' ...
+                'GRACEFO-1_nonConservativeForces_2020-01-02.txt'];
+            testCase.verifyEqual(numel(layoutFindings(s)), 1, ".gz stored unpacked");
+        end
+
         function unreadFileFires(testCase)
             texts = healthyTexts();
             testCase.verifyEmpty(unreadFindings(healthySources(), texts));
@@ -169,14 +197,30 @@ end
 
 function findings = layoutFindings(sources)
 % One string per listed file outside the folders the pool tests look in.
-    layouts = ["^GRACEFO/L1[AB]/RL04/(\d{4})/\1-\d\d-\d\d/[A-Z0-9]{5}_\1-\d\d-\d\d_[A-Z]_\d\d\.txt$"
-               "^GRACE/L1B/JPL/RL02/(\d{4})/([^/]+/)*[A-Z0-9]{5}_\1-\d\d-\d\d_[AB]_02\.dat$"
-               "^GRACEFO-[12]/[^/]+/(\d{4})/GRACEFO-[12]_[A-Za-z]+_\1-\d\d-\d\d\.txt(\.gz)?$"];
+    layouts = ["^GRACEFO/L1[AB]/RL04/(\d{4})/(\1-\d\d-\d\d)/[A-Z0-9]{5}_\2_[A-Z]_\d\d\.txt$"
+               "^GRACE/L1B/JPL/RL02/(\d{4})/(\1-\d\d-\d\d)/[A-Z0-9]{5}_\2_[AB]_02\.dat$"
+               "^ITSG/operational/(GRACEFO-[12])/([A-Za-z]+)/(\d{4})/\1_\2_\3-\d\d-\d\d\.txt(\.gz)?$"];
     findings = strings(0, 1);
     for f = allFiles(sources)'
         g = replace(f, "\", "/");
         if ~any(arrayfun(@(p) ~isempty(regexp(g, p, "once")), layouts))
             findings(end + 1, 1) = f + ": not in a folder the pool tests look in"; %#ok<AGROW>
+        end
+    end
+    for k = 1:numel(sources)
+        e = sources{k};
+        if ~all(isfield(e, ["id" "url" "files"]))
+            continue
+        end
+        files = replace(fileList(e), "\", "/");
+        url = string(e.url);
+        if endsWith(url, [".tgz" ".tar.gz"])
+            if numel(unique(fileparts(files))) > 1
+                findings(end + 1, 1) = e.id + ": an archive's files are not in one folder"; %#ok<AGROW>
+            end
+        elseif endsWith(url, ".gz") && ...
+                ~(isscalar(files) && endsWith(url, "/" + regexprep(files, "^.*/", "")))
+            findings(end + 1, 1) = e.id + ": a .gz source is not stored as downloaded"; %#ok<AGROW>
         end
     end
 end
@@ -288,8 +332,10 @@ function s = healthySources()
                 "files", {{'GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt'}}, ...
                 "MB", 1, "sha256", repmat('0', 1, 64), "licence", 'x', ...
                 "licenceText", 'x', "description", 'x')
-         struct("id", 'b', "url", 'https://example.org/b.gz', ...
-                "files", {{'GRACEFO-1/nonConservativeForces/2020/GRACEFO-1_nonConservativeForces_2020-01-02.txt'}}, ...
+         struct("id", 'b', "url", ...
+                'https://example.org/GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz', ...
+                "files", {{['ITSG/operational/GRACEFO-1/nonConservativeForces/2020/' ...
+                            'GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz']}}, ...
                 "MB", 0.5, "sha256", repmat('f', 1, 64), "licence", 'x', ...
                 "licenceText", 'x', "description", 'x')};
 end

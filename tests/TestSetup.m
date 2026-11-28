@@ -23,7 +23,7 @@ classdef TestSetup < matlab.unittest.TestCase
 %                   savepath, info.saved false, and the path still set.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.7.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.8.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Key = "timeSeriesPreparationSavepathStub"
@@ -60,14 +60,14 @@ classdef TestSetup < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function saveIsTheDefault(testCase)
-            info = setupTimeSeriesPreparation(Verbose = false);
+            info = setupTimeSeriesPreparation(Verbose = false, TestData = false);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 1);
             testCase.verifyTrue(info.saved);
         end
 
         function saveFalseNeverCallsSavepath(testCase)
-            info = setupTimeSeriesPreparation(Verbose = false, Save = false);
+            info = setupTimeSeriesPreparation(Verbose = false, Save = false, TestData = false);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 0);
             testCase.verifyFalse(info.saved);
@@ -78,7 +78,8 @@ classdef TestSetup < matlab.unittest.TestCase
                 matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
             mkdir(fullfile(reader, "+gracefoReading"));
             testCase.addTeardown(@() rmpath(reader));
-            setupTimeSeriesPreparation(GracefoReading = reader, Verbose = false);
+            setupTimeSeriesPreparation(GracefoReading = reader, Verbose = false, ...
+                TestData = false);
             s = getappdata(groot, testCase.Key);
             entries = split(s.path, pathsep);
             testCase.verifyEqual(s.calls, 1);
@@ -92,7 +93,8 @@ classdef TestSetup < matlab.unittest.TestCase
     methods (Test, TestTags = {'robustness'})
         function nonzeroStatusWarns(testCase)
             setStub(testCase, 1, false);
-            info = testCase.verifyWarning(@() setupTimeSeriesPreparation(Verbose = false), ...
+            info = testCase.verifyWarning( ...
+                @() setupTimeSeriesPreparation(Verbose = false, TestData = false), ...
                 "timeSeriesPreparation:setupTimeSeriesPreparation:savepath");
             testCase.verifyFalse(info.saved);
             testCase.verifyTrue(any(strcmpi(split(string(path()), pathsep), testCase.Root)));
@@ -100,7 +102,8 @@ classdef TestSetup < matlab.unittest.TestCase
 
         function savepathErrorWarns(testCase)
             setStub(testCase, 0, true);
-            info = testCase.verifyWarning(@() setupTimeSeriesPreparation(Verbose = false), ...
+            info = testCase.verifyWarning( ...
+                @() setupTimeSeriesPreparation(Verbose = false, TestData = false), ...
                 "timeSeriesPreparation:setupTimeSeriesPreparation:savepath");
             testCase.verifyFalse(info.saved);
             s = getappdata(groot, testCase.Key);

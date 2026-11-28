@@ -169,28 +169,28 @@
       "id": "grace-l1b-2008-07-02",
       "url": "https://isdc-data.gfz.de/grace/Level-1B/JPL/INSTRUMENT/RL02/2008/grace_1B_2008-07-02_02.tar.gz",
       "files": [
-        "GRACE/L1B/JPL/RL02/2008/ACC1B_2008-07-02_A_02.dat",
-        "GRACE/L1B/JPL/RL02/2008/ACC1B_2008-07-02_B_02.dat",
-        "GRACE/L1B/JPL/RL02/2008/THR1B_2008-07-02_A_02.dat",
-        "GRACE/L1B/JPL/RL02/2008/THR1B_2008-07-02_B_02.dat"
+        "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_A_02.dat",
+        "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_B_02.dat",
+        "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat",
+        "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat"
       ],
       "MB": 32,
       "sha256": "9a1a2e2778500e299d0f8e76de50982210146cab3a3b388dff19ea33e5b0e43b",
       "licence": "unreviewed",
       "licenceText": "NASA/JPL GRACE Level-1B RL02 served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "Classic GRACE Level-1B day archive of 2008-07-02, RL02 binary (32 MB download), for TestIntegration/classicDaysEndToEnd (X-13: ACC1B and THR1B of A and B)."
+      "description": "Classic GRACE Level-1B day archive of 2008-07-02, RL02 binary (32 MB download), unpacked into its day folder, for TestIntegration/classicDaysEndToEnd (X-13: ACC1B and THR1B of A and B)."
     },
     {
       "id": "itsg-ncf-2020-01-02",
       "url": "https://ftp.tugraz.at/pub/ITSG/satelliteOrbitProducts/operational/GRACEFO-1/nonConservativeForces/2020/GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz",
       "files": [
-        "GRACEFO-1/nonConservativeForces/2020/GRACEFO-1_nonConservativeForces_2020-01-02.txt"
+        "ITSG/operational/GRACEFO-1/nonConservativeForces/2020/GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz"
       ],
       "MB": 0.3,
       "sha256": "5528e19a783b924add176a849d2904217437d60c7e7f517efff4ddda0b2b4914",
       "licence": "unstated",
       "licenceText": "ITSG (TU Graz) operational GRACE-FO non-conservative forces, served at ftp.tugraz.at. The server's README describes the products and states no licence.",
-      "description": "ITSG non-conservative forces of GRACEFO-1 on 2020-01-02 (0.3 MB download, unpacked from .gz), the reference of TestIntegration/realDayAgainstItsg."
+      "description": "ITSG non-conservative forces of GRACEFO-1 on 2020-01-02 (0.3 MB download, kept compressed: gracefoReading reads .gz), the reference of TestIntegration/realDayAgainstItsg."
     }
   ]
 }
