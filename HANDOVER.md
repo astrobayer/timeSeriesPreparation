@@ -1,6 +1,6 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.45 · 2026-11-09 · the repository owns its test-data list, `tests/data/SOURCES.json`, checked by `TestDataSources`; release 1.6.0 (PR open)**
+**Revision 0.46 · 2026-11-28 · `setupTimeSeriesPreparation(Save = true)` writes the path with savepath (toolboxInstaller's tick box); release 1.7.0 (draft PR); unit gate 668 + 0 + 0 = 668**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
@@ -9,6 +9,61 @@ restates:
 - `docs/GUIDE.md` — the order of work and every procedure.
 
 ---
+
+## Save option of the setup, and release 1.7.0 — 2026-11-28 (draft PR); scope frozen 2026-11-28
+
+**Owner, 2026-11-28 (through the toolboxInstaller session):**
+toolboxInstaller 3.1.0 offers a "Save path (savepath)" tick box for
+gracefoReading, odeSuite, lgdToolbox, lsqvce and this toolbox, as geoMap's
+and referenceSystem's `Save`; it passes setup options by name. Default
+**on** in all five. The installer's descriptor adds
+`{"name": "Save", "type": "logical", "label": "Save path (savepath)", "default": true}`
+once this PR exists.
+
+**Scope (frozen):**
+- `setupTimeSeriesPreparation`: `options.Save (1,1) logical = true`. After
+  every `addpath` (GracefoReading first, then root and `demos/`),
+  `savepath`; a nonzero status or an error is the warning
+  `timeSeriesPreparation:setupTimeSeriesPreparation:savepath` (help block
+  section WARNINGS, catalogue regenerated), never an error. New output
+  field `info.saved` (1,1) logical. LIMITATIONS no longer says "does not
+  save the path"; the EXAMPLE passes `Save = false`.
+- No test writes the user's `pathdef.m`: `timeSeriesPreparationCiGate`
+  and `TestSigtoolsDemos` pass `Save = false`; `tests/TestSetup.m` (new,
+  contract 3, robustness 2) runs against a stub `savepath.m` in a
+  temporary folder (PathFixture), and a **fatal** assertion checks that
+  `which("savepath")` is the stub before setup is called.
+- Release 1.7.0 (MINOR: a new option; callers keep working, though a call
+  without `Save` now also saves the path): `chore: version 1.6.0 -> 1.7.0`
+  as its own commit over every literal (219 files: 1.6.0's 218 and
+  `TestSetup`). The CHANGELOG's Unreleased section (unit / extended suite,
+  2026-11-14) is released in 1.7.0 too.
+- Not in scope: toolboxInstaller's descriptor (the installer session adds
+  the entry); `.github/workflows/ci.yml` (it calls the gate, which passes
+  `Save = false`).
+
+**Prediction** (before any run): unit suite **668 + 0 + 0 = 668** with
+`DATAPOOL=E:\DATAPOOL` (CHANGELOG's predicted unit 663, plus 5); contract
++3, robustness +2.
+
+**Fault injection** (local, not committed, `matlab -batch`, R2026a), each
+on `TestSetup` alone: Save ignored (`if false`) fails 4 of 5 (all but
+`saveFalseNeverCallsSavepath`); the warning turned into an error fails
+exactly the two robustness tests; savepath called before the GracefoReading
+`addpath` fails 4 of 5. Restored: 5/5.
+
+**Tier A verdict (2026-11-28, R2026a Update 4, Windows, worktree
+`elastic-babbage-2ba9cd` at `2ff6e2b` (the bump commit),
+`matlab -batch "timeSeriesPreparationCiGate(Coverage=false, SearchDatabase=false)"`,
+Suite unit, deps at CI's pins: gracefoReading v1.3.0, lsqvce v7.0.1 in
+`deps/`; `DATAPOOL=E:\DATAPOOL`): 668 + 0 + 0 = 668**, as predicted;
+contract 224, metamorphic 44, precision 23, reference 210, robustness 146,
+vectorisation 21; 238 s testing time. The real
+`toolbox/local/pathdef.m` has the same SHA-256 and timestamp
+(2026-11-28 17:48:54, written before this session by another process)
+before and after the run. **Not measured:** the extended suite and the CI
+tier. Static audit (ci-actions v1.3.2) clean at 1.7.0 (147 files), docs in
+sync (76 generated files).
 
 ## Test-data list in the repository, and release 1.6.0 — 2026-11-09 (PR open); scope frozen 2026-11-09
 
