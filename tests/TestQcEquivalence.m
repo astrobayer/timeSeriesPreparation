@@ -40,7 +40,7 @@ classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
 %                   detectJumps not slower, screen at least 2 times faster.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.7.0 | 2026-09-26 19:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.8.0 | 2026-09-26 19:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case

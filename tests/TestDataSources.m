@@ -38,7 +38,7 @@ classdef TestDataSources < matlab.unittest.TestCase
 %                   layout findings.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.7.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.8.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         Manifest
