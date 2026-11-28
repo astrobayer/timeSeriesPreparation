@@ -6,7 +6,8 @@ function results = timeSeriesPreparationCiGate(options)
 %     results = timeSeriesPreparationCiGate(Name = Value)
 %
 %   DESCRIPTION
-%     The gate command of GUIDE section 2. Puts the toolbox on the path
+%     The gate command of GUIDE section 2. Puts the toolbox on the path for
+%     this session only (Save = false: a gate never writes pathdef.m)
 %     (and gracefoReading, when a checkout sits in deps/gracefoReading, as CI
 %     provides it; lsqvce, a test-only dependency for the Q12 agreement test,
 %     likewise from deps/lsqvce), runs every test class in tests/ and its subfolders, writes JUnit XML and
@@ -74,7 +75,7 @@ function results = timeSeriesPreparationCiGate(options)
 %   See also setupTimeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.6.0 | 2026-09-23 20:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.6.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.TestsFolder (1,1) string = ""
@@ -93,9 +94,9 @@ function results = timeSeriesPreparationCiGate(options)
     root = string(fileparts(mfilename("fullpath")));
     deps = fullfile(root, "deps", "gracefoReading");
     if isfolder(fullfile(deps, "+gracefoReading"))
-        setupTimeSeriesPreparation(GracefoReading = deps);
+        setupTimeSeriesPreparation(GracefoReading = deps, Save = false);
     else
-        setupTimeSeriesPreparation();
+        setupTimeSeriesPreparation(Save = false);
     end
     % lsqvce is test-only (CONCEPT 10.1 X-07, Q12): on the path for the
     % agreement test, never through setupTimeSeriesPreparation.
