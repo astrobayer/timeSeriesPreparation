@@ -3,7 +3,22 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
-## Unreleased
+## 1.7.0 — 2026-11-28
+
+`setupTimeSeriesPreparation` saves the path (the owner's request,
+2026-11-28): toolboxInstaller offers a "Save path (savepath)" tick box for
+this toolbox, as for geoMap and referenceSystem, and passes it by name.
+
+- **`setupTimeSeriesPreparation(Save = true)`**, `(1,1) logical`, default
+  `true`: after the path is set, including the `GracefoReading` folder,
+  `savepath` writes it. A nonzero status or an error of `savepath` is the
+  warning `timeSeriesPreparation:setupTimeSeriesPreparation:savepath`,
+  never an error; the session's path stays set. New output field
+  `info.saved`. `Save = false` is the previous behaviour.
+- `timeSeriesPreparationCiGate` and `TestSigtoolsDemos` call it with
+  `Save = false`: no test writes the user's `pathdef.m`.
+- **`tests/TestSetup.m`** (contract 3, robustness 2), against a stub
+  `savepath` that a fatal assertion checks before setup runs.
 
 The pull-request gate runs the unit tests only (the owner's decision,
 2026-11-14). The A8 runs of that day measured the suite at 37 minutes, of
@@ -23,7 +38,7 @@ which 30 were 76 tests that are benchmarks or one-time checks; one of them,
 - **CI**: no run after the merge (no push trigger); a manual run with the
   input `extended` runs the extended suite.
 - Predicted: unit 663 tests (670 of the 737 measured, minus 9 `speed`, plus 2
-  policy tests), extended 76.
+  policy tests), extended 76. With `TestSetup`: unit 668.
 
 ## 1.6.0 — 2026-11-09
 
