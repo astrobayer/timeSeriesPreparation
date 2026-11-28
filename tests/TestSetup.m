@@ -23,7 +23,7 @@ classdef TestSetup < matlab.unittest.TestCase
 %                   savepath, info.saved false, and the path still set.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.6.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.7.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Key = "timeSeriesPreparationSavepathStub"
