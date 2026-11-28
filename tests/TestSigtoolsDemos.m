@@ -33,14 +33,14 @@ classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function demoRuns(testCase, Demo)
-            setupTimeSeriesPreparation(Verbose = false, Save = false);
+            setupTimeSeriesPreparation(Verbose = false, Save = false, TestData = false);
             file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "demos", Demo + ".m");
             testCase.assertTrue(isfile(file), "Missing " + file);
             runScript(file);
         end
 
         function launcherFindsEveryDemo(testCase)
-            setupTimeSeriesPreparation(Verbose = false, Save = false);
+            setupTimeSeriesPreparation(Verbose = false, Save = false, TestData = false);
             menu = evalc("sigtoolsDemo()");
             testCase.verifyFalse(contains(menu, "not on path"), menu);
             for d = ["demo_plotPowerSpectrum" "allanVariance_demo" ...

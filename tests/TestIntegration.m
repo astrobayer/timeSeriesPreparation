@@ -7,7 +7,7 @@ classdef TestIntegration < matlab.unittest.TestCase
 %
 %     Real day: ACT1B GRACE-C of 2020-01-02 (DATAPOOL, RL04) with its
 %     qualflg against ITSG nonConservativeForces of the same day
-%     (GRACEFO-1, 10 s, SRF, calibrated accelerometer data; V-4), through
+%     (ITSG\operational\GRACEFO-1, 10 s, SRF, calibrated accelerometer data; V-4), through
 %     run with the ACT1B preset. The ITSG file holds 8 641 epochs, both
 %     midnights. V-17 (CONCEPT 9.3; owner decision 2026-09-25): ITSG is
 %     about 3 s late against ACT1B (x and z, 2.5-10 mHz, C and D, two
@@ -39,7 +39,7 @@ classdef TestIntegration < matlab.unittest.TestCase
 %     sigma_s about 1e-4).
 %
 %     Classic days (X-13, owner decision 2026-09-27): ACC1B and THR1B of
-%     2008-07-02, GRACE A and B (DATAPOOL GRACE\L1B\JPL\RL02, binary),
+%     2008-07-02, GRACE A and B (DATAPOOL GRACE\L1B\JPL\RL02\2008\2008-07-02\, binary),
 %     through run with QualFlags and Thrusters and no Reference. Units
 %     and qualflg meanings come from gracefoReading >= 1.3.0 (JPL D-22027
 %     v1.3 chapter 6). Required: mission GRACE, release 02, m/s2; stages
@@ -59,7 +59,7 @@ classdef TestIntegration < matlab.unittest.TestCase
 %                      stage's tests the rest.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.7.0 | 2026-11-08 23:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v1.7.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         V4Corr  = [0.95 0.95 0.93]      % thresholds; measured 0.984 / 0.973 / 0.955
@@ -81,10 +81,7 @@ classdef TestIntegration < matlab.unittest.TestCase
             names = ["lin_accl_x" "lin_accl_y" "lin_accl_z"];
             arc = timeSeriesPreparation.Arc(t, a, aux, Columns = names);
 
-            files = gracefoReading.findItsgFiles(fullfile(pool, "GRACEFO-1"), ...
-                "nonConservativeForces", DateRange = [day day], Satellite = "GRACEFO-1");
-            testCase.assertNotEmpty(files, "No ITSG nonConservativeForces of 2020-01-02 below " + ...
-                fullfile(pool, "GRACEFO-1"));
+            files = itsgFiles(testCase, pool, "nonConservativeForces", day);
             [ti, gi, auxi] = gracefoReading.readItsgProduct(files(1), TimeFormat = "gpsns");
             % V-17: ITSG is ~3 s late against ACT1B; the caller moves it, run never does.
             ref = timeSeriesPreparation.Arc(ti - testCase.ItsgDelay, gi, itsgAux(auxi, names, files(1)));
@@ -225,12 +222,41 @@ function aux = itsgAux(auxi, names, file)
 end
 
 function f = classicFile(testCase, pool, product, sat)
-% The DATAPOOL file of classic PRODUCT of 2008-07-02 for SAT (RL02, binary).
-    folder = fullfile(pool, "GRACE", "L1B", "JPL", "RL02", "2008");
-    hits = dir(fullfile(folder, "**", product + "_2008-07-02_" + sat + "_*.dat"));
-    testCase.assertNotEmpty(hits, "Missing " + fullfile(folder, "**", ...
-        product + "_2008-07-02_" + sat + "_*.dat"));
-    f = string(fullfile(hits(1).folder, hits(1).name));
+% The DATAPOOL file of classic PRODUCT of 2008-07-02 for SAT (RL02, binary),
+% in its day folder (docs/DATA_POOL.md 3); the flat year folder of 1.7.0 is
+% read for one release when the day folder lacks it.
+    name = product + "_2008-07-02_" + sat + "_02.dat";
+    year = fullfile(pool, "GRACE", "L1B", "JPL", "RL02", "2008");
+    f = string(fullfile(year, "2008-07-02", name));
+    if ~isfile(f) && isfile(fullfile(year, name))
+        f = string(fullfile(year, name));
+        testCase.log(matlab.unittest.Verbosity.Terse, ...
+            "Old pool folder (read for one release): " + f);
+    end
+    testCase.assertTrue(isfile(f), "Missing " + fullfile(year, "2008-07-02", name));
+end
+
+function files = itsgFiles(testCase, pool, product, day)
+% The ITSG files of PRODUCT on DAY for GRACEFO-1 below ITSG/operational/
+% (docs/DATA_POOL.md 3); <pool>/GRACEFO-1/ of 1.7.0 is read for one release
+% when the new folder has none.
+    files = strings(0, 1);
+    old = string(fullfile(pool, "GRACEFO-1"));
+    for folder = [string(fullfile(pool, "ITSG", "operational", "GRACEFO-1")), old]
+        if isfolder(folder)
+            files = gracefoReading.findItsgFiles(folder, product, ...
+                DateRange = [day day], Satellite = "GRACEFO-1");
+        end
+        if ~isempty(files)
+            if folder == old
+                testCase.log(matlab.unittest.Verbosity.Terse, ...
+                    "Old pool folder (read for one release): " + folder);
+            end
+            break
+        end
+    end
+    testCase.assertNotEmpty(files, "No ITSG " + product + " of " + string(day, "yyyy-MM-dd") + ...
+        " below " + fullfile(pool, "ITSG", "operational", "GRACEFO-1"));
 end
 
 function t = epochs(n, stepNs)

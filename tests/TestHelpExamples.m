@@ -25,6 +25,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.internal.contentHash did not run cleanly.");
         end
 
+        function timeSeriesPreparation_internal_dataPool_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.dataPool: An explicit pool wins over every setting of the environment.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_dataPool_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.dataPool did not run cleanly.");
+        end
+
         function timeSeriesPreparation_internal_dlyap_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.internal.dlyap: AR(1) with phi = 0.9: the stationary variance is 1/(1 - 0.81).
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_dlyap_1(), ...
@@ -445,6 +451,11 @@ function example_timeSeriesPreparation_internal_contentHash_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.contentHash, verbatim from its help block.
     a = timeSeriesPreparation.internal.contentHash("qc", struct("hampelWindow", 61));
     b = timeSeriesPreparation.internal.contentHash("qc", struct("hampelWindow", 31));
+end
+
+function example_timeSeriesPreparation_internal_dataPool_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.dataPool, verbatim from its help block.
+    [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = tempdir);
 end
 
 function example_timeSeriesPreparation_internal_dlyap_1()  %#ok<DEFNU>

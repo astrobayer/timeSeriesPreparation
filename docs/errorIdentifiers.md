@@ -56,6 +56,8 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:crnKernel:unverifiedPreset` | `+timeSeriesPreparation/crnKernel.m` | Preset | "LRI": no CRN numbers for LRI1B are confirmed from a registered document yet. |
 | `timeSeriesPreparation:crossval:badLoss` | `+timeSeriesPreparation/crossval.m` | Input | lossFcn does not return a 1 x L double row of the same L for every fold. |
 | `timeSeriesPreparation:crossval:noTraining` | `+timeSeriesPreparation/crossval.m` | Input | Folds and Gap leave a fold without a training row or without a test row. |
+| `timeSeriesPreparation:dataPool:deprecatedVariable` | `+timeSeriesPreparation/+internal/dataPool.m` | Pool location | the pool came from READING_DATA_POOL, which goes after 1.8.0; set DATAPOOL. |
+| `timeSeriesPreparation:dataPool:notSet` | `+timeSeriesPreparation/+internal/dataPool.m` | Pool location | neither the DataPool argument, DATAPOOL, the preference astrobayer/dataPool nor READING_DATA_POOL is set. |
 | `timeSeriesPreparation:detectImpulses:inputEpoch` | `+timeSeriesPreparation/+qc/detectImpulses.m` | Input | Epoch is missing, not a datetime, or not UTC. |
 | `timeSeriesPreparation:detectImpulses:inputPriors` | `+timeSeriesPreparation/+qc/detectImpulses.m` | Input | Priors is not a qc.eventTable. |
 | `timeSeriesPreparation:detectImpulses:inputRange` | `+timeSeriesPreparation/+qc/detectImpulses.m` | Input | Threshold or PriorWindow_s is not positive. |
@@ -144,8 +146,12 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:run:inputFormat` | `+timeSeriesPreparation/run.m` | Input | cfg.run.format is not "mat", "netcdf" or "both". |
 | `timeSeriesPreparation:screen:inputEpoch` | `+timeSeriesPreparation/+qc/screen.m` | Input | epoch is not UTC. The identifiers of qc.residuals, qc.hampel, qc.detectImpulses and qc.detectJumps propagate. |
 | `timeSeriesPreparation:screen:inputShape` | `+timeSeriesPreparation/+qc/screen.m` | Input | y_meas and y_model are not Kx1 or Kx3 of one size, or epoch is not a Kx1 datetime. |
+| `timeSeriesPreparation:setupTimeSeriesPreparation:noDataPool` | `setupTimeSeriesPreparation.m` | Test data | TestData is true and no data pool is set; nothing is downloaded. |
 | `timeSeriesPreparation:setupTimeSeriesPreparation:noGracefoReading` | `setupTimeSeriesPreparation.m` | Input domain | GracefoReading names a folder that does not hold +gracefoReading. |
 | `timeSeriesPreparation:setupTimeSeriesPreparation:savepath` | `setupTimeSeriesPreparation.m` | Path | Save is true and savepath returned a nonzero status or raised an error. |
+| `timeSeriesPreparation:setupTimeSeriesPreparation:testDataDigest` | `setupTimeSeriesPreparation.m` | Test data | a download, or a .gz file already in the pool, differs from the recorded SHA-256; nothing is placed or overwritten. |
+| `timeSeriesPreparation:setupTimeSeriesPreparation:testDataDownload` | `setupTimeSeriesPreparation.m` | Test data | the download of a source failed. |
+| `timeSeriesPreparation:setupTimeSeriesPreparation:testDataMissing` | `setupTimeSeriesPreparation.m` | Test data | a source was placed but a file it lists is not there. |
 | `timeSeriesPreparation:spec2acv:badBins` | `+timeSeriesPreparation/+spectral/spec2acv.m` | Input | NanPolicy "error" and non-finite bins, or fewer than 2 valid bins to interpolate. |
 | `timeSeriesPreparation:spec2acv:badDOF` | `+timeSeriesPreparation/+spectral/spec2acv.m` | Options | DOF is not positive. Other options outside their domain are refused by the arguments block (case-sensitive values), and a non-positive gauss or exp WindowParam by validateattributes, with a MATLAB: identifier. |
 | `timeSeriesPreparation:spec2acv:ciSkipped` | `+timeSeriesPreparation/+spectral/spec2acv.m` | Uncertainty | Rstd skipped: transform too large and no NUFFT available. |
@@ -189,4 +195,4 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:tsPacf:nonPD` | `+timeSeriesPreparation/+tsmodels/tsPacf.m` | Gaps | \|PACF\| > 1 at some lag: the pairwise ACF is not positive-definite. |
 | `timeSeriesPreparation:tsPacf:unobservableLag` | `+timeSeriesPreparation/+tsmodels/tsPacf.m` | Gaps | a lag up to maxLag has no complete pair. |
 
-182 identifier(s).
+188 identifier(s).
