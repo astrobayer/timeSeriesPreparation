@@ -1,6 +1,6 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.46 · 2026-11-28 · `setupTimeSeriesPreparation(Save = true)` writes the path with savepath (toolboxInstaller's tick box); release 1.7.0 (draft PR); unit gate 668 + 0 + 0 = 668**
+**Revision 0.47 · 2026-11-28 · data pool convention: one pool resolver, the convention's folders, `setupTimeSeriesPreparation` downloads the test data (`TestData = true`); release 1.8.0 (draft PR); unit gate 684 + 0 + 0 = 684**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
@@ -9,6 +9,88 @@ restates:
 - `docs/GUIDE.md` — the order of work and every procedure.
 
 ---
+
+## Data pool convention, and release 1.8.0 — 2026-11-28 (draft PR); scope frozen 2026-11-28
+
+**Owner, 2026-11-28:** toolboxInstaller is deprecated ("another layer of a
+job that a git command is doing"); each toolbox's own setup does the whole
+installation, and all data follow one convention, toolboxInstaller
+`DATA_POOL_CONVENTION.md`, whose sections 1-5 are binding and copied
+verbatim into `docs/DATA_POOL.md` (section 6 is this toolbox's).
+timeSeriesPreparation owns no product.
+
+**Scope (frozen):**
+- `+timeSeriesPreparation/+internal/dataPool.m` (new), the one pool
+  resolver: `DataPool` argument, `DATAPOOL`, preference
+  `astrobayer/dataPool`, then `READING_DATA_POOL` for one release with the
+  warning `timeSeriesPreparation:dataPool:deprecatedVariable`; with none,
+  the error `timeSeriesPreparation:dataPool:notSet`. `tests/dataPoolRoot.m`
+  asks it (notSet → the test is incomplete, as before). The convention's
+  other fallbacks (ORBITINTEGRATION_DATAPOOL, hard-coded E:\DATAPOOL, other
+  toolboxes' preferences) are not read: this toolbox never used them.
+- `setupTimeSeriesPreparation`: `DataPool` (saved as the preference) and
+  `TestData = true` (downloads the missing sources of
+  `tests/data/SOURCES.json`, size first, SHA-256 of each download, day
+  archives unpacked whole into the day folder and not kept, `.gz` kept as
+  downloaded, never overwrites, a failed source is a warning and the next
+  goes on; no pool = warning `...:noDataPool` and a skip). `Sources` and
+  `Downloader` (default `@websave`) exist for the tests' stub. Own fetch,
+  not the owners': gracefoReading has no `fetchL1b` on main (checked
+  2026-11-28, `origin/main` 211d87a), NonGravForces no single-day ITSG
+  fetch; switch when they exist (convention section 4).
+- Folders: `SOURCES.json` puts GRACE RL02 2008-07-02 in its day folder and
+  the ITSG NCF at `ITSG/operational/GRACEFO-1/nonConservativeForces/2020/`
+  as `.txt.gz` (its recorded SHA-256 is the `.gz`'s, measured equal on
+  E:\DATAPOOL). `TestIntegration` reads the new folder first and the 1.7.0
+  one (flat RL02 year, `<pool>/GRACEFO-1/`) for one release, logging which.
+  `TestDataSources` layouts are the convention's; new robustness tests:
+  old folders fire, unplaceable sources fire (archive over two folders,
+  `.gz` not stored as downloaded).
+- **No `MovePool`:** this toolbox owns neither moved product, so moving them
+  is gracefoReading's and NonGravForces' setups' job; recorded as a
+  departure in the PR.
+- No test downloads or writes the user's pathdef.m or preference: the gate,
+  `TestSetup`, `TestSigtoolsDemos` pass `TestData = false`;
+  `TestSetupTestData` calls setup only through a helper that injects the
+  stub downloader, a planted list, `Save = false`, and the pool through
+  `EnvironmentVariableFixture`; the preference is saved and restored around
+  the two tests that touch it (`TestDataPool` too).
+- Release 1.8.0 (MINOR: new options; a call without `TestData` now also
+  downloads): `chore: version 1.7.0 -> 1.8.0` over every literal (223 files:
+  1.7.0's 219, `dataPool.m`, its html page, `TestDataPool`,
+  `TestSetupTestData`). GUIDE rev 1.14 (section 5), README status.
+- Not in scope: `.github/workflows/ci.yml` (CI still passes
+  `READING_DATA_POOL`, so its pool tests warn until the organisation
+  variable is named `DATAPOOL`); toolboxInstaller.
+
+**Prediction** (before any run): unit **684 + 0 + 0 = 684** with
+`DATAPOOL=E:\DATAPOOL` (668 + TestDataPool 5 + TestSetupTestData 8 +
+TestDataSources 2 + TestHelpExamples 1); contract 232 (+8), robustness 154
+(+8), others unchanged.
+
+**Fault injection** (local, not committed, MCP session R2026a), each on
+`TestSetupTestData` alone: SHA-256 check disabled fails
+`digestMismatchPlacesNothing`; archive unpacking disabled fails
+`missingSourcesAreDownloadedAndPlaced` and `presentSourcesAreSkipped`;
+present-skip disabled fails `presentSourcesAreSkipped`. Restored: 8/8.
+
+**Tier A verdict (2026-11-28, R2026a Update 4, Windows, worktree
+`happy-dewdney-897e30` at the bump commit,
+`matlab -batch "timeSeriesPreparationCiGate(Coverage=false, SearchDatabase=false)"`,
+Suite unit, deps gracefoReading v1.3.0, lsqvce v7.0.1 in `deps/`;
+`DATAPOOL=E:\DATAPOOL`): 684 + 0 + 0 = 684**, as predicted, every tag as
+predicted (contract 232, metamorphic 44, precision 23, reference 210,
+robustness 154, vectorisation 21). The real `toolbox/local/pathdef.m` has
+the same SHA-256 and timestamp (21:41:26, written before this run by
+another process) before and after; the preference `astrobayer/dataPool`
+was absent before and after. **Not measured:** the extended suite, the CI
+tier, a real download (never run by a test; the setup's real `websave`
+path is unexercised). Static audit (ci-actions v1.3.2) clean at 1.8.0
+(150 files), docs in sync (77 generated files).
+
+**The next session could be wrong for not reading:** E:\DATAPOOL already
+holds both new folders, so the pool tests passed on the new paths; the
+old-folder branches are exercised only on a pool that lacks them.
 
 ## Save option of the setup, and release 1.7.0 — 2026-11-28 (draft PR); scope frozen 2026-11-28
 

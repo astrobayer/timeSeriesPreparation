@@ -3,6 +3,41 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 1.8.0 — 2026-11-28
+
+The data pool convention (the owner, 2026-11-28; `docs/DATA_POOL.md`):
+toolboxInstaller is deprecated, each toolbox's own setup does the whole
+installation, and every toolbox resolves and lays out the pool the same way.
+
+- **`timeSeriesPreparation.internal.dataPool`** (new), the one resolver: the
+  `DataPool` argument, `DATAPOOL`, the preference `astrobayer/dataPool`,
+  then `READING_DATA_POOL` for one release with the warning
+  `timeSeriesPreparation:dataPool:deprecatedVariable`; with none, the error
+  `timeSeriesPreparation:dataPool:notSet`. `tests/dataPoolRoot.m` asks it.
+- **`setupTimeSeriesPreparation(DataPool = ..., TestData = true)`**:
+  `DataPool` is saved as the preference `astrobayer/dataPool`; `TestData`
+  (default **on**) downloads the missing sources of `tests/data/SOURCES.json`
+  (15 sources, 2 069 MB), printing the size first, checking each download's
+  SHA-256, unpacking day archives into their day folders and keeping `.gz` as
+  downloaded; never overwrites; without a pool a warning
+  (`...:noDataPool`) and a skip. Warnings `...:testDataDownload`,
+  `...:testDataDigest`, `...:testDataMissing`. New output fields
+  `info.dataPool`, `info.testData`. `Sources` and `Downloader` let the tests
+  inject a stub. gracefoReading has no `fetchL1b` on main yet, so the fetch
+  is this toolbox's own, into the owners' folders.
+- **Folders**: GRACE RL02 gets its day folder
+  (`GRACE/L1B/JPL/RL02/2008/2008-07-02/`); the ITSG file moves to
+  `ITSG/operational/GRACEFO-1/nonConservativeForces/2020/` and stays `.gz`.
+  The tests read the 1.7.0 folders for one release; nothing is moved.
+- `TestDataSources`: the layouts are the convention's folders; a source the
+  setup cannot place (an archive over two folders, a `.gz` not stored as
+  downloaded) is a finding (+2 robustness tests).
+- New tests `TestDataPool` (contract 3, robustness 2) and `TestSetupTestData`
+  (contract 4, robustness 4); the gate, `TestSetup` and `TestSigtoolsDemos`
+  pass `TestData = false`.
+- `docs/DATA_POOL.md` (convention sections 1-5 verbatim, section 6); GUIDE
+  rev 1.14 (section 5).
+
 ## 1.7.0 — 2026-11-28
 
 `setupTimeSeriesPreparation` saves the path (the owner's request,

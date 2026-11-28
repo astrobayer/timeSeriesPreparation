@@ -11,7 +11,7 @@ rangingPreparation (LRI/KBR):
 - bootstrap and cross-validation;
 - correlation analysis.
 
-**Status: release 1.7.0 (`setupTimeSeriesPreparation` saves the path, `Save = true` by default).** Skeleton and CI (X-00b), sigtools v1.3.1
+**Status: release 1.8.0 (`setupTimeSeriesPreparation` installs everything, test data included; data pool convention).** Skeleton and CI (X-00b), sigtools v1.3.1
 as `+spectral` / `+tsmodels` (X-01, conventions X-02), `Arc` and `Config`
 (X-03), the exact ATBD CRN kernel and its output-epoch application (X-04),
 masks and the residual quality control ported from NonGravForces (X-05),
@@ -42,10 +42,14 @@ and `TestDataSources` checks it against the tests.
 Release 1.7.0 adds `setupTimeSeriesPreparation(Save = ...)`, default
 `true`: the path is written with `savepath` (a failure is a warning), for
 toolboxInstaller's "Save path (savepath)" option.
+Release 1.8.0 follows the data pool convention (`docs/DATA_POOL.md`): the
+pool is `DataPool`, `DATAPOOL` or the preference `astrobayer/dataPool`, and
+`setupTimeSeriesPreparation` downloads the test data by default
+(`TestData = false` turns it off).
 Changes: `CHANGELOG.md`.
 
 ```matlab
-setupTimeSeriesPreparation();              % toolbox and demos on the path, saved (Save = false: this session only)
+setupTimeSeriesPreparation(DataPool = "E:\DATAPOOL");  % path saved, pool set, test data downloaded
 [t, a, aux] = gracefoReading.readL1b(file, 'TimeFormat', "gpsns");
 arc = timeSeriesPreparation.Arc(t, a, aux, Columns = ["lin_accl_x" "lin_accl_y" "lin_accl_z"]);
 arc = timeSeriesPreparation.mask(arc, QualFlags = aux);  % header-defined qualflg layers, preset per product
