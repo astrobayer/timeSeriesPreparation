@@ -1,0 +1,338 @@
+header:
+  dimensions:
+    num_records: 54
+  global_attributes:
+    acknowledgement: GRACE-FO is a joint mission of the US National Aeronautics and Space Administration and the German Research Center for Geosciences.  Use the digital object identifier provided in the id attribute when citing this data.  See https://podaac.jpl.nasa.gov/CitingPODAAC
+    conventions: CF-1.6, ACDD-1.3, ISO 8601
+    creator_email: gracefo@podaac.jpl.nasa.gov
+    creator_institution: NASA/JPL
+    creator_name: GRACE Follow-On Science Data System
+    creator_type: group
+    creator_url: http://gracefo.jpl.nasa.gov
+    date_created: 2020-01-16T04:08:10Z
+    date_issued: 2020-01-27T17:31:50Z
+    history:
+      - "INPUT FILE NAME               : THR1A<-THR1A_2020-01-04_D_04.dat"
+      - "INPUT FILE CREATION TIME (UTC): THR1A<-2020-01-05 04:08:37 by operator"
+      - "INPUT FILE SOFTWARE VERSION   : THR1A<-471a-dirty"
+      - "INPUT FILE BUILDTIME TAG      : THR1A<-07-31_09:42:00_PDT"
+      - "INPUT FILE NAME               : CLK1B<-CLK1B_2020-01-04_D_04.dat"
+      - "INPUT FILE CREATION TIME (UTC): CLK1B<-2020-01-16 04:06:17 by operator"
+      - "INPUT FILE SOFTWARE VERSION   : CLK1B<-f7f1"
+      - "INPUT FILE BUILDTIME TAG      : CLK1B<-09-05_09:29:21_PDT"
+      - "INPUT FILE NAME               : TIM1B<-TIM1B_2020-01-04_D_04.dat"
+      - "INPUT FILE CREATION TIME (UTC): TIM1B<-2020-01-05 04:18:59 by operator"
+      - "INPUT FILE SOFTWARE VERSION   : TIM1B<-471a-dirty"
+      - "INPUT FILE BUILDTIME TAG      : TIM1B<-07-31_09:42:00_PDT"
+    id: 10.5067/GFJPL-L1B04
+    institution: NASA/JPL
+    instrument: Thrusters
+    instrument_vocabulary: NASA Global Change Master Directory instrument keywords
+    keywords: GRACE-FO, Thrusters
+    keywords_vocabulary: NASA Global Change Master Directory (GCMD) Science Keywords
+    license: https://science.nasa.gov/earth-science/earth-science-data/data-information-policy
+    naming_authority: org.doi.dx
+    platform: GRACE D
+    platform_vocabulary: NASA Global Change Master Directory platform keywords
+    processing_level: 1B
+    product_version: 04
+    program: NASA Earth Systematic Missions Program
+    project: NASA Gravity Recovery And Climate Experiment Follow-On (GRACE-FO)
+    publisher_email: podaac@jpl.nasa.gov
+    publisher_institution: NASA/JPL
+    publisher_name: Physical Oceanography Distributed Active Archive Center
+    publisher_type: group
+    publisher_url: http://podaac.jpl.nasa.gov
+    references: https://podaac.jpl.nasa.gov/gravity/gracefo-documentation
+    source: Thruster data from GRACE D
+    summary: Thruster activation data
+    time_coverage_start: 2020-01-04T17:05:35.00Z
+    time_coverage_stop: 2020-01-04T17:59:26.00Z
+    title: GRACE-FO Level-1B Thruster Data
+  non-standard_attributes:
+    epoch_time: 2000-01-01T12:00:00.00Z
+    software_build_time: 2019-09-24T00:01:03-07:00
+    software_version: 4e96
+    start_time_epoch_secs: 631429535
+    stop_time_epoch_secs: 631432766
+  variables:
+    - time_intg:
+        comment: 1st column
+        coverage_content_type: referenceInformation
+        long_name: Seconds past 12:00:00 noon of January 1, 2000 in GPS time
+        units: seconds
+    - time_frac:
+        comment: 2nd column
+        coverage_content_type: referenceInformation
+        long_name: Fractional portion of time tag, in microseconds
+        units: microseconds
+        valid_range: 0,999999
+    - time_ref:
+        comment: 3rd column
+        coverage_content_type: referenceInformation
+        long_name: Time reference frame
+        units: char
+        value_meanings:
+          - R = Receiver, OBC, or LRI time
+          - G = GPS time
+    - GRACEFO_id:
+        comment: 4th column
+        coverage_content_type: referenceInformation
+        long_name: GRACE-FO satellite identifier
+        units: char
+        valid_range: C,D
+        value_meanings:
+          - C = GRACE-FO 1 (GRACE C)
+          - D = GRACE-FO 2 (GRACE D)
+    - thrust_count_att_ctrl_1_1:
+        comment: 5th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 1 attiude control thruster 1 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_1_2:
+        comment: 6th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 1 attiude control thruster 2 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_1_3:
+        comment: 7th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 1 attiude control thruster 3 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_1_4:
+        comment: 8th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 1 attiude control thruster 4 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_1_5:
+        comment: 9th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 1 attiude control thruster 5 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_1_6:
+        comment: 10th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 1 attiude control thruster 6 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_2_1:
+        comment: 11th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 2 attiude control thruster 1 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_2_2:
+        comment: 12th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 2 attiude control thruster 2 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_2_3:
+        comment: 13th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 2 attiude control thruster 3 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_2_4:
+        comment: 14th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 2 attiude control thruster 4 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_2_5:
+        comment: 15th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 2 attiude control thruster 5 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_att_ctrl_2_6:
+        comment: 16th column
+        coverage_content_type: referenceInformation
+        long_name: Number of commanded work cycles for which branch 2 attiude control thruster 6 has been activated.  Integer values beyond 4294967295 will wrap back to 0
+        valid_range: 0, 4294967295
+    - thrust_count_undef_1:
+        comment: 17th column
+        long_name: Undefined
+    - thrust_count_undef_2:
+        comment: 18th column
+        long_name: Undefined
+    - on_time_att_ctrl_1_1:
+        comment: 19th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 1 attiude control thruster 1 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_1_2:
+        comment: 20th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 1 attiude control thruster 2 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_1_3:
+        comment: 21st column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 1 attiude control thruster 3 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_1_4:
+        comment: 22nd column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 1 attiude control thruster 4 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_1_5:
+        comment: 23rd column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 1 attiude control thruster 5 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_1_6:
+        comment: 24th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 1 attiude control thruster 6 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_2_1:
+        comment: 25th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 2 attiude control thruster 1 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_2_2:
+        comment: 26th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 2 attiude control thruster 2 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_2_3:
+        comment: 27th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 2 attiude control thruster 3 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_2_4:
+        comment: 28th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 2 attiude control thruster 4 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_2_5:
+        comment: 29th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 2 attiude control thruster 5 for this time tag
+        units: milliseconds
+    - on_time_att_ctrl_2_6:
+        comment: 30th column
+        coverage_content_type: referenceInformation
+        long_name: On time for branch 2 attiude control thruster 6 for this time tag
+        units: milliseconds
+    - on_time_orb_ctrl_1:
+        comment: 31st column
+        coverage_content_type: referenceInformation
+        long_name: On time for orbit control thruster 1 for this time tag
+        units: milliseconds
+    - on_time_orb_ctrl_2:
+        comment: 32nd column
+        coverage_content_type: referenceInformation
+        long_name: On time for orbit control thruster 2 for this time tag
+        units: milliseconds
+    - accum_dur_att_ctrl:
+        comment: 33rd column
+        coverage_content_type: referenceInformation
+        long_name: Accumulated firing duration for all attiude control thrusters.  Integer values beyond 4294967295 will wrap back to 0
+        units: milliseconds
+        valid_range: 0, 4294967295
+    - accum_dur_undef_1:
+        comment: 34th column
+        long_name: Undefined
+    - accum_dur_undef_2:
+        comment: 35th column
+        long_name: Undefined
+    - accum_dur_undef_3:
+        comment: 36th column
+        long_name: Undefined
+    - accum_dur_undef_4:
+        comment: 37th column
+        long_name: Undefined
+    - accum_dur_undef_5:
+        comment: 38th column
+        long_name: Undefined
+    - accum_dur_undef_6:
+        comment: 39th column
+        long_name: Undefined
+    - accum_dur_undef_7:
+        comment: 40th column
+        long_name: Undefined
+    - accum_dur_undef_8:
+        comment: 41st column
+        long_name: Undefined
+    - accum_dur_undef_9:
+        comment: 42nd column
+        long_name: Undefined
+    - accum_dur_undef_10:
+        comment: 43rd column
+        long_name: Undefined
+    - accum_dur_undef_11:
+        comment: 44th column
+        long_name: Undefined
+    - accum_dur_orb_ctrl:
+        comment: 45th column
+        coverage_content_type: referenceInformation
+        long_name: Accumulated firing duration for both orbit control thrusters.  Integer values beyond 4294967295 will wrap back to 0
+        units: milliseconds
+        valid_range: 0, 4294967295
+    - accum_dur_undef_12:
+        comment: 46th column
+        long_name: Undefined
+    - qualflg:
+        comment: 47th column
+        coverage_content_type: qualityInformation
+        flag_masks: 1b, 2b, 4b, 8b, 16b, 32b, 64b, 128b
+        flag_meanings:
+          - bit 0 = On-time not calculated
+          - bit 1 = Multiple unaccounted thrusts prior to current record
+          - bit 2 = 1, branch 1 is active
+          - bit 3 = 1, branch 2 is active
+          - bits 4-5 = Not defined
+          - bit 6 = No OBC-to-Receiver Time mapping
+          - bit 7 = No clock correction available
+        long_name: Quality flags
+# End of YAML header
+631429535 98354 G D   62250 3235 93252 1515 41276 45190 62162 2821 92994 1413 41177 44558 0 0 0 0 50 0 0 0 0 0 50 0 0 0 0 0 43138202 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631429780 598352 G D   62251 3235 93252 1515 41276 45190 62163 2821 92994 1413 41177 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43138302 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430022 98349 G D   62251 3235 93252 1515 41277 45190 62163 2821 92994 1413 41178 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43138402 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430029 98349 G D   62251 3235 93252 1515 41278 45190 62163 2821 92994 1413 41179 44558 0 0 0 0 0 0 52 0 0 0 0 0 52 0 0 0 43138506 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430036 98349 G D   62251 3235 93252 1515 41279 45190 62163 2821 92994 1413 41180 44558 0 0 0 0 0 0 51 0 0 0 0 0 51 0 0 0 43138608 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430071 98349 G D   62251 3235 93252 1515 41280 45190 62163 2821 92994 1413 41181 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43138708 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430078 98349 G D   62251 3235 93252 1515 41281 45190 62163 2821 92994 1413 41182 44558 0 0 0 0 0 0 51 0 0 0 0 0 51 0 0 0 43138810 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430085 98349 G D   62251 3235 93252 1515 41282 45190 62163 2821 92994 1413 41183 44558 0 0 0 0 0 0 51 0 0 0 0 0 51 0 0 0 43138912 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430136 98348 G D   62251 3235 93252 1515 41283 45190 62163 2821 92994 1413 41184 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43139012 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430143 98348 G D   62251 3235 93252 1515 41284 45190 62163 2821 92994 1413 41185 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43139112 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430196 98348 G D   62251 3235 93252 1515 41285 45190 62163 2821 92994 1413 41186 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43139212 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430203 98348 G D   62251 3235 93252 1515 41286 45190 62163 2821 92994 1413 41187 44558 0 0 0 0 0 0 51 0 0 0 0 0 51 0 0 0 43139314 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430248 98347 G D   62251 3235 93252 1515 41287 45190 62163 2821 92994 1413 41188 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43139414 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430255 98347 G D   62251 3235 93252 1515 41288 45190 62163 2821 92994 1413 41189 44558 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 0 43139514 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430256 98347 G D   62252 3235 93252 1515 41288 45190 62164 2821 92994 1413 41189 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43139614 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430290 598347 G D   62253 3235 93252 1515 41288 45190 62165 2821 92994 1413 41189 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43139714 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430321 98346 G D   62254 3235 93252 1515 41288 45190 62166 2821 92994 1413 41189 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43139814 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430351 598346 G D   62255 3235 93252 1515 41288 45190 62167 2821 92994 1413 41189 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43139914 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430502 598345 G D   62256 3235 93252 1515 41288 45190 62168 2821 92994 1413 41189 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43140014 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430679 98343 G D   62257 3235 93252 1515 41288 45190 62169 2821 92994 1413 41189 44558 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43140114 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430695 598343 G D   62258 3235 93252 1515 41288 45190 62170 2821 92994 1413 41189 44558 0 0 54 0 0 0 0 0 54 0 0 0 0 0 0 0 43140222 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430708 98343 G D   62259 3235 93252 1515 41288 45190 62171 2821 92994 1413 41189 44558 0 0 119 0 0 0 0 0 119 0 0 0 0 0 0 0 43140460 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430721 598343 G D   62259 3235 93253 1515 41288 45190 62171 2821 92995 1413 41189 44558 0 0 0 0 58 0 0 0 0 0 58 0 0 0 0 0 43140576 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430734 98342 G D   62259 3235 93254 1515 41288 45190 62171 2821 92996 1413 41189 44558 0 0 0 0 63 0 0 0 0 0 63 0 0 0 0 0 43140702 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430747 598342 G D   62260 3235 93254 1515 41288 45190 62172 2821 92996 1413 41189 44558 0 0 64 0 0 0 0 0 64 0 0 0 0 0 0 0 43140830 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430760 98342 G D   62260 3235 93255 1515 41288 45190 62172 2821 92997 1413 41189 44558 0 0 0 0 76 0 0 0 0 0 76 0 0 0 0 0 43140982 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430774 98342 G D   62260 3235 93256 1515 41288 45190 62172 2821 92998 1413 41189 44558 0 0 0 0 57 0 0 0 0 0 57 0 0 0 0 0 43141096 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430786 598342 G D   62260 3235 93257 1515 41288 45190 62172 2821 92999 1413 41189 44558 0 0 0 0 50 0 0 0 0 0 50 0 0 0 0 0 43141196 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430799 98342 G D   62261 3235 93257 1515 41288 45190 62173 2821 92999 1413 41189 44558 0 0 51 0 0 0 0 0 51 0 0 0 0 0 0 0 43141298 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430840 98341 G D   62262 3235 93257 1515 41288 45190 62174 2821 92999 1413 41189 44558 0 0 65 0 0 0 0 0 65 0 0 0 0 0 0 0 43141428 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430889 598341 G D   62263 3235 93257 1515 41288 45190 62175 2821 92999 1413 41189 44558 0 0 53 0 0 0 0 0 53 0 0 0 0 0 0 0 43141534 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430913 598341 G D   62263 3235 93258 1515 41288 45190 62175 2821 93000 1413 41189 44558 0 0 0 0 62 0 0 0 0 0 62 0 0 0 0 0 43141658 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430926 598341 G D   62263 3235 93259 1515 41288 45190 62175 2821 93001 1413 41189 44558 0 0 0 0 52 0 0 0 0 0 52 0 0 0 0 0 43141762 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430939 98340 G D   62263 3235 93260 1515 41288 45190 62175 2821 93002 1413 41189 44558 0 0 0 0 58 0 0 0 0 0 58 0 0 0 0 0 43141878 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430949 598340 G D   62263 3235 93260 1515 41288 45191 62175 2821 93002 1413 41189 44559 0 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 43141978 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430951 598340 G D   62264 3235 93260 1515 41288 45192 62176 2821 93002 1413 41189 44560 0 0 126 0 0 0 0 0 126 0 0 0 0 0 0 0 43142330 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430956 598340 G D   62264 3235 93260 1515 41288 45192 62176 2821 93002 1413 41189 44560 0 0 0 0 0 0 0 50 0 0 0 0 0 50 0 0 43142330 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631430988 598340 G D   62264 3235 93261 1515 41288 45192 62176 2821 93003 1413 41189 44560 0 0 0 0 50 0 0 0 0 0 50 0 0 0 0 0 43142430 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431001 98340 G D   62264 3235 93262 1515 41288 45192 62176 2821 93004 1413 41189 44560 0 0 0 0 57 0 0 0 0 0 57 0 0 0 0 0 43142544 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431035 98340 G D   62265 3235 93262 1515 41288 45192 62177 2821 93004 1413 41189 44560 0 0 59 0 0 0 0 0 59 0 0 0 0 0 0 0 43142662 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431086 598339 G D   62266 3235 93262 1515 41288 45192 62178 2821 93004 1413 41189 44560 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43142762 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431100 98339 G D   62267 3235 93262 1515 41288 45192 62179 2821 93004 1413 41189 44560 0 0 63 0 0 0 0 0 63 0 0 0 0 0 0 0 43142888 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431118 98339 G D   62268 3235 93262 1515 41288 45192 62180 2821 93004 1413 41189 44560 0 0 54 0 0 0 0 0 54 0 0 0 0 0 0 0 43142996 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431133 98339 G D   62268 3235 93263 1515 41288 45192 62180 2821 93005 1413 41189 44560 0 0 0 0 52 0 0 0 0 0 52 0 0 0 0 0 43143100 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431158 598338 G D   62268 3235 93264 1515 41288 45192 62180 2821 93006 1413 41189 44560 0 0 0 0 58 0 0 0 0 0 58 0 0 0 0 0 43143216 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431171 98338 G D   62269 3235 93264 1515 41288 45192 62181 2821 93006 1413 41189 44560 0 0 72 0 0 0 0 0 72 0 0 0 0 0 0 0 43143360 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431186 598338 G D   62270 3235 93264 1515 41288 45192 62182 2821 93006 1413 41189 44560 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43143460 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431199 98338 G D   62270 3235 93265 1515 41288 45192 62182 2821 93007 1413 41189 44560 0 0 0 0 89 0 0 0 0 0 89 0 0 0 0 0 43143638 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431211 598338 G D   62270 3235 93266 1515 41288 45192 62182 2821 93008 1413 41189 44560 0 0 0 0 109 0 0 0 0 0 109 0 0 0 0 0 43143856 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431313 598337 G D   62271 3235 93266 1515 41288 45192 62183 2821 93008 1413 41189 44560 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43143956 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431357 598336 G D   62272 3235 93266 1515 41288 45192 62184 2821 93008 1413 41189 44560 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43144056 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631431639 598334 G D   62272 3235 93267 1515 41288 45192 62184 2821 93009 1413 41189 44560 0 0 0 0 50 0 0 0 0 0 50 0 0 0 0 0 43144156 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631432468 598326 G D   62272 3235 93268 1515 41288 45192 62184 2821 93010 1413 41189 44560 0 0 0 0 51 0 0 0 0 0 51 0 0 0 0 0 43144258 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100
+631432766 598323 G D   62273 3235 93268 1515 41288 45192 62185 2821 93010 1413 41189 44560 0 0 50 0 0 0 0 0 50 0 0 0 0 0 0 0 43144358 0 0 0 0 0 0 0 0 0 0 0 2092000 0   00001100

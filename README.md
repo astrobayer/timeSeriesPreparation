@@ -46,10 +46,18 @@ Release 1.8.0 follows the data pool convention (`docs/DATA_POOL.md`): the
 pool is `DataPool`, `DATAPOOL` or the preference `astrobayer/dataPool`, and
 `setupTimeSeriesPreparation` downloads the test data by default
 (`TestData = false` turns it off).
+Release 2.0.0 downloads nothing: you place the data in the pool yourself,
+and `setupTimeSeriesPreparation` prints, per product, whether it is there and
+where it goes (`docs/DATA_POOL.md` section 6, which points to the owners,
+gracefoReading and NonGravForces). Its `TestData`, `Sources` and
+`Downloader` options are gone. Only the `realdata` tests read the pool; the
+tests of every pull request read small committed excerpts
+(`tests/data/excerpts`, 3.8 MB), and the speed and realdata tiers run when
+started by hand.
 Changes: `CHANGELOG.md`.
 
 ```matlab
-setupTimeSeriesPreparation(DataPool = "E:\DATAPOOL");  % path saved, pool set, test data downloaded
+setupTimeSeriesPreparation(DataPool = "E:\DATAPOOL");  % path saved, pool set and checked; nothing downloaded
 [t, a, aux] = gracefoReading.readL1b(file, 'TimeFormat', "gpsns");
 arc = timeSeriesPreparation.Arc(t, a, aux, Columns = ["lin_accl_x" "lin_accl_y" "lin_accl_z"]);
 arc = timeSeriesPreparation.mask(arc, QualFlags = aux);  % header-defined qualflg layers, preset per product

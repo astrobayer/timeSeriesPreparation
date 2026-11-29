@@ -25,7 +25,7 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
 %                    stationary fit.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
 
@@ -98,30 +98,9 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
         tc.verifyGreaterThan(mean(out.lbP > 0.05), 0.5);
     end
 
-    function bootstrapForecastNonSeasonal(tc)
-        % Bootstrap intervals on a plain ARMA: valid ordering, contain the
-        % point forecast, half-width near the Gaussian one for Gaussian noise.
-        rng(903);
-        x = local_simARMA([0.5 -0.2], 0.3, 4000);
-        m = timeSeriesPreparation.tsmodels.tsFitArima(x, 2, 0, 1);
-        [yh, se, lo, hi] = timeSeriesPreparation.tsmodels.tsForecast(m, 8, 0.05, 'Bootstrap', true, ...
-            'NBoot', 5000, 'Seed', 3);
-        tc.verifyTrue(all(hi >= lo));
-        tc.verifyTrue(all(yh >= lo - 1e-9 & yh <= hi + 1e-9));
-        z = 1.959963984540054;
-        tc.verifyEqual(((hi-lo)/2) ./ (z*se), ones(8,1), 'AbsTol', 0.15);
-    end
-
     end
 
     methods (Test, TestTags = {'contract'})
-
-    function highOrderStaysInRegion(tc)
-        rng(402);
-        phi = [0.3 0.2 -0.1 0.15]; x = local_simAR(phi, 3000);
-        m = timeSeriesPreparation.tsmodels.tsFitArima(x, 4, 0, 0);
-        tc.verifyLessThan(max(abs(roots([1 -m.ar]))), 1.0);  % stationary
-    end
 
     function maStaysInvertible(tc)
         rng(403);
@@ -208,6 +187,35 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
         end
         tc.verifyEqual(mean(A,1), phi, 'AbsTol', 0.04);
         tc.verifyEqual(mean(M),  th,  'AbsTol', 0.05);
+    end
+    end
+
+    methods (Test, TestTags = {'reference', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    function bootstrapForecastNonSeasonal(tc)
+        % Bootstrap intervals on a plain ARMA: valid ordering, contain the
+        % point forecast, half-width near the Gaussian one for Gaussian noise.
+        rng(903);
+        x = local_simARMA([0.5 -0.2], 0.3, 4000);
+        m = timeSeriesPreparation.tsmodels.tsFitArima(x, 2, 0, 1);
+        [yh, se, lo, hi] = timeSeriesPreparation.tsmodels.tsForecast(m, 8, 0.05, 'Bootstrap', true, ...
+            'NBoot', 5000, 'Seed', 3);
+        tc.verifyTrue(all(hi >= lo));
+        tc.verifyTrue(all(yh >= lo - 1e-9 & yh <= hi + 1e-9));
+        z = 1.959963984540054;
+        tc.verifyEqual(((hi-lo)/2) ./ (z*se), ones(8,1), 'AbsTol', 0.15);
+    end
+    end
+
+    methods (Test, TestTags = {'contract', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    function highOrderStaysInRegion(tc)
+        rng(402);
+        phi = [0.3 0.2 -0.1 0.15]; x = local_simAR(phi, 3000);
+        m = timeSeriesPreparation.tsmodels.tsFitArima(x, 4, 0, 0);
+        tc.verifyLessThan(max(abs(roots([1 -m.ar]))), 1.0);  % stationary
     end
     end
 end

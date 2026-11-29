@@ -28,7 +28,7 @@ classdef TestCampaign < matlab.unittest.TestCase
 %                      adds no arithmetic; each arc is the single run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function campaignResultFields(testCase)
@@ -176,7 +176,11 @@ classdef TestCampaign < matlab.unittest.TestCase
             res = timeSeriesPreparation.run(arcs, Reference = refs, Config = cfg);
             testCase.verifyEqual(res.summary.status', ["ok" "ok"]);
         end
+    end
 
+    methods (Test, TestTags = {'robustness', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
         function parallelEqualsSerial(testCase)
             [arcs, refs] = days(3);
             cfg = set(timeSeriesPreparation.Config(arcs(1)), "noise", "order", [1 0]);

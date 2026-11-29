@@ -1,12 +1,95 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.47 · 2026-11-28 · data pool convention: one pool resolver, the convention's folders, `setupTimeSeriesPreparation` downloads the test data (`TestData = true`); release 1.8.0 (draft PR); unit gate 684 + 0 + 0 = 684**
+**Revision 0.48 · 2026-11-29 · user data and lean CI: nothing downloads, setup prints the catalogue, fast tier on committed excerpts, realdata and speed tiers on dispatch; release 2.0.0 (draft PR); fast gate 676 + 0 + 0 = 676, realdata 14 + 0 + 0 = 14**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## User data, lean CI, and release 2.0.0 — 2026-11-29 (draft PR); scope frozen 2026-11-29
+
+**Owner, 2026-11-29:** plan `toolboxInstaller/PLAN_USER_DATA_LEAN_CI.md`
+(sections 1, 3, 4, 5 and this repository's row of section 6) approved; wave 1.
+No toolbox downloads data; the user places it in the pool and the setup says
+where. Pull-request tests read only committed excerpts; CI job 5 min or less;
+speed, benchmark and full-data tiers only on `workflow_dispatch`. Inventory
+and the move list posted and OK'd ("OK, go") before any change; the licence
+choice (commit cut GRACE-FO L1B RL04 and GRACE RL02 under NASA's data policy;
+ITSG not, its terms are unclear) was part of that OK.
+
+**Scope (frozen):**
+- `setupTimeSeriesPreparation`: the download (15 sources, 2 069 MB) and the
+  options `TestData`, `Sources`, `Downloader` removed; giving one raises
+  `...:removedOption`. Setup prints the data catalogue with `[ok]`/`[missing]`
+  (`internal.dataCatalogue`, `internal.poolReport`, new); output `info.data`
+  replaces `info.testData`. MAJOR: 2.0.0.
+- Excerpts: `tests/data/excerpts/` (17 files, 3 956 204 bytes), cut by
+  `tests/data/make_excerpts.m` (upstream names and formats; YAML header
+  `num_records`/time span, classic header record count/time/FILESIZE set to
+  the cut); `tests/data/SOURCES.json` schema 2 is their provenance;
+  `.gitattributes` keeps their bytes (`-text`). `THIRD_PARTY_NOTICES.md`.
+- Pool tests split: fast on excerpts (`TestDefectCatalogue`,
+  `TestTemplates/realThrusterDay`, `TestIntegration/classicDaysEndToEnd`) and
+  unchanged full-day twins tagged `realdata` (`TestDefectCatalogueRealData`,
+  `TestTemplatesRealData`, `TestIntegrationRealData`, which also takes
+  `realDayAgainstItsg`); `TestCrnVerification` gains `realdata`. Window-local
+  numbers are unchanged; DC-6/7/8's whole-day counts are the excerpt's in the
+  fast test (3 575, 702, 54) and the day's in the twin (> 16 000, 17 182, 727).
+- Tiers: gate `Suite` = unit | realdata | speed | all (`extended` gone);
+  `TestTagPolicy` allows the scope tag `realdata`; ci.yml input `tier`,
+  `timeout-minutes` 8 on a PR (60 for a dispatched tier).
+- Eight fast tests slower than 10 s on A8 tagged `extended` (speed tier).
+- `TestSetupTestData` deleted; `TestDataSources` rewritten for the excerpts;
+  `TestPoolReport` (new); `TestSetup`, `TestCiGate`, `TestTagPolicy` +1 each.
+- `DATA_POOL.md` sections 4 and 5 = the plan's text, section 6 = the
+  catalogue; GUIDE rev 1.15; README; CHANGELOG 2.0.0.
+- Not in scope: the organisation variable `READING_DATA_POOL` (plan section
+  8); `TestDataPool` still saves and restores the user's preference
+  `astrobayer/dataPool` (a write of `matlabprefs.mat`, from 1.8.0; flagged,
+  not changed here).
+
+**Prediction** (before any run, reconciled with the suite's own count):
+total 771 = fast (unit) **676** + realdata **14** + speed **81**. Fast: 684
+− TestSetupTestData 8 − moved to speed 8 − realDayAgainstItsg 1 + TestSetup 1
++ TestPoolReport 4 + TestTagPolicy 1 + TestCiGate 1 + TestHelpExamples 2
+(dataCatalogue, poolReport) = 676. Realdata: TestDefectCatalogueRealData 8 +
+TestIntegrationRealData 2 + TestTemplatesRealData 1 + TestCrnVerification 3.
+Speed: 76 − TestCrnVerification 3 + 8 moved.
+
+**Fault injection** (real tree, MCP session, restored; 15/15 after): one byte
+changed in the KBR1B 2020-01-14 excerpt fails
+`TestDataSources/everyFileIsTheRecordedOne`; NonGravForces renamed in the
+section 6 table fails `TestPoolReport/catalogueIsDataPoolSectionSix`. Every
+new finding of `TestDataSources` and the tier selection of the gate also has a
+planted case in its class (robustness / `suitesSelectTheirTiers`).
+
+**Tier A verdict (2026-11-29, R2026a Update 4, Windows, worktree
+`eager-mahavira-1e93f0`, a separate `matlab -batch` with
+`restoredefaultpath` and `timeSeriesPreparationCiGate(Suite = "unit")`,
+coverage and search database on; deps gracefoReading v1.3.0 and lsqvce
+v7.0.1 in `deps/`): fast 676 + 0 + 0 = 676**, as predicted; per tag contract
+231, metamorphic 44, precision 23, reference 207, robustness 150,
+vectorisation 21; gate wall time 131 s (it was 6.8 min of suite on A8 before).
+The first run found one error (the section 6 parser read the second table),
+fixed before this run. Static audit (ci-actions v1.3.2) clean, 157 files at
+2.0.0; docs in sync (79 generated files). The real
+`toolbox/local/pathdef.m` (SHA-256 1ac66700...) is unchanged.
+**Realdata tier** (same setup, `Suite = "realdata"`, `DATAPOOL=E:\DATAPOOL`):
+**14 + 0 + 0 = 14**, as predicted, 165 s; the twins pass unchanged on the
+full days. **Not measured:** the speed tier (81 tests; unchanged code, only
+tags moved), the CI tier (reported in the PR).
+
+**The next session could be wrong for not reading:** the excerpts are
+byte-exact (`.gitattributes` `-text`); a checkout that converts line endings
+would fail `TestDataSources`, which is the intent. A new pool test needs a
+row in `make_excerpts.m` CUTS (fast) or the tag `realdata` (twin), never a
+download. The MCP MATLAB session carries other repositories' folders on its
+path (geoMap's `TestIntegration` shadows ours by name); run gates in a
+separate `matlab -batch` with a clean path.
 
 ---
 

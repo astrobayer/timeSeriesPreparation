@@ -1,7 +1,8 @@
 # GUIDE — building the GRACE/GRACE-FO preprocessing chain, step by step
 
-**Revision 1.14 · 2026-11-28 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+**Revision 1.15 · 2026-11-29 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
 
+Rev 1.15: nothing downloads (plan PLAN_USER_DATA_LEAN_CI, 2.0.0): setup prints the data catalogue with `[ok]`/`[missing]`; the fast tier (every PR) reads only `tests/data/excerpts`; tiers `realdata` and `speed` run on dispatch (`timeSeriesPreparationCiGate(Suite = ...)`); see "Which files the tests need".
 Rev 1.14: the data pool convention of 2026-11-28 (`docs/DATA_POOL.md`): pool root `DataPool`, `DATAPOOL`, preference `astrobayer/dataPool`, then `READING_DATA_POOL` for one release; `setupTimeSeriesPreparation` downloads the test data itself; GRACE RL02 day folders, ITSG below `ITSG/operational/` (section 5). Rev 1.13: timeSeriesPreparation's test-data list is `tests/data/SOURCES.json`, which toolboxInstaller reads (section 5). Rev 1.12: the data pool root is read as `DATAPOOL`, then `READING_DATA_POOL` (owner's data pool rule, 2026-11-08; section 2 table and section 5). Rev 1.11: timeSeriesPreparation tags and releases through its release workflow (section 3); its `v0.1.0` recorded as an anomaly. Rev 1.10: X-01 and X-03 run as one batch PR (owner, 2026-09-22); Phase 1 row updated. Rev 1.9: timeSeriesPreparation's static audit command and CI contexts measured at X-00b (section 2). Rev 1.8: tier B defined correctly (MATLAB through CI); N-02 waits for lsqvce#110. Rev 1.7: Phase 0 complete (lsqvce v6.1.0 released). Rev 1.6: Stage C done — the register exists, local copies live in the DATAPOOL, V-items closed in CONCEPT 9.3. Rev 1.5: D-4/D-6/D-7/D-8 sources named by the owner, D-10 from ZARM (owner-approved); rangingPreparation issues in Appendix A. Rev 1.4: Stage B follows the owner's real DATAPOOL layout; `READING_DATA_POOL` is the DATAPOOL root (owner decision 2026-09-19); D-1 corrected; the runner tools. Rev 1.3: step 11 is yours (the token cannot mark a PR ready); A3 step 6 recorded as done (#15 merged with a merge commit); new standing rule on merged branches; timeSeriesPreparation issue numbers in Appendix A. Rev 1.2: lives in timeSeriesPreparation `docs/` since X-00a; the X-00a PR is named by role, not by number. Rev 1.1: the current GitHub token stays (owner decision 2026-09-18: one user, private repositories); A1 now only checks that it reaches the new repositories.
 
 This file is the **only authority for the order of work and for every
@@ -242,21 +243,36 @@ organisation variable), so its pool tests warn until that variable is
 named `DATAPOOL`. Test fixtures live **below the root**, in their product
 folders (owner decisions 2026-09-19 and 2026-11-28).
 
-**Which files the tests need, and from where.** timeSeriesPreparation's
-real-data tests read the files listed in `tests/data/SOURCES.json`
-(`{"schema": 1, "sources": [...]}`; per source `id`, `url`, `files`
-relative to `<ROOT>`, `MB`, `sha256`, `licence`, `licenceText`,
-`description`). The repository owns the list (1.6.0; before, it lived
-only in toolboxInstaller's registry). Since 1.8.0 `setupTimeSeriesPreparation`
-downloads it by default (`TestData = true`): sizes printed first, each
-download checked against its SHA-256, day archives unpacked into their day
-folders, `.gz` kept as downloaded, no file overwritten; without a pool, a
-warning and a skip. toolboxInstaller is deprecated (owner, 2026-11-28).
-`tests/TestDataSources.m` ties it to the tests:
-every listed file must sit where the pool tests look, its product and
-date must be named by one of them, and every day they name with literal
-arguments must be listed. A new real-data test adds its files to the list
-in the same change.
+**Which files the tests need, and from where (2.0.0).** Nothing downloads:
+no setup, function, test or workflow fetches data (plan
+PLAN_USER_DATA_LEAN_CI, 2026-11-29). Three tiers, chosen with
+`timeSeriesPreparationCiGate(Suite = ...)`:
+
+- **fast** (`"unit"`, every pull request, 5 min or less of job time on A8):
+  committed data only. The tests that need real files read the excerpts of
+  `tests/data/excerpts/` (17 files, 3.8 MB; the pool layout below it), cut
+  from the full days by `tests/data/make_excerpts.m`, which keeps the
+  upstream name and format and sets only the record count and time span of
+  the header. Their provenance is `tests/data/SOURCES.json` (schema 2: file,
+  source SHA-256, cut, records, excerpt SHA-256, size, the tests that read it,
+  licence) and the table of `tests/data/excerpts/README.md`;
+  `tests/TestDataSources.m` checks the files, the limits (1 MB per file, 5 MB
+  in all), that every excerpt is read by its tests and that the README is the
+  record. A new excerpt is a new row of `make_excerpts.m`'s CUTS, then
+  `make_excerpts()` and the record in the same change;
+  `make_excerpts(Check = true)` re-cuts from the pool and compares.
+- **realdata** (`"realdata"`, dispatch, tag `realdata`): the full days in the
+  pool (`docs/DATA_POOL.md` section 6 lists them); each test is incomplete
+  when its day is absent. `TestDefectCatalogueRealData`,
+  `TestTemplatesRealData` and `TestIntegrationRealData` are the unchanged
+  full-day twins of the fast excerpt tests, with the whole-day counts.
+- **speed** (`"speed"`, dispatch, tags `speed` and `extended`): benchmarks,
+  one-time verifications and slow studies.
+
+`setupTimeSeriesPreparation` prints the catalogue of the products the
+realdata tests read (`timeSeriesPreparation.internal.dataCatalogue`) with
+`[ok]`/`[missing]`, and for a missing one the owner whose `DATA_POOL.md`
+section 6 says where to download it and the folder it goes to.
 
 ```
 <ROOT>\RawData\tests\realdata\                   flat day fixtures (2020-01-01, 2025-01-01, all products)

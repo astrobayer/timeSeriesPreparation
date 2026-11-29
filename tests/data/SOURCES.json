@@ -1,196 +1,244 @@
 {
-  "schema": 1,
-  "sources": [
+  "schema": 2,
+  "note": "Provenance of tests/data/excerpts, written by tests/data/make_excerpts.m. No test or setup downloads anything (2.0.0).",
+  "excerpts": [
     {
-      "id": "l1b-2020-01-02",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-02_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_D_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-02/TIM1B_2020-01-02_C_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-02/TIM1B_2020-01-02_D_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-02/CLK1B_2020-01-02_C_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-02/CLK1B_2020-01-02_D_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-18/ACT1B_2020-01-18_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-18/ACT1B_2020-01-18_D_04.txt",
+      "sha256Source": "313e5a60e26cf3ef092230a8f8391852741758a3c55334f9f4a195fefc3983a6",
+      "cutSeconds": [
+        17000,
+        86400
       ],
-      "MB": 147,
-      "sha256": "b13e61ea46a2baab3cf97023ad4f8a86f5e7677faec21b2e68f0631206f2ece7",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-02 without the LRI products (147 MB download), for TestCrnVerification (X-12: ACT1B, TIM1B and CLK1B of C and D) and TestIntegration/realDayAgainstItsg (ACT1B C). Only the listed products are copied."
+      "records": 1230,
+      "sha256": "e2083713fcd8a32d09907795aa7fc42ea1d92027d9b3fd8836f89523a8c57616",
+      "bytes": 204715,
+      "readBy": "TestDefectCatalogue/dc1SafeMode",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-04",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-04_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-04/ACT1B_2020-01-04_D_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-04/THR1B_2020-01-04_D_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-19/ACT1B_2020-01-19_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-19/ACT1B_2020-01-19_D_04.txt",
+      "sha256Source": "5e73601d53c8b78d3e4747863b6e00bee54c0ce0d89b74ee6576ed3595f4486a",
+      "cutSeconds": [
+        0,
+        86400
       ],
-      "MB": 148,
-      "sha256": "566f019f028983b4aa1a903a3c06fa6752060b65d8480afe773a43391fe54669",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-04 without the LRI products (148 MB download), for TestDefectCatalogue and TestTemplates (DC-8: ACT1B and THR1B of D). Only the listed products are copied."
+      "records": 0,
+      "sha256": "5e73601d53c8b78d3e4747863b6e00bee54c0ce0d89b74ee6576ed3595f4486a",
+      "bytes": 5242,
+      "readBy": "TestDefectCatalogue/dc1SafeMode",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-08",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-08_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-08/ACT1B_2020-01-08_C_04.txt",
-        "GRACEFO/L1B/RL04/2020/2020-01-08/KBR1B_2020-01-08_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-22/ACT1B_2020-01-22_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-22/ACT1B_2020-01-22_D_04.txt",
+      "sha256Source": "98be43d4b459efeef20940b8123212b8890707c337047d9f3229cad757d409b4",
+      "cutSeconds": [
+        0,
+        45000
       ],
-      "MB": 147,
-      "sha256": "8f80ceccf1fab53b504c93aa547eb3f0986fdfbfd0e20cfcfc41653b1fcab30c",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-08 without the LRI products (147 MB download), for TestDefectCatalogue (ACT1B C; KBR1B gaps inside the day, DC-3). Only the listed products are copied."
+      "records": 1615,
+      "sha256": "9bf0bfbe2403680ecfad752d8ac4fa17b1ae7a03b5371d73f4e28a615b54ae44",
+      "bytes": 266907,
+      "readBy": "TestDefectCatalogue/dc1SafeMode",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-09",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-09_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-09/KBR1B_2020-01-09_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-14/KBR1B_2020-01-14_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-14/KBR1B_2020-01-14_Y_04.txt",
+      "sha256Source": "2b4a51bb0b62c7fd5c371acf7de69e450af57bed914aea97a490aaede3fd5e10",
+      "cutSeconds": [
+        78000,
+        86400
       ],
-      "MB": 148,
-      "sha256": "902a6e3947611c70f440feac5fca2f6fd8f2f43842e422a4c340bad0a9c851f5",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-09 without the LRI products (148 MB download), for TestDefectCatalogue (KBR1B). Only the listed products are copied."
+      "records": 830,
+      "sha256": "b9c763f3e17e12a11c68f5949b9137d1e9763cc3a48df541a7a1dc53543cf1d2",
+      "bytes": 209711,
+      "readBy": "TestDefectCatalogue/dc2DayBoundaryGap, TestDefectCatalogue/dc4SnrDrop",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-14",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-14_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-14/KBR1B_2020-01-14_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-15/KBR1B_2020-01-15_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-15/KBR1B_2020-01-15_Y_04.txt",
+      "sha256Source": "7a8ccac932afb6cccae396bdf9f4b807bbfd76f82b1f183e3e2ce15006769a37",
+      "cutSeconds": [
+        0,
+        6000
       ],
-      "MB": 148,
-      "sha256": "35653aaa325aa2584fff7e0cd3cf782c369083dc7c28b19b568f1a81228c446a",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-14 without the LRI products (148 MB download), for TestDefectCatalogue (KBR1B, the gap across the day boundary). Only the listed products are copied."
+      "records": 265,
+      "sha256": "3891ce3e4ab08ab3167bad47240b80f263da5745718deae1ae7409cc652aa947",
+      "bytes": 72236,
+      "readBy": "TestDefectCatalogue/dc2DayBoundaryGap",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-15",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-15_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-15/KBR1B_2020-01-15_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-08/KBR1B_2020-01-08_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-08/KBR1B_2020-01-08_Y_04.txt",
+      "sha256Source": "9b10159338138b4d982a7e118dfd6ba982c6098a696869d86cfa1841f6cb0aea",
+      "cutSeconds": [
+        70000,
+        83000
       ],
-      "MB": 148,
-      "sha256": "67459fa93829f3e77fe7caaa79c78264daedc79a4369feb9d31abf1c9d167563",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-15 without the LRI products (148 MB download), for TestDefectCatalogue (KBR1B, the gap across the day boundary). Only the listed products are copied."
+      "records": 2299,
+      "sha256": "fd81ff02ef360f184e6568df5d226a2a8841ed8603a4b46412bf95893561df85",
+      "bytes": 569157,
+      "readBy": "TestDefectCatalogue/dc3GapsInsideADay",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-18",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-18_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-18/ACT1B_2020-01-18_D_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-07-09/KBR1B_2020-07-09_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-07-09/KBR1B_2020-07-09_Y_04.txt",
+      "sha256Source": "1802fc520321d678c1cd59842afa6a0a3670db0ec76ab50ad49e1922e0d2fc47",
+      "cutSeconds": [
+        80000,
+        86400
       ],
-      "MB": 89,
-      "sha256": "4083eef1abc1d6a018eb1a9573c155a00dcdf827504d1194a41f4e919ab53583",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-18 without the LRI products (89 MB download), for TestDefectCatalogue (ACT1B D). Only the listed products are copied."
+      "records": 1088,
+      "sha256": "32ffbb15b45c15c763d0114ac06398db762aa35fe0061c238a9a046b52d58517",
+      "bytes": 273705,
+      "readBy": "TestDefectCatalogue/dc3GapsInsideADay, TestDefectCatalogue/dc5KbrPhaseBreak",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-19",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-19_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-19/ACT1B_2020-01-19_D_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-07-12/KBR1B_2020-07-12_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-07-12/KBR1B_2020-07-12_Y_04.txt",
+      "sha256Source": "62a48e795f24e07b7a606c103a14c3d384d32723ad8bc044f27495092f9143e4",
+      "cutSeconds": [
+        59000,
+        64000
       ],
-      "MB": 73,
-      "sha256": "8d870cfaa21ce834f917c12ca28398f326371a90043ebb614c2e1cece3740fe6",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-19 without the LRI products (73 MB download), for TestDefectCatalogue (ACT1B D). Only the listed products are copied."
+      "records": 1000,
+      "sha256": "eba797d579d95861124183c651697c7ec4dbac43465d2da27fe1f4ce7507d335",
+      "bytes": 252028,
+      "readBy": "TestDefectCatalogue/dc4SnrDrop",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-01-22",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-01-22_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-01-22/ACT1B_2020-01-22_D_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-07-01/KBR1B_2020-07-01_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-07-01/KBR1B_2020-07-01_Y_04.txt",
+      "sha256Source": "48e70220ec5eed57f50ea586affd6a5c501dbd7aa7d1f87edbbcc9f392d22817",
+      "cutSeconds": [
+        12000,
+        15000
       ],
-      "MB": 131,
-      "sha256": "ec2afe1047d6ca5b4e2aaf0507c0a05340e0128342f2d7c6dde896ac2df6ff17",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-01-22 without the LRI products (131 MB download), for TestDefectCatalogue (ACT1B D). Only the listed products are copied."
+      "records": 455,
+      "sha256": "d20a53b3a197f8887d292c4a45836af6b71b35b4d3ba60e3c4a49162ce0b30fe",
+      "bytes": 119127,
+      "readBy": "TestDefectCatalogue/dc5KbrPhaseBreak",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-07-01",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-07-01_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-07-01/KBR1B_2020-07-01_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-08/ACT1B_2020-01-08_C_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-08/ACT1B_2020-01-08_C_04.txt",
+      "sha256Source": "678ac3df082045bd6f2df298b549ec86bb6bc80ef17892a8e9f12f745aef8677",
+      "cutSeconds": [
+        68400,
+        72000
       ],
-      "MB": 145,
-      "sha256": "13454b3fdb007f364f19ccea603a0292f3eda465b76bee3d24cdf09852c55596",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-07-01 without the LRI products (145 MB download), for TestDefectCatalogue (KBR1B qualflg). Only the listed products are copied."
+      "records": 3600,
+      "sha256": "ebff7779d580da04f6379af492addd373d665cdf8cc9a91171969e9cba6faf4c",
+      "bytes": 595392,
+      "readBy": "TestDefectCatalogue/dc6ClockExtrapolationReported",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-07-09",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-07-09_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-07-09/KBR1B_2020-07-09_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-09/KBR1B_2020-01-09_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-09/KBR1B_2020-01-09_Y_04.txt",
+      "sha256Source": "1c9f848038ff30f6750c5a6ca58e540c870ee068ccb39a854efd1ac239c05ff5",
+      "cutSeconds": [
+        0,
+        3600
       ],
-      "MB": 145,
-      "sha256": "758d79250171c0bf0b287ac482b5dcf866932dc9c93a09764c201c3e21808844",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-07-09 without the LRI products (145 MB download), for TestDefectCatalogue (KBR1B gaps and qualflg). Only the listed products are copied."
+      "records": 702,
+      "sha256": "aff9b4356c6cc5f0283c00bbf3e523d8874b33389b76852ccf26379318cd9178",
+      "bytes": 178787,
+      "readBy": "TestDefectCatalogue/dc7TimeTagBiasReported",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1b-2020-07-12",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1B/JPL/INSTRUMENT/RL04/2020/gracefo_1B_2020-07-12_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1B/RL04/2020/2020-07-12/KBR1B_2020-07-12_Y_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-04/THR1B_2020-01-04_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-04/THR1B_2020-01-04_D_04.txt",
+      "sha256Source": "1f827e2d7e695fe90fc0306d6428c17970e14ae03a95f79d069160564ab77b88",
+      "cutSeconds": [
+        61200,
+        64800
       ],
-      "MB": 145,
-      "sha256": "6ef838459a7cab4d176c939091422de25e81a90a4d27c6ae168282c7c309d303",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1B served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1B day archive of 2020-07-12 without the LRI products (145 MB download), for TestDefectCatalogue (KBR1B). Only the listed products are copied."
+      "records": 54,
+      "sha256": "39d946a07b40bbd45db87effd77c05e11776e8ffaedf2ab050479aade8ca65e2",
+      "bytes": 22725,
+      "readBy": "TestDefectCatalogue/dc8ThrusterHeavyDay, TestTemplates/realThrusterDay",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "l1a-2020-01-02",
-      "url": "https://isdc-data.gfz.de/grace-fo/Level-1A/JPL/INSTRUMENT/RL04/2020/gracefo_1A_2020-01-02_RL04.ascii.noLRI.tgz",
-      "files": [
-        "GRACEFO/L1A/RL04/2020/2020-01-02/ACT1A_2020-01-02_C_04.txt",
-        "GRACEFO/L1A/RL04/2020/2020-01-02/ACT1A_2020-01-02_D_04.txt"
+      "file": "GRACEFO/L1B/RL04/2020/2020-01-04/ACT1B_2020-01-04_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/2020-01-04/ACT1B_2020-01-04_D_04.txt",
+      "sha256Source": "f98c3056a4484b0dcd642f5fafdeb08b17c87426d95a840a81d9b8e612db3bae",
+      "cutSeconds": [
+        61200,
+        64800
       ],
-      "MB": 423,
-      "sha256": "999d27f9deae9aafe49b369ff3fd5ad2434b4aebde34ec6cae81983c7b60523f",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE-FO Level-1A served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "GRACE-FO Level-1A day archive of 2020-01-02 without the LRI products (423 MB download), for TestCrnVerification (X-12: ACT1A of C and D against ACT1B)."
+      "records": 3600,
+      "sha256": "2291bfc8a05ac7813e4d16d8f05980859a7ad5de2209a8c3790fcd79f4f6ee06",
+      "bytes": 587883,
+      "readBy": "TestDefectCatalogue/dc8ThrusterHeavyDay, TestTemplates/realThrusterDay",
+      "licence": "NASA Earth Science Data and Information Policy (file header license:), no restriction on reuse; NASA/JPL GRACE-FO Level-1B RL04, served by GFZ ISDC"
     },
     {
-      "id": "grace-l1b-2008-07-02",
-      "url": "https://isdc-data.gfz.de/grace/Level-1B/JPL/INSTRUMENT/RL02/2008/grace_1B_2008-07-02_02.tar.gz",
-      "files": [
-        "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_A_02.dat",
-        "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_B_02.dat",
-        "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat",
-        "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat"
+      "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_A_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_A_02.dat",
+      "sha256Source": "305442be4dbc4ca83630a33185558a0423d7c580e7653c2182c9e9e5819156a5",
+      "cutSeconds": [
+        0,
+        3600
       ],
-      "MB": 32,
-      "sha256": "9a1a2e2778500e299d0f8e76de50982210146cab3a3b388dff19ea33e5b0e43b",
-      "licence": "unreviewed",
-      "licenceText": "NASA/JPL GRACE Level-1B RL02 served by GFZ's ISDC, under the provider's terms; not reviewed.",
-      "description": "Classic GRACE Level-1B day archive of 2008-07-02, RL02 binary (32 MB download), unpacked into its day folder, for TestIntegration/classicDaysEndToEnd (X-13: ACC1B and THR1B of A and B)."
+      "records": 3600,
+      "sha256": "6682f18261cf725cbd61a6bf1c954d6bfcf8bff814199f405e994a3d2748d1fe",
+      "bytes": 282744,
+      "readBy": "TestIntegration/classicDaysEndToEnd",
+      "licence": "NASA Earth Science Data and Information Policy, no restriction on reuse; NASA/JPL GRACE Level-1B RL02, served by GFZ ISDC"
     },
     {
-      "id": "itsg-ncf-2020-01-02",
-      "url": "https://ftp.tugraz.at/pub/ITSG/satelliteOrbitProducts/operational/GRACEFO-1/nonConservativeForces/2020/GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz",
-      "files": [
-        "ITSG/operational/GRACEFO-1/nonConservativeForces/2020/GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz"
+      "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_B_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_B_02.dat",
+      "sha256Source": "475b974fe1caaa9be0214d3b836eb85972bd0036b297a823a7f1c6870ea4dea6",
+      "cutSeconds": [
+        0,
+        3600
       ],
-      "MB": 0.3,
-      "sha256": "5528e19a783b924add176a849d2904217437d60c7e7f517efff4ddda0b2b4914",
-      "licence": "unstated",
-      "licenceText": "ITSG (TU Graz) operational GRACE-FO non-conservative forces, served at ftp.tugraz.at. The server's README describes the products and states no licence.",
-      "description": "ITSG non-conservative forces of GRACEFO-1 on 2020-01-02 (0.3 MB download, kept compressed: gracefoReading reads .gz), the reference of TestIntegration/realDayAgainstItsg."
+      "records": 3600,
+      "sha256": "3b78b664d8482b9ea4aa5185b167826fccd92b81a652b3e8a18b44e12cb5ab92",
+      "bytes": 282744,
+      "readBy": "TestIntegration/classicDaysEndToEnd",
+      "licence": "NASA Earth Science Data and Information Policy, no restriction on reuse; NASA/JPL GRACE Level-1B RL02, served by GFZ ISDC"
+    },
+    {
+      "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat",
+      "sha256Source": "2396a72794a524d2e0c6b8a221fab1ca26c35fcbb55a1fdc4eb60562ba18c0b0",
+      "cutSeconds": [
+        0,
+        3600
+      ],
+      "records": 46,
+      "sha256": "57fd341346ce2ec16de4977a7870080273ae935f08d7b2a589b5f710c9edf721",
+      "bytes": 13418,
+      "readBy": "TestIntegration/classicDaysEndToEnd",
+      "licence": "NASA Earth Science Data and Information Policy, no restriction on reuse; NASA/JPL GRACE Level-1B RL02, served by GFZ ISDC"
+    },
+    {
+      "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat",
+      "sha256Source": "73b5be9bc9ca5042306ed9b03fd45fb7fc0176ea6802f138fd96247a71510394",
+      "cutSeconds": [
+        0,
+        3600
+      ],
+      "records": 81,
+      "sha256": "d6c846dfaaf9598faec3a99e394fafa183d023c71966bccd787cabb2edb354ec",
+      "bytes": 19683,
+      "readBy": "TestIntegration/classicDaysEndToEnd",
+      "licence": "NASA Earth Science Data and Information Policy, no restriction on reuse; NASA/JPL GRACE Level-1B RL02, served by GFZ ISDC"
     }
   ]
 }

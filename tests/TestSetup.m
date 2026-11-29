@@ -1,5 +1,5 @@
 classdef TestSetup < matlab.unittest.TestCase
-%TESTSETUP  setupTimeSeriesPreparation's Save option (savepath), against a stub.
+%TESTSETUP  setupTimeSeriesPreparation's Save option (savepath), against a stub; removed options.
 %
 %   DESCRIPTION
 %     Save (default true, toolboxInstaller's "Save path (savepath)" tick
@@ -20,10 +20,12 @@ classdef TestSetup < matlab.unittest.TestCase
 %                   folder.
 %     robustness  - a nonzero status and an error of savepath each give the
 %                   warning timeSeriesPreparation:setupTimeSeriesPreparation:
-%                   savepath, info.saved false, and the path still set.
+%                   savepath, info.saved false, and the path still set;
+%                   TestData, Sources and Downloader (removed in 2.0.0) each
+%                   raise ...:removedOption before anything is saved.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Key = "timeSeriesPreparationSavepathStub"
@@ -60,14 +62,14 @@ classdef TestSetup < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function saveIsTheDefault(testCase)
-            info = setupTimeSeriesPreparation(Verbose = false, TestData = false);
+            info = setupTimeSeriesPreparation(Verbose = false);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 1);
             testCase.verifyTrue(info.saved);
         end
 
         function saveFalseNeverCallsSavepath(testCase)
-            info = setupTimeSeriesPreparation(Verbose = false, Save = false, TestData = false);
+            info = setupTimeSeriesPreparation(Verbose = false, Save = false);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 0);
             testCase.verifyFalse(info.saved);
@@ -78,8 +80,7 @@ classdef TestSetup < matlab.unittest.TestCase
                 matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
             mkdir(fullfile(reader, "+gracefoReading"));
             testCase.addTeardown(@() rmpath(reader));
-            setupTimeSeriesPreparation(GracefoReading = reader, Verbose = false, ...
-                TestData = false);
+            setupTimeSeriesPreparation(GracefoReading = reader, Verbose = false);
             s = getappdata(groot, testCase.Key);
             entries = split(s.path, pathsep);
             testCase.verifyEqual(s.calls, 1);
@@ -94,7 +95,7 @@ classdef TestSetup < matlab.unittest.TestCase
         function nonzeroStatusWarns(testCase)
             setStub(testCase, 1, false);
             info = testCase.verifyWarning( ...
-                @() setupTimeSeriesPreparation(Verbose = false, TestData = false), ...
+                @() setupTimeSeriesPreparation(Verbose = false), ...
                 "timeSeriesPreparation:setupTimeSeriesPreparation:savepath");
             testCase.verifyFalse(info.saved);
             testCase.verifyTrue(any(strcmpi(split(string(path()), pathsep), testCase.Root)));
@@ -103,11 +104,22 @@ classdef TestSetup < matlab.unittest.TestCase
         function savepathErrorWarns(testCase)
             setStub(testCase, 0, true);
             info = testCase.verifyWarning( ...
-                @() setupTimeSeriesPreparation(Verbose = false, TestData = false), ...
+                @() setupTimeSeriesPreparation(Verbose = false), ...
                 "timeSeriesPreparation:setupTimeSeriesPreparation:savepath");
             testCase.verifyFalse(info.saved);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 1);
+        end
+
+        function removedOptionsRefuse(testCase)
+            % 2.0.0: setup downloads nothing; its download options are errors.
+            for name = ["TestData" "Sources" "Downloader"]
+                testCase.verifyError(@() setupTimeSeriesPreparation(char(name), false, ...
+                    "Verbose", false, "Save", false), ...
+                    "timeSeriesPreparation:setupTimeSeriesPreparation:removedOption", name);
+            end
+            s = getappdata(groot, testCase.Key);
+            testCase.verifyEqual(s.calls, 0, "A refused call saved the path.");
         end
     end
 end

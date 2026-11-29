@@ -14,11 +14,13 @@ function pool = dataPoolRoot(testCase, need)
 %     by the caller, as before.
 %
 %   COVERAGE
-%     None of its own: a helper of TestCrnVerification, TestDefectCatalogue,
-%     TestIntegration and TestTemplates, which exercise it whenever they run.
+%     None of its own: a helper of the realdata tests (TestCrnVerification,
+%     TestDefectCatalogueRealData, TestIntegrationRealData and
+%     TestTemplatesRealData), which exercise it whenever they run. No fast
+%     test calls it (2.0.0): those read tests/data/excerpts (excerptFile).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         testCase (1,1) matlab.unittest.TestCase

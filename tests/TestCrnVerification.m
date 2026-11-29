@@ -1,4 +1,4 @@
-classdef (TestTags = {'extended'}) TestCrnVerification < matlab.unittest.TestCase
+classdef (TestTags = {'extended', 'realdata'}) TestCrnVerification < matlab.unittest.TestCase
 %TESTCRNVERIFICATION  V-1: the CRN preset reproduces GRACE-FO ACT1B from ACT1A, epoch by epoch.
 %
 %   DESCRIPTION
@@ -31,7 +31,7 @@ classdef (TestTags = {'extended'}) TestCrnVerification < matlab.unittest.TestCas
 %                      have their own tests.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-08 23:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-08 23:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Bar = 2e-3

@@ -1,0 +1,4 @@
+# The committed test excerpts are recorded by SHA-256 (tests/data/SOURCES.json):
+# never convert their line endings.
+tests/data/excerpts/** -text
+tests/data/excerpts/README.md text

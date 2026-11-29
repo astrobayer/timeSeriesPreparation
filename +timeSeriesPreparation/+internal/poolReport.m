@@ -1,0 +1,81 @@
+function [text, rows] = poolReport(pool)
+%POOLREPORT  Which catalogued products are in the data pool, and the message setup prints.
+%
+%   SYNTAX
+%     [text, rows] = timeSeriesPreparation.internal.poolReport(pool)
+%
+%   DESCRIPTION
+%     The data block of setupTimeSeriesPreparation (docs/DATA_POOL.md
+%     section 5, step 3; plan PLAN_USER_DATA_LEAN_CI section 4, item 3).
+%     For every row of timeSeriesPreparation.internal.dataCatalogue it
+%     decides present (the product's fixed folder below POOL holds at
+%     least one file) and writes one entry: [ok] with the folder, or
+%     [missing] with the owner whose docs/DATA_POOL.md section 6 says where
+%     to download it and which files, and the folder below the pool where
+%     it goes; every entry ends with the realdata tests that read it. With
+%     POOL "" the header says how to set DATAPOOL, the folders start with
+%     <pool>, and every product is missing. It reads folders only: nothing
+%     is downloaded, created or moved.
+%
+%   INPUTS
+%     pool  (1,1) string   -   The pool root, or "" when none is set.
+%
+%   OUTPUTS
+%     text  (1,1) string   -   The message, lines ended by newline.
+%     rows  (n,1) struct   -   dataCatalogue's rows with present (1,1)
+%                              logical added.
+%
+%   ACCURACY
+%     Not applicable, because the function computes no number.
+%
+%   ERRORS
+%     (none of its own; the arguments block refuses a non-text pool.)
+%
+%   EXAMPLE
+%     [text, rows] = timeSeriesPreparation.internal.poolReport("");
+%     fprintf("%s", text);
+%
+%   LIMITATIONS
+%     A product counts as present when any file is below its fixed folder,
+%     not only the days the realdata tests read.
+%
+%   REFERENCES
+%     docs/DATA_POOL.md sections 5 and 6.
+%
+%   See also setupTimeSeriesPreparation, timeSeriesPreparation.internal.dataCatalogue.
+%
+%   ---------------------------------------------------------------------
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+
+    arguments
+        pool (1,1) string
+    end
+
+    rows = timeSeriesPreparation.internal.dataCatalogue();
+    if pool == ""
+        text = "Data (no pool set: setx DATAPOOL <folder>, or DataPool = <folder>)" + newline;
+        root = "<pool>";
+    else
+        text = "Data (pool " + pool + ")" + newline;
+        root = pool;
+    end
+    for k = 1:numel(rows)
+        rows(k).present = false;
+        if pool ~= ""
+            folder = fullfile(pool, replace(rows(k).fixed, "/", filesep));
+            rows(k).present = isfolder(folder) && ...
+                any(~[dir(fullfile(folder, "**", "*")).isdir]);
+        end
+        to = string(fullfile(root, replace(rows(k).folder, "/", filesep)));
+        if rows(k).present
+            text = text + sprintf("  [ok]      %s   %s\n", rows(k).product, to);
+        else
+            text = text + sprintf("  [missing] %s\n", rows(k).product) + ...
+                sprintf("            from  %s, docs/DATA_POOL.md section 6 (where, which files)\n", ...
+                    rows(k).owner) + ...
+                sprintf("            to    %s\n", to);
+        end
+        text = text + sprintf("            read  by the realdata tests only: %s\n", rows(k).usedBy);
+    end
+    rows = rows(:);
+end

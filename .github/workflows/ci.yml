@@ -14,10 +14,15 @@
 #   Probe, then the gate (timeSeriesPreparationCiGate). gracefoReading is an
 #   OPTIONAL dependency (CONCEPT 3.1) and lsqvce a TEST-ONLY one (X-07, Q12),
 #   both checked out into deps/ at their release tags with
-#   REFERENCE_READ_TOKEN. The DATAPOOL root reaches the tests as
-#   READING_DATA_POOL from the organisation variable; tests/dataPoolRoot.m
-#   reads DATAPOOL first. The pool tests count as incomplete when neither is
-#   set, never silently passed. Read-only: no test writes below it.
+#   REFERENCE_READ_TOKEN. A pull request runs the FAST tier (Suite "unit"):
+#   committed data only (tests/data/excerpts), nothing downloaded, the pool
+#   never read; budget 5 min of job time on A8, hard stop 8 min (plan
+#   PLAN_USER_DATA_LEAN_CI D6, 2.0.0). The other tiers run only when started
+#   by hand (workflow_dispatch, input tier): "realdata" reads the full days
+#   in the pool (the organisation variable reaches the run as
+#   READING_DATA_POOL; tests/dataPoolRoot.m reads DATAPOOL first; a test is
+#   incomplete when its data are absent, never silently passed), "speed" the
+#   benchmarks and slow studies, "all" every test.
 #
 # PINS
 #   ci-actions by immutable tag (its README: a moving tag would change this
@@ -38,13 +43,14 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      extended:
+      tier:
         description: >-
-          Run the EXTENDED suite instead of the unit suite: the benchmarks
-          (tag speed) and the one-time verifications and slow studies (tag
-          extended). Pull requests run the unit suite only (2026-11-14).
-        type: boolean
-        default: false
+          Which tier to run: unit (the fast tier a pull request runs),
+          realdata (the full data in the pool), speed (benchmarks and slow
+          studies, tags speed and extended) or all (2.0.0).
+        type: choice
+        options: [unit, realdata, speed, all]
+        default: unit
 
 permissions:
   contents: read
@@ -74,12 +80,14 @@ jobs:
   local:
     uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v1.5.0
     with:
-      # 60: the gate took 27 min 7 s at X-05 PR-C (run 36033100696).
-      timeout-minutes: 60
+      # D6: the fast tier must take 5 min or less on A8 (8.07 min before
+      # 2.0.0, run 46191856275); 8 is the hard stop. A dispatched realdata,
+      # speed or all run needs more: set by the tier.
+      timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'unit') && 8 || 60 }}
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v1.3.0", "path": "deps/gracefoReading"},
          {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
-      command: timeSeriesPreparationCiGate(Suite = "${{ inputs.extended && 'extended' || 'unit' }}")
+      command: timeSeriesPreparationCiGate(Suite = "${{ inputs.tier || 'unit' }}")
       artifact-name: testresults-self-hosted-windows
       artifacts: artifacts/
     secrets:
