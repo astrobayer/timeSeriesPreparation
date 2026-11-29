@@ -30,7 +30,7 @@ classdef TestLayering < matlab.unittest.TestCase
 %                   the healthy tree is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.0 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.1 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function repositoryPackageIsLayered(testCase)

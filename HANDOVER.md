@@ -1,12 +1,65 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.48 · 2026-11-29 · user data and lean CI: nothing downloads, setup prints the catalogue, fast tier on committed excerpts, realdata and speed tiers on dispatch; release 2.0.0 (draft PR); fast gate 676 + 0 + 0 = 676, realdata 14 + 0 + 0 = 14**
+**Revision 0.49 · 2026-11-29 · the three items 2.0.0 left open: the fast tier hides the pool variables, TestDataPool never writes matlabprefs.mat, the speed tier run; release 2.0.1 (draft PR); fast 678 + 0 + 0 = 678, speed 81 + 0 + 0 = 81**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Open items of 2.0.0, and release 2.0.1 — 2026-11-29 (draft PR); scope frozen 2026-11-29
+
+**Owner, 2026-11-29:** "fix the open items" (after #84 merged): the
+deprecation warning from `READING_DATA_POOL` at the start of the fast run,
+`TestDataPool` writing `matlabprefs.mat`, and the speed tier not run.
+
+**Scope (frozen):**
+- `timeSeriesPreparationCiGate(Suite = "unit")` unsets `DATAPOOL` and
+  `READING_DATA_POOL` for its run and restores both when it returns. The
+  fast tier never reads the pool, so this states that in code. Not
+  silencing: the warning is still raised wherever the variable is
+  actually used (realdata, speed, all, setup outside the gate). The
+  organisation variable itself, and whether the realdata tier on A8
+  reads it or `DATAPOOL`, stay the owner's (plan section 8).
+- `internal.dataPool` option `Preference` (default `missing` = read the
+  real preference) stands in for `astrobayer/dataPool`. `TestDataPool` uses
+  it instead of `setpref`/`rmpref`, adds `realPreferenceIsReadWithoutStandIn`
+  (read only), and checks at class teardown that `matlabprefs.mat`
+  (date, bytes) is unchanged. `setupTimeSeriesPreparation(DataPool = ...)`
+  still writes the preference: that is its documented job, and no test
+  calls it with `DataPool`.
+- PATCH 2.0.1; README status line (it still said 1.8.0).
+
+**Prediction:** fast 676 + `TestDataPool` 1 + `TestCiGate` 1 = **678**;
+speed **81** (unchanged code).
+
+**Fault injection:** the gate with the hiding switched off fails
+`TestCiGate/unitTierHidesThePoolVariables` (10 + 1 + 0 of the two classes);
+restored, 11 + 0 + 0. The `matlabprefs.mat` check was NOT fault-injected:
+making it fire would mean writing the user's preference file, which is the
+thing it guards against.
+
+**Tier A verdict (2026-11-29, R2026a Update 4, Windows, worktree
+`eager-mahavira-1e93f0`, separate `matlab -batch` with `restoredefaultpath`;
+deps gracefoReading v1.3.0, lsqvce v7.0.1):**
+- **fast** (`Suite = "unit"`, `READING_DATA_POOL` set to a dummy folder as on
+  CI): **678 + 0 + 0 = 678**, as predicted; contract 233, metamorphic 44,
+  precision 23, reference 207, robustness 150, vectorisation 21; 126 s; no
+  `deprecatedVariable` warning in the log.
+- **speed** (`Suite = "speed"`, the tree before the version bump):
+  **81 + 0 + 0 = 81**, as predicted; contract 13, extended 72, reference 53,
+  robustness 3, speed 12; 1 104 s (18.4 min).
+- Static audit (ci-actions v1.3.2) clean, 157 files at 2.0.1; docs in sync
+  (79 generated files). `toolbox/local/pathdef.m` unchanged (the gate passes
+  `Save = false`).
+- **Not measured here:** the CI tier (reported in the PR).
+
+**The next session could be wrong for not reading:** a test that needs the
+preference passes `Preference = ...` to `internal.dataPool`; never
+`setpref`/`rmpref` in a test.
 
 ---
 

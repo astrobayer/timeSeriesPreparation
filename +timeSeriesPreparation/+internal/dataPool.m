@@ -4,6 +4,7 @@ function [pool, source] = dataPool(options)
 %   SYNTAX
 %     pool = timeSeriesPreparation.internal.dataPool()
 %     [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)
+%     pool = timeSeriesPreparation.internal.dataPool(Preference = value)
 %
 %   DESCRIPTION
 %     The one place this toolbox decides where the data pool is (the
@@ -23,8 +24,16 @@ function [pool, source] = dataPool(options)
 %     (none)
 %
 %   OPTIONS
-%     DataPool  (1,1) string   [""]   Pool root given by the caller; "" to
-%                                     resolve it from the environment.
+%     DataPool    (1,1) string   [""]       Pool root given by the caller;
+%                                           "" to resolve it from the
+%                                           environment.
+%     Preference  (1,1) string   [missing]  Stands in for the preference
+%                                           astrobayer/dataPool: missing
+%                                           reads the real one; a string is
+%                                           taken as its value, "" as not
+%                                           set. For tests, which must never
+%                                           write the user's matlabprefs.mat
+%                                           (2.0.1).
 %
 %   OUTPUTS
 %     pool    (1,1) string   -   The pool root, as given (no trailing
@@ -63,10 +72,11 @@ function [pool, source] = dataPool(options)
 %   See also setupTimeSeriesPreparation, getpref.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.1 | 2026-11-29 14:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.DataPool (1,1) string = ""
+        options.Preference (1,1) string = missing
     end
 
     pool = options.DataPool;
@@ -79,12 +89,16 @@ function [pool, source] = dataPool(options)
     if strlength(pool) > 0
         return
     end
-    if ispref("astrobayer", "dataPool")
-        pool = string(getpref("astrobayer", "dataPool"));
-        source = "preference";
-        if strlength(pool) > 0
-            return
+    pool = options.Preference;
+    if ismissing(pool)
+        pool = "";
+        if ispref("astrobayer", "dataPool")
+            pool = string(getpref("astrobayer", "dataPool"));
         end
+    end
+    source = "preference";
+    if strlength(pool) > 0
+        return
     end
     pool = string(getenv("READING_DATA_POOL"));
     source = "READING_DATA_POOL";

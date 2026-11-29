@@ -12,11 +12,13 @@ classdef TestCiGate < matlab.unittest.TestCase
 %     contract    - a passing planted suite passes and writes junit.xml;
 %                   Suite "unit", "speed", "realdata" and "all" each select
 %                   exactly their planted tests (a test tagged realdata and
-%                   extended is realdata).
+%                   extended is realdata); Suite "unit" runs with DATAPOOL
+%                   and READING_DATA_POOL unset, "realdata" sees them, and
+%                   both are as before once the gate returns (2.0.1).
 %     robustness  - a failing planted test and an empty folder are refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.1 | 2026-11-29 14:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function passingSuitePasses(testCase)
@@ -43,6 +45,30 @@ classdef TestCiGate < matlab.unittest.TestCase
                 r = timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
                     Coverage = false, SearchDatabase = false, Suite = suite);
                 testCase.verifyEqual(sort(extractBefore(string({r.Name}), "/")), want.(suite), suite);
+            end
+        end
+
+        function unitTierHidesThePoolVariables(testCase)
+            % A planted test records what it sees; the gate restores both.
+            import matlab.unittest.fixtures.EnvironmentVariableFixture
+            testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", "X:\env"));
+            testCase.applyFixture(EnvironmentVariableFixture("READING_DATA_POOL", "X:\old"));
+            tests = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+            out = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+            seen = string(fullfile(out, "seen.txt"));
+            record = "writelines(string(getenv(""DATAPOOL"")) + ""|"" + " + ...
+                "string(getenv(""READING_DATA_POOL"")), """ + seen + """)";
+            writeClass(tests, "TspPoolSeenFast", "'contract'", "assertTrue(true); " + record);
+            writeClass(tests, "TspPoolSeenReal", "'reference','realdata'", ...
+                "assertTrue(true); " + record);
+            want = struct("unit", "|", "realdata", "X:\env|X:\old");
+            for suite = ["unit" "realdata"]
+                timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
+                    Coverage = false, SearchDatabase = false, Suite = suite);
+                testCase.verifyEqual(readlines(seen, "EmptyLineRule", "skip"), ...
+                    want.(suite), suite);
+                testCase.verifyEqual(string(getenv("DATAPOOL")) + "|" + ...
+                    string(getenv("READING_DATA_POOL")), "X:\env|X:\old", "restored after " + suite);
             end
         end
     end

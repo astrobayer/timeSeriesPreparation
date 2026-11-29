@@ -25,7 +25,7 @@ classdef TestSetup < matlab.unittest.TestCase
 %                   raise ...:removedOption before anything is saved.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Key = "timeSeriesPreparationSavepathStub"
