@@ -21,8 +21,8 @@ The three items 2.0.0 left open. PATCH: no public interface changes.
   reads the real one). The tests of the order pass it instead of
   `setpref`/`rmpref`. A new test reads the real preference without changing
   it, and the class checks at teardown that `matlabprefs.mat` is unchanged.
-- **The speed tier has run** (it was not run for 2.0.0); the result is in
-  `HANDOVER.md`.
+- **The speed tier has run** (it was not run for 2.0.0): 81 + 0 + 0 = 81;
+  details in `HANDOVER.md`.
 
 ## 2.0.0 — 2026-11-29
 
