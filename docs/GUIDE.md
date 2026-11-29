@@ -1,7 +1,8 @@
 # GUIDE — building the GRACE/GRACE-FO preprocessing chain, step by step
 
-**Revision 1.15 · 2026-11-29 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+**Revision 1.16 · 2026-11-29 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
 
+Rev 1.16: CI hands the pool to MATLAB as `DATAPOOL` for the realdata and all tiers only, and unsets `READING_DATA_POOL` in every tier (owner, 2026-11-29); section 2 table and section 5.
 Rev 1.15: nothing downloads (plan PLAN_USER_DATA_LEAN_CI, 2.0.0): setup prints the data catalogue with `[ok]`/`[missing]`; the fast tier (every PR) reads only `tests/data/excerpts`; tiers `realdata` and `speed` run on dispatch (`timeSeriesPreparationCiGate(Suite = ...)`); see "Which files the tests need".
 Rev 1.14: the data pool convention of 2026-11-28 (`docs/DATA_POOL.md`): pool root `DataPool`, `DATAPOOL`, preference `astrobayer/dataPool`, then `READING_DATA_POOL` for one release; `setupTimeSeriesPreparation` downloads the test data itself; GRACE RL02 day folders, ITSG below `ITSG/operational/` (section 5). Rev 1.13: timeSeriesPreparation's test-data list is `tests/data/SOURCES.json`, which toolboxInstaller reads (section 5). Rev 1.12: the data pool root is read as `DATAPOOL`, then `READING_DATA_POOL` (owner's data pool rule, 2026-11-08; section 2 table and section 5). Rev 1.11: timeSeriesPreparation tags and releases through its release workflow (section 3); its `v0.1.0` recorded as an anomaly. Rev 1.10: X-01 and X-03 run as one batch PR (owner, 2026-09-22); Phase 1 row updated. Rev 1.9: timeSeriesPreparation's static audit command and CI contexts measured at X-00b (section 2). Rev 1.8: tier B defined correctly (MATLAB through CI); N-02 waits for lsqvce#110. Rev 1.7: Phase 0 complete (lsqvce v6.1.0 released). Rev 1.6: Stage C done — the register exists, local copies live in the DATAPOOL, V-items closed in CONCEPT 9.3. Rev 1.5: D-4/D-6/D-7/D-8 sources named by the owner, D-10 from ZARM (owner-approved); rangingPreparation issues in Appendix A. Rev 1.4: Stage B follows the owner's real DATAPOOL layout; `READING_DATA_POOL` is the DATAPOOL root (owner decision 2026-09-19); D-1 corrected; the runner tools. Rev 1.3: step 11 is yours (the token cannot mark a PR ready); A3 step 6 recorded as done (#15 merged with a merge commit); new standing rule on merged branches; timeSeriesPreparation issue numbers in Appendix A. Rev 1.2: lives in timeSeriesPreparation `docs/` since X-00a; the X-00a PR is named by role, not by number. Rev 1.1: the current GitHub token stays (owner decision 2026-09-18: one user, private repositories); A1 now only checks that it reaches the new repositories.
 
@@ -111,7 +112,7 @@ MATLAB)
 | NonGravForces | fetched by `setupNonGravForces` | `REFERENCE_READ_TOKEN`: referenceSystem, gracefoReading, odeSuite |
 | lsqvce | — | — |
 | ci-actions | — | — |
-| timeSeriesPreparation | `READING_DATA_POOL` (the tests read `DATAPOOL` first, this when it is unset; 1.5.2) | `REFERENCE_READ_TOKEN`: gracefoReading; lsqvce (tests only) |
+| timeSeriesPreparation | `READING_DATA_POOL`, which `ci.yml` hands to MATLAB as `DATAPOOL` for tier realdata or all only, then unsets (2026-11-29) | `REFERENCE_READ_TOKEN`: gracefoReading; lsqvce (tests only) |
 | rangingPreparation | `READING_DATA_POOL` | `REFERENCE_READ_TOKEN`: referenceSystem, gracefoReading, timeSeriesPreparation, lsqvce |
 
 ---
@@ -238,9 +239,11 @@ same text in every toolbox; section 6, this toolbox's products and test
 data). The root is resolved by `timeSeriesPreparation.internal.dataPool`:
 the `DataPool` argument, `DATAPOOL`, the preference `astrobayer/dataPool`
 (written by any setup given `DataPool`), then `READING_DATA_POOL` for one
-release (1.8.x) with a warning. CI still passes `READING_DATA_POOL` (the
-organisation variable), so its pool tests warn until that variable is
-named `DATAPOOL`. Test fixtures live **below the root**, in their product
+release (1.8.x) with a warning. The shared CI workflow passes the
+organisation variable `READING_DATA_POOL`; `ci.yml` hands it to MATLAB as
+`DATAPOOL` for the realdata and all tiers, refuses those tiers when it is
+empty, and unsets `READING_DATA_POOL` in every tier, so CI never reads the
+old name (owner, 2026-11-29). Test fixtures live **below the root**, in their product
 folders (owner decisions 2026-09-19 and 2026-11-28).
 
 **Which files the tests need, and from where (2.0.0).** Nothing downloads:
