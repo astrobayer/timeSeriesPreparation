@@ -18,7 +18,7 @@ classdef TestCiGate < matlab.unittest.TestCase
 %     robustness  - a failing planted test and an empty folder are refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.0 | 2026-11-29 14:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.1 | 2026-11-29 14:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function passingSuitePasses(testCase)

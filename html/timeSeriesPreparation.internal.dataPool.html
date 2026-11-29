@@ -24,7 +24,8 @@ th { background: #f0f0f0; }
 <p>The data pool root, resolved by the data pool convention (docs/DATA_POOL.md 1).</p>
 <h2>Syntax</h2>
 <pre><code>pool = timeSeriesPreparation.internal.dataPool()
-[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)</code></pre>
+[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)
+pool = timeSeriesPreparation.internal.dataPool(Preference = value)</code></pre>
 <h2>Description</h2>
 <p>The one place this toolbox decides where the data pool is (the owner&#x27;s data pool convention of 2026-11-28, docs/DATA_POOL.md section 1), for setupTimeSeriesPreparation&#x27;s check of the pool and for the real-data tests (tests/dataPoolRoot.m). The first of these that is set decides: the DataPool argument; the environment variable DATAPOOL; the MATLAB preference astrobayer/dataPool, which every astrobayer setup writes when it is given DataPool. READING_DATA_POOL, the name this toolbox read before 1.8.0, is honoured for one release as a fallback after those three, with a warning naming DATAPOOL. With none of them set, the call refuses. Whether the folder exists or holds a file is not checked here: a setup creates the product folders it fills, and a reader checks its own file.</p>
 <h2>Inputs</h2>
@@ -33,6 +34,7 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>DataPool</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Pool root given by the caller; &quot;&quot; to resolve it from the environment.</td></tr>
+<tr><td><code>Preference</code></td><td>1,1</td><td><code>string</code></td><td>missing</td><td>Stands in for the preference astrobayer/dataPool: missing reads the real one; a string is taken as its value, &quot;&quot; as not set. For tests, which must never write the user&#x27;s matlabprefs.mat (2.0.1).</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -61,6 +63,6 @@ th { background: #f0f0f0; }
 <p>docs/DATA_POOL.md sections 1 and 6.</p>
 <h2>See also</h2>
 <p><code>setupTimeSeriesPreparation</code>, <code>getpref</code></p>
-<p class="footer">timeSeriesPreparation v2.0.0 - generated from the help block of +timeSeriesPreparation/+internal/dataPool.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.0.1 - generated from the help block of +timeSeriesPreparation/+internal/dataPool.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>
