@@ -1,12 +1,45 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.49 · 2026-11-29 · the three items 2.0.0 left open: the fast tier hides the pool variables, TestDataPool never writes matlabprefs.mat, the speed tier run; release 2.0.1 (draft PR); fast 678 + 0 + 0 = 678, speed 81 + 0 + 0 = 81**
+**Revision 0.50 · 2026-11-29 · CI hands the pool to MATLAB as DATAPOOL for the realdata tier (owner decision, plan section 8); workflow-only, no release**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## The realdata tier reads DATAPOOL — 2026-11-29 (draft PR); scope frozen 2026-11-29
+
+**Owner, 2026-11-29:** "use DATAPOOL for the realdata tier" (the choice plan
+section 8 left open).
+
+**Scope (frozen), `.github/workflows/ci.yml` only, plus this record and
+GUIDE rev 1.16:** the shared workflow (`matlab-local.yml@v1.5.0`) still
+passes the organisation variable `READING_DATA_POOL`; nothing in ci-actions
+or the organisation's variables changes. The command sets `DATAPOOL` from it
+for tier realdata or all, refuses those tiers before the suite when it is
+empty (`timeSeriesPreparation:ci:noPool`), sets `DATAPOOL` empty for unit and
+speed, and unsets `READING_DATA_POOL` in every tier. The same pattern as
+geoMap's `ci.yml`. No toolbox code changes, so no version bump and no
+release.
+
+**Verified (Tier A, the command text taken from ci.yml with the tier
+substituted, separate `matlab -batch` with `restoredefaultpath`):**
+- realdata, only `READING_DATA_POOL=E:\DATAPOOL` set: `tier: realdata,
+  DATAPOOL: "E:\DATAPOOL"`, **14 + 0 + 0 = 14**, no `deprecatedVariable`
+  warning (the two warnings in the log are about the data: TIM1B zero time
+  tags and an alignment lag).
+- realdata with neither variable: refused before the suite with the
+  `noPool` message.
+- unit, `READING_DATA_POOL` set: `DATAPOOL: ""`, **678 + 0 + 0 = 678**.
+- **Not measured here:** the realdata tier on A8 (a `workflow_dispatch` run
+  of this branch, reported in the PR).
+
+**The next session could be wrong for not reading:** `READING_DATA_POOL`
+still exists in the shared workflow; if ci-actions ever passes `DATAPOOL`
+itself, this command's hand-over becomes redundant and should go.
 
 ---
 

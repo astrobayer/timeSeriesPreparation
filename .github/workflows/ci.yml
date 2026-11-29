@@ -19,10 +19,18 @@
 #   never read; budget 5 min of job time on A8, hard stop 8 min (plan
 #   PLAN_USER_DATA_LEAN_CI D6, 2.0.0). The other tiers run only when started
 #   by hand (workflow_dispatch, input tier): "realdata" reads the full days
-#   in the pool (the organisation variable reaches the run as
-#   READING_DATA_POOL; tests/dataPoolRoot.m reads DATAPOOL first; a test is
-#   incomplete when its data are absent, never silently passed), "speed" the
-#   benchmarks and slow studies, "all" every test.
+#   in the pool, "speed" the benchmarks and slow studies, "all" every test.
+#
+# DATA POOL (owner, 2026-11-29: the realdata tier uses DATAPOOL)
+#   The shared workflow passes the organisation variable READING_DATA_POOL
+#   to every run. The command below hands it to MATLAB as DATAPOOL only for
+#   tier realdata or all, and unsets READING_DATA_POOL in every tier, so the
+#   tests find the pool through DATAPOOL (the convention's first variable,
+#   docs/DATA_POOL.md section 1) and the old name is never read. A realdata
+#   or all run without a pool is refused before the suite: every realdata
+#   test would be incomplete, and a run that tested nothing has not passed.
+#   The pool tests of a run with a pool are incomplete only when their own
+#   files are absent, never silently passed.
 #
 # PINS
 #   ci-actions by immutable tag (its README: a moving tag would change this
@@ -74,8 +82,8 @@ jobs:
 
   # The gate on the local runner through the organisation's shared workflow
   # (CI_GUIDE stage 2): gate job, MATLAB probe, checkout, siblings and upload
-  # live there; READING_DATA_POOL reaches the run from the organisation
-  # variable. Check: "local / MATLAB local". Siblings pinned to release tags:
+  # live there; the pool reaches MATLAB as DATAPOOL (header, DATA POOL).
+  # Check: "local / MATLAB local". Siblings pinned to release tags:
   # the minimum version tested moves in the PR that needs a newer one.
   local:
     uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v1.5.0
@@ -87,7 +95,19 @@ jobs:
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v1.3.0", "path": "deps/gracefoReading"},
          {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
-      command: timeSeriesPreparationCiGate(Suite = "${{ inputs.tier || 'unit' }}")
+      command: |
+        tier = "${{ inputs.tier || 'unit' }}";
+        if any(tier == ["realdata" "all"])
+            setenv("DATAPOOL", getenv("READING_DATA_POOL"));
+            assert(strlength(getenv("DATAPOOL")) > 0, "timeSeriesPreparation:ci:noPool", ...
+                "Tier %s needs the pool: the organisation variable READING_DATA_POOL " + ...
+                "is not shared with this repository.", tier);
+        else
+            setenv("DATAPOOL", "");
+        end
+        unsetenv("READING_DATA_POOL");
+        fprintf('tier: %s, DATAPOOL: "%s"\n', tier, getenv("DATAPOOL"));
+        timeSeriesPreparationCiGate(Suite = tier);
       artifact-name: testresults-self-hosted-windows
       artifacts: artifacts/
     secrets:
