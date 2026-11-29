@@ -9,7 +9,9 @@ classdef TestTemplates < matlab.unittest.TestCase
 %     cfg.qc.templates is true. The synthetic residuals are seeded white
 %     noise of 1.5e-10 m/s^2 (the scan's y and z sigma) with templates
 %     planted at scales 0.5, 1 and 2; the real day is DC-8, ACT1B and THR1B
-%     of GRACE-FO D on 2020-01-04 from the DATAPOOL. Fault injection: a
+%     of GRACE-FO D on 2020-01-04, its committed excerpt of 61200-64800 s
+%     (54 firings; the full day is TestTemplatesRealData's, tag realdata,
+%     2.0.0). Fault injection: a
 %     negated template must not be detected.
 %
 %   COVERAGE
@@ -25,7 +27,7 @@ classdef TestTemplates < matlab.unittest.TestCase
 %                      conv and a MAD, the bank is data.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-08 23:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function bankShape(testCase)
@@ -201,11 +203,9 @@ function e = utcOf(t)
 end
 
 function [t, obs, aux] = readDay(testCase, product, day, sat)
-% The DATAPOOL day file (as TestDefectCatalogue); incomplete without it.
-    pool = dataPoolRoot(testCase, "X-17");
-    testCase.assumeNotEmpty(meta.package.fromName("gracefoReading"), "gracefoReading is not on the path.");
-    folder = fullfile(pool, "GRACEFO", "L1B", "RL04", extractBefore(day, 5), day);
-    hits = dir(fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    testCase.assertNotEmpty(hits, "X-17 file missing: " + fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    [t, obs, aux] = gracefoReading.readL1b(string(fullfile(hits(1).folder, hits(1).name)), "TimeFormat", "gpsns");
+% The committed excerpt of the day file (DC-8's window 61200-64800 s,
+% tests/data/make_excerpts.m); the full day is TestTemplatesRealData's.
+    f = excerptFile(testCase, "GRACEFO/L1B/RL04/" + extractBefore(day, 5) + "/" + day + ...
+        "/" + product + "_" + day + "_" + sat + "_04.txt");
+    [t, obs, aux] = gracefoReading.readL1b(f, "TimeFormat", "gpsns");
 end

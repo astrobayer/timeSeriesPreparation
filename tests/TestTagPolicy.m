@@ -7,11 +7,13 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %     allowed, so the gate's per-tag counts (timeSeriesPreparationCiGate) mean
 %     what the concept says. A test without a tag is invisible to every
 %     category count; a misspelt tag ("vectorization") is a category nobody
-%     counts. Both are findings. One SCOPE tag may stand beside the
-%     categories: 'extended' marks a test the pull-request gate does not run
-%     (one-time verifications and slow studies; timeSeriesPreparationCiGate
-%     Suite = "extended" runs them, 2026-11-14). It is never a category on its
-%     own, so a test tagged 'extended' alone is a finding too.
+%     counts. Both are findings. Two SCOPE tags may stand beside the
+%     categories, never alone: 'extended' marks a test the pull-request
+%     gate does not run (one-time verifications and slow studies; it runs
+%     with the speed tier, timeSeriesPreparationCiGate Suite = "speed");
+%     'realdata' marks a test that reads the full data in the user's pool
+%     (Suite = "realdata", 2.0.0). A test tagged with scope tags alone is a
+%     finding too.
 %     The check is fault-injected: planted classes
 %     in a temporary folder must fire it, a healthy one must not.
 %     No folder is exempt. tests/qc/ was exempt from X-05 to X-05b: the
@@ -23,18 +25,19 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %   COVERAGE
 %     contract    - the repository's own tests/ has no finding.
 %     robustness  - an untagged test, a misspelt tag, an unknown tag and a
-%                   scope tag without a category each fire; a correctly
+%                   scope tag ('extended' or 'realdata') without a category
+%                   each fire; a correctly
 %                   tagged class, with or without the scope tag, stays
 %                   silent; an untagged test in an exempt folder stays silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Allowed = ["contract" "reference" "precision" "speed" ...
                    "robustness" "vectorisation" "metamorphic"]
         % Tags that state WHERE a test runs, never WHAT it checks.
-        Scope = "extended"
+        Scope = ["extended" "realdata"]
         % Folders exempt from the policy, relative to tests/ (none since X-05b).
         Exempt = strings(1, 0)
     end
@@ -78,8 +81,14 @@ classdef TestTagPolicy < matlab.unittest.TestCase
                 strings(0, 1), testCase.Scope)), 1);
         end
 
+        function realdataTagAloneFires(testCase)
+            suite = plantedSuite(testCase, "TspPlantedRealdataOnly", "'realdata'");
+            testCase.verifyEqual(numel(tagFindings(suite, testCase.Allowed, ...
+                strings(0, 1), testCase.Scope)), 1);
+        end
+
         function scopeTagBesideCategoryIsSilent(testCase)
-            suite = plantedSuite(testCase, "TspPlantedScoped", "'reference','extended'");
+            suite = plantedSuite(testCase, "TspPlantedScoped", "'reference','extended','realdata'");
             testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, ...
                 strings(0, 1), testCase.Scope));
         end

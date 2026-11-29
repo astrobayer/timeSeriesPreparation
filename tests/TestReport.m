@@ -24,7 +24,7 @@ classdef TestReport < matlab.unittest.TestCase
 %                      report draws stored values (no pixel reference).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-09-26 23:15 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-09-26 23:15 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function figureHandles(testCase)
@@ -41,26 +41,6 @@ classdef TestReport < matlab.unittest.TestCase
             testCase.verifyEqual(out.html, "");
         end
 
-        function exportWritesFiles(testCase)
-            folder = tempFolder(testCase);
-            res = fullRun(600);
-            out = timeSeriesPreparation.report(res, Visible = "off", ExportTo = folder);
-            closeLater(testCase, out);
-            for name = ["series" "events" "noise" "alignment"]
-                testCase.verifyTrue(isfile(fullfile(folder, name + ".png")), name);
-            end
-            testCase.verifyEqual(out.html, fullfile(folder, "report.html"));
-            testCase.verifyEqual(numel(out.files), 5);
-            page = string(fileread(out.html));
-            testCase.verifyTrue(startsWith(page, "<!DOCTYPE html>"));
-            testCase.verifyTrue(endsWith(strtrim(page), "</html>"));
-            testCase.verifyEqual(count(page, "src=""data:image/png;base64,"), 4);
-            testCase.verifyFalse(contains(page, ["http://" "https://"]), "the page refers outside");
-            testCase.verifyTrue(contains(page, sprintf("QC events (%d of %d)", ...
-                min(200, height(res.flags.events)), height(res.flags.events))));
-            testCase.verifyTrue(contains(page, res.provenance(end).detail.configHash));
-        end
-
         function stageNotRunNoted(testCase)
             [arc, ~] = pair(300, 1);
             res = timeSeriesPreparation.run(arc);
@@ -72,23 +52,6 @@ classdef TestReport < matlab.unittest.TestCase
             testCase.verifyEqual(out.notes.series, "");
             txt = findall(out.figures.noise, "Type", "text");
             testCase.verifyTrue(any(contains(string({txt.String}), "not run")));
-        end
-
-        function campaignIndex(testCase)
-            folder = tempFolder(testCase);
-            [a1, r1] = pair(300, 1);
-            [a2, r2] = pair(300, 2);
-            res = timeSeriesPreparation.run([a1 a2], Reference = [r1 r2]);
-            out = timeSeriesPreparation.report(res, ExportTo = folder);
-            testCase.verifyEqual(out.html, fullfile(folder, "index.html"));
-            index = string(fileread(out.html));
-            for day = ["2020-01-02" "2020-01-03"]
-                testCase.verifyTrue(isfile(fullfile(folder, day, "report.html")), day);
-                testCase.verifyTrue(contains(index, "href=""" + day + "/report.html"""), day);
-            end
-            testCase.verifyEmpty(fieldnames(out.figures));
-            testCase.verifyEmpty(findall(groot, "Type", "figure", "Name", "series"), ...
-                "a campaign report left figures open");
         end
     end
 
@@ -115,6 +78,47 @@ classdef TestReport < matlab.unittest.TestCase
             perFigure = elapsed / 4;
             testCase.verifyGreaterThan(perFigure, 0, "a bar of 0 s must fail (fault injection)");
             testCase.verifyLessThan(perFigure, 10, sprintf("%.2f s per figure", perFigure));
+        end
+    end
+
+    methods (Test, TestTags = {'contract', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+        function exportWritesFiles(testCase)
+            folder = tempFolder(testCase);
+            res = fullRun(600);
+            out = timeSeriesPreparation.report(res, Visible = "off", ExportTo = folder);
+            closeLater(testCase, out);
+            for name = ["series" "events" "noise" "alignment"]
+                testCase.verifyTrue(isfile(fullfile(folder, name + ".png")), name);
+            end
+            testCase.verifyEqual(out.html, fullfile(folder, "report.html"));
+            testCase.verifyEqual(numel(out.files), 5);
+            page = string(fileread(out.html));
+            testCase.verifyTrue(startsWith(page, "<!DOCTYPE html>"));
+            testCase.verifyTrue(endsWith(strtrim(page), "</html>"));
+            testCase.verifyEqual(count(page, "src=""data:image/png;base64,"), 4);
+            testCase.verifyFalse(contains(page, ["http://" "https://"]), "the page refers outside");
+            testCase.verifyTrue(contains(page, sprintf("QC events (%d of %d)", ...
+                min(200, height(res.flags.events)), height(res.flags.events))));
+            testCase.verifyTrue(contains(page, res.provenance(end).detail.configHash));
+        end
+
+        function campaignIndex(testCase)
+            folder = tempFolder(testCase);
+            [a1, r1] = pair(300, 1);
+            [a2, r2] = pair(300, 2);
+            res = timeSeriesPreparation.run([a1 a2], Reference = [r1 r2]);
+            out = timeSeriesPreparation.report(res, ExportTo = folder);
+            testCase.verifyEqual(out.html, fullfile(folder, "index.html"));
+            index = string(fileread(out.html));
+            for day = ["2020-01-02" "2020-01-03"]
+                testCase.verifyTrue(isfile(fullfile(folder, day, "report.html")), day);
+                testCase.verifyTrue(contains(index, "href=""" + day + "/report.html"""), day);
+            end
+            testCase.verifyEmpty(fieldnames(out.figures));
+            testCase.verifyEmpty(findall(groot, "Type", "figure", "Name", "series"), ...
+                "a campaign report left figures open");
         end
     end
 end

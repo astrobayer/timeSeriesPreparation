@@ -17,7 +17,7 @@ classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
 %                 path after setupTimeSeriesPreparation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Demo = {'demo_plotPowerSpectrum', 'allanVariance_demo', ...
@@ -33,14 +33,14 @@ classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function demoRuns(testCase, Demo)
-            setupTimeSeriesPreparation(Verbose = false, Save = false, TestData = false);
+            setupTimeSeriesPreparation(Verbose = false, Save = false);
             file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "demos", Demo + ".m");
             testCase.assertTrue(isfile(file), "Missing " + file);
             runScript(file);
         end
 
         function launcherFindsEveryDemo(testCase)
-            setupTimeSeriesPreparation(Verbose = false, Save = false, TestData = false);
+            setupTimeSeriesPreparation(Verbose = false, Save = false);
             menu = evalc("sigtoolsDemo()");
             testCase.verifyFalse(contains(menu, "not on path"), menu);
             for d = ["demo_plotPowerSpectrum" "allanVariance_demo" ...

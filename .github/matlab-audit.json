@@ -96,6 +96,21 @@
       "footer": "provenance",
       "identifiers": false,
       "seeAlso": false
+    },
+    {
+      "name": "scripts",
+      "reason": "tests/data/make_excerpts.m: the excerpt cutting script, run by hand against the pool (2.0.0); a help block with the provenance footer, no function template.",
+      "match": [
+        "tests/data/*.m"
+      ],
+      "sections": [
+        "DESCRIPTION"
+      ],
+      "optionsSection": null,
+      "entries": "off",
+      "footer": "provenance",
+      "identifiers": true,
+      "seeAlso": false
     }
   ]
 }

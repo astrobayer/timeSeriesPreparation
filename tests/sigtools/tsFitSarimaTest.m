@@ -25,7 +25,7 @@ classdef tsFitSarimaTest < matlab.unittest.TestCase
 %                    too-short series are refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
 
@@ -65,20 +65,6 @@ classdef tsFitSarimaTest < matlab.unittest.TestCase
         tc.verifyEqual(m.ar(:), [0.5; -0.2], 'AbsTol', 0.12);
         tc.verifyEqual(m.ma(1), 0.3, 'AbsTol', 0.15);
         tc.verifyTrue(startsWith(m.type, 'ARMA'));
-    end
-
-    function exactMLRecoversSeasonalAR(tc)
-        % Exact ML should recover phi, Phi at least as well as CSS.
-        s = 12; phi = 0.5; Phi = 0.3;
-        phiEst = zeros(1,5); PhiEst = zeros(1,5);
-        for r = 1:5
-            rng(760 + r);
-            x = local_simSAR(phi, Phi, s, 2500);
-            m = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 0], [1 0 0], s, 'Constant', false, 'Method', 'exact');
-            phiEst(r) = m.ar(1); PhiEst(r) = m.sar(1);
-        end
-        tc.verifyEqual(mean(phiEst), phi, 'AbsTol', 0.08);
-        tc.verifyEqual(mean(PhiEst), Phi, 'AbsTol', 0.08);
     end
 
     function exactMLHigherLogLThanCss(tc)
@@ -163,6 +149,24 @@ classdef tsFitSarimaTest < matlab.unittest.TestCase
             'timeSeriesPreparation:tsFitSarima:tooShort');
     end
 
+    end
+
+    methods (Test, TestTags = {'reference', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    function exactMLRecoversSeasonalAR(tc)
+        % Exact ML should recover phi, Phi at least as well as CSS.
+        s = 12; phi = 0.5; Phi = 0.3;
+        phiEst = zeros(1,5); PhiEst = zeros(1,5);
+        for r = 1:5
+            rng(760 + r);
+            x = local_simSAR(phi, Phi, s, 2500);
+            m = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 0], [1 0 0], s, 'Constant', false, 'Method', 'exact');
+            phiEst(r) = m.ar(1); PhiEst(r) = m.sar(1);
+        end
+        tc.verifyEqual(mean(phiEst), phi, 'AbsTol', 0.08);
+        tc.verifyEqual(mean(PhiEst), Phi, 'AbsTol', 0.08);
+    end
     end
 end
 

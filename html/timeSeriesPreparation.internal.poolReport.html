@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.poolReport</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.poolReport</h1>
+<p>Which catalogued products are in the data pool, and the message setup prints.</p>
+<h2>Syntax</h2>
+<pre><code>[text, rows] = timeSeriesPreparation.internal.poolReport(pool)</code></pre>
+<h2>Description</h2>
+<p>The data block of setupTimeSeriesPreparation (docs/DATA_POOL.md section 5, step 3; plan PLAN_USER_DATA_LEAN_CI section 4, item 3). For every row of timeSeriesPreparation.internal.dataCatalogue it decides present (the product&#x27;s fixed folder below POOL holds at least one file) and writes one entry: [ok] with the folder, or [missing] with the owner whose docs/DATA_POOL.md section 6 says where to download it and which files, and the folder below the pool where it goes; every entry ends with the realdata tests that read it. With POOL &quot;&quot; the header says how to set DATAPOOL, the folders start with &lt;pool&gt;, and every product is missing. It reads folders only: nothing is downloaded, created or moved.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>pool</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The pool root, or &quot;&quot; when none is set.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>text</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The message, lines ended by newline.</td></tr>
+<tr><td><code>rows</code></td><td>n,1</td><td><code>struct</code></td><td>&mdash;</td><td>- dataCatalogue&#x27;s rows with present (1,1) logical added.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function computes no number.</p>
+<h2>Errors</h2>
+<p>(none of its own; the arguments block refuses a non-text pool.)</p>
+<h2>Example</h2>
+<pre><code>[text, rows] = timeSeriesPreparation.internal.poolReport(&quot;&quot;);
+fprintf(&quot;%s&quot;, text);</code></pre>
+<h2>Limitations</h2>
+<p>A product counts as present when any file is below its fixed folder, not only the days the realdata tests read.</p>
+<h2>References</h2>
+<p>docs/DATA_POOL.md sections 5 and 6.</p>
+<h2>See also</h2>
+<p><code>setupTimeSeriesPreparation</code>, <code>timeSeriesPreparation.internal.dataCatalogue</code></p>
+<p class="footer">timeSeriesPreparation v2.0.0 - generated from the help block of +timeSeriesPreparation/+internal/poolReport.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

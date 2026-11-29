@@ -10,7 +10,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
 %     generator's configuration.
 %
 %   COVERAGE
-%     'contract' - every documented EXAMPLE of timeSeriesPreparation v1.8.0 runs.
+%     'contract' - every documented EXAMPLE of timeSeriesPreparation v2.0.0 runs.
 
     methods (Test, TestTags = {'contract'})
         function timeSeriesPreparation_internal_blockLength_example1(testCase)
@@ -23,6 +23,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.internal.contentHash: Two equal settings structs give one key; a changed field another.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_contentHash_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.internal.contentHash did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_internal_dataCatalogue_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.dataCatalogue
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_dataCatalogue_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.dataCatalogue did not run cleanly.");
         end
 
         function timeSeriesPreparation_internal_dataPool_example1(testCase)
@@ -41,6 +47,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.internal.fileSha256: The SHA-256 of a three-byte file.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_fileSha256_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.internal.fileSha256 did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_internal_poolReport_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.poolReport
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_poolReport_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.poolReport did not run cleanly.");
         end
 
         function timeSeriesPreparation_internal_provJsonLd_example1(testCase)
@@ -453,6 +465,12 @@ function example_timeSeriesPreparation_internal_contentHash_1()  %#ok<DEFNU>
     b = timeSeriesPreparation.internal.contentHash("qc", struct("hampelWindow", 31));
 end
 
+function example_timeSeriesPreparation_internal_dataCatalogue_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.dataCatalogue, verbatim from its help block.
+    c = timeSeriesPreparation.internal.dataCatalogue();
+    disp([c.folder]')
+end
+
 function example_timeSeriesPreparation_internal_dataPool_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.dataPool, verbatim from its help block.
     [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = tempdir);
@@ -468,6 +486,12 @@ function example_timeSeriesPreparation_internal_fileSha256_1()  %#ok<DEFNU>
     f = tempname; fid = fopen(f, "w"); fwrite(fid, 'abc'); fclose(fid);
     h = timeSeriesPreparation.internal.fileSha256(f);
     delete(f);
+end
+
+function example_timeSeriesPreparation_internal_poolReport_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.poolReport, verbatim from its help block.
+    [text, rows] = timeSeriesPreparation.internal.poolReport("");
+    fprintf("%s", text);
 end
 
 function example_timeSeriesPreparation_internal_provJsonLd_1()  %#ok<DEFNU>

@@ -1,8 +1,10 @@
 # The data pool: how and where every toolbox stores its data
 
-Sections 1-5 are the owner's data pool convention of 2026-11-28, copied verbatim
-from toolboxInstaller `DATA_POOL_CONVENTION.md` (the same text in every toolbox
-repository); section 6 is this toolbox's own.
+Sections 1-3 are the owner's data pool convention of 2026-11-28, copied verbatim
+from toolboxInstaller `DATA_POOL_CONVENTION.md`; sections 4 and 5 are the text of
+the plan of 2026-11-29 (toolboxInstaller `PLAN_USER_DATA_LEAN_CI.md` section 5), the
+same in every toolbox repository: no toolbox downloads anything. Section 6 is this
+toolbox's own.
 
 ## 1. One root
 
@@ -74,72 +76,73 @@ Changes this makes to today's folders:
 Each toolbox reads the old folder for one release as a fallback, and a setup offers to
 move the files (`MovePool=true`, never by default).
 
-## 4. One owner per product
+## 4. One documenting toolbox per product
 
-Each product has exactly one owner, the toolbox whose function fetches it. A toolbox
-that needs another toolbox's product calls the owner's fetch function, and only when it
-already depends on the owner. It never has a second download of its own. NonGravForces'
-own finals2000A download (from datacenter.iers.org) goes, for example, and it calls
-`referenceSystem.downloadEop`.
+Each product is documented by exactly one toolbox, its owner: section 6 of that toolbox
+names the source, the files and the folder. A toolbox that reads another's product
+points to the owner's section 6. No toolbox downloads anything.
 
-## 5. What a setup does by default
+## 5. What a setup does
 
 With no arguments, every setup:
 
 1. puts the toolbox on the path and saves it (`Save=true`);
 2. builds everything it compiles (MEX gateways) and registers its documentation;
-3. fetches every model source it compiles;
-4. downloads its **test data** into the product folders, from its
-   `tests/data/SOURCES.json` (URL, files, size, SHA-256, licence), skipping files
-   already there with the recorded digest;
-5. downloads its **bulk data**: every product it owns, at the extent its catalogue
-   declares as its default (for an open-ended series, the reference days or months the
-   catalogue names, not the whole mission);
-6. prints what it did and what it skipped.
+3. checks the pool. For every product the toolbox reads, it prints whether it is there,
+   and for each missing one where to download it, which files, and the folder below the
+   pool where they go (and whether to unpack them). Without a pool it prints how to set
+   `DATAPOOL`. Missing data never make the setup fail.
 
-Every step has an option to turn it off (`Fetch="none"`, `TestData=false`,
-`Build="never"`, ...). A step that downloads asks nothing, but it states the size
-before it starts and refuses when the pool is not set.
+The tests that run on every change use only small excerpts committed to the
+repository. The tests that read the full data in the pool (tag `realdata`) and the
+speed tests (tag `speed`) run only when you start them, and a realdata test skips
+when its data are absent.
 
 ## 6. This toolbox's products
 
-**Owned: none.** timeSeriesPreparation fetches no product as its owner. It reads
-gracefoReading's GRACE-FO Level-1A/1B and GRACE Level-1B days and NonGravForces'
-ITSG operational products.
+**Owned: none.** timeSeriesPreparation documents no product and downloads nothing
+(2.0.0). It reads gracefoReading's GRACE-FO Level-1A/1B and GRACE Level-1B days and
+NonGravForces' ITSG operational products, and only its `realdata` tests read them:
+no function of the toolbox needs the pool. Where to download each product and which
+files to take is in its owner's `docs/DATA_POOL.md` section 6.
+
+| Product | Folder below the pool | Owner (documents it) | Read by |
+|---|---|---|---|
+| GRACE-FO Level-1B RL04, one day per folder | `GRACEFO/L1B/RL04/<yyyy>/<yyyy-mm-dd>/` | gracefoReading | TestDefectCatalogueRealData, TestIntegrationRealData, TestTemplatesRealData, TestCrnVerification |
+| GRACE-FO Level-1A RL04, one day per folder | `GRACEFO/L1A/RL04/<yyyy>/<yyyy-mm-dd>/` | gracefoReading | TestCrnVerification |
+| GRACE Level-1B RL02 (JPL), one day per folder | `GRACE/L1B/JPL/RL02/<yyyy>/<yyyy-mm-dd>/` | gracefoReading | TestIntegrationRealData |
+| ITSG non-conservative forces, GRACEFO-1 | `ITSG/operational/GRACEFO-1/nonConservativeForces/<yyyy>/` | NonGravForces | TestIntegrationRealData |
+
+This table is `timeSeriesPreparation.internal.dataCatalogue`, which
+`setupTimeSeriesPreparation` prints with `[ok]`/`[missing]`; `tests/TestPoolReport.m`
+keeps the two in step.
+
+**The days the realdata tests read** (`timeSeriesPreparationCiGate(Suite = "realdata")`;
+each test is incomplete when its day is absent):
+
+| Day | Files | Tests |
+|---|---|---|
+| GRACE-FO 2020-01-02 L1B | ACT1B, TIM1B, CLK1B of C and D | TestCrnVerification, TestIntegrationRealData/realDayAgainstItsg (ACT1B C) |
+| GRACE-FO 2020-01-02 L1A | ACT1A of C and D | TestCrnVerification |
+| GRACE-FO L1B 2020-01-04, -08, -09, -14, -15, -18, -19, -22, 2020-07-01, -09, -12 | ACT1B C/D, KBR1B Y, THR1B D, as each test names them | TestDefectCatalogueRealData, TestTemplatesRealData |
+| GRACE 2008-07-02 L1B RL02 | ACC1B and THR1B of A and B | TestIntegrationRealData/classicDaysEndToEnd |
+| ITSG GRACEFO-1 2020-01-02 | `GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz` (kept compressed) | TestIntegrationRealData/realDayAgainstItsg |
+
+**The fast tests** (every pull request) read only the committed excerpts of
+`tests/data/excerpts/` (17 files, 3.8 MB), cut from these days by
+`tests/data/make_excerpts.m`; their provenance is `tests/data/SOURCES.json`
+and `tests/data/excerpts/README.md`, checked by `tests/TestDataSources.m`.
 
 **Pool root.** `timeSeriesPreparation.internal.dataPool` is the one resolver
 (section 1): the `DataPool` argument, `DATAPOOL`, the preference
-`astrobayer/dataPool`, then `READING_DATA_POOL` for one release (1.8.x) with the
+`astrobayer/dataPool`, then `READING_DATA_POOL` for one release with the
 warning `timeSeriesPreparation:dataPool:deprecatedVariable`; otherwise the error
 `timeSeriesPreparation:dataPool:notSet`. `setupTimeSeriesPreparation(DataPool = ...)`
 writes the preference; `tests/dataPoolRoot.m` asks the resolver and makes a
-real-data test incomplete (never a pass) when no pool is set.
+realdata test incomplete (never a pass) when no pool is set.
 
-**Test data.** `setupTimeSeriesPreparation` downloads them by default
-(`TestData = true`) from `tests/data/SOURCES.json`, prints the size first, checks
-each download's SHA-256 (of the archive, or of the `.gz`), unpacks a day archive
-whole into its day folder without keeping the archive, stores a `.gz` as
-downloaded, never overwrites a file, and skips a source whose files are all
-there. Without a pool it warns (`...:noDataPool`) and skips. The owners do not
-offer these fetches yet (gracefoReading's `fetchL1b` is not on its main branch;
-NonGravForces has no single-day ITSG fetch), so this setup fetches them itself,
-into the owners' folders; it switches to the owners' functions when they exist
-(section 4).
-
-| Source ids | Folder below the pool | Files read | Owner | Download | Licence |
-|---|---|---|---|---|---|
-| `l1b-2020-01-02` ... `l1b-2020-07-12` (12 days) | `GRACEFO/L1B/RL04/2020/<yyyy-mm-dd>/` | ACT1B, TIM1B, CLK1B, THR1B, KBR1B | gracefoReading | `isdc-data.gfz.de`, `gracefo_1B_<date>_RL04.ascii.noLRI.tgz`, 73-148 MB each | unreviewed (provider's terms) |
-| `l1a-2020-01-02` | `GRACEFO/L1A/RL04/2020/2020-01-02/` | ACT1A C, D | gracefoReading | `isdc-data.gfz.de`, `gracefo_1A_2020-01-02_RL04.ascii.noLRI.tgz`, 423 MB | unreviewed |
-| `grace-l1b-2008-07-02` | `GRACE/L1B/JPL/RL02/2008/2008-07-02/` | ACC1B, THR1B A, B | gracefoReading | `isdc-data.gfz.de`, `grace_1B_2008-07-02_02.tar.gz`, 32 MB | unreviewed |
-| `itsg-ncf-2020-01-02` | `ITSG/operational/GRACEFO-1/nonConservativeForces/2020/` | the `.txt.gz` as downloaded | NonGravForces | `ftp.tugraz.at`, 0.3 MB | unstated |
-
-About 2.1 GB (2 069 MB, the sum of the list's MB) of downloads in all; the unpacked days take more, since every product
-of the day is kept. `tests/TestDataSources.m` ties the list to the tests: every
-file must sit in one of these folders, be read by a pool test, and every literal
-pool day of a test must be listed.
-
-**Old folders (read until 1.8.x only).** The tests also read the folders of 1.7.0
-when the new one lacks the file: GRACE RL02 directly in `GRACE/L1B/JPL/RL02/<yyyy>/`,
+**Old folders (read until 2.0.x only).** The realdata tests also read the folders of
+1.7.0 when the new one lacks the file: GRACE RL02 directly in `GRACE/L1B/JPL/RL02/<yyyy>/`,
 and the ITSG products at `<pool>/GRACEFO-1/`. Nothing is moved: this toolbox
 owns neither product, so moving them (`MovePool = true`) belongs to the owners'
 setups.

@@ -16,9 +16,11 @@
         <tocitem target="timeSeriesPreparation.fill.html">timeSeriesPreparation.fill</tocitem>
         <tocitem target="timeSeriesPreparation.internal.blockLength.html">timeSeriesPreparation.internal.blockLength</tocitem>
         <tocitem target="timeSeriesPreparation.internal.contentHash.html">timeSeriesPreparation.internal.contentHash</tocitem>
+        <tocitem target="timeSeriesPreparation.internal.dataCatalogue.html">timeSeriesPreparation.internal.dataCatalogue</tocitem>
         <tocitem target="timeSeriesPreparation.internal.dataPool.html">timeSeriesPreparation.internal.dataPool</tocitem>
         <tocitem target="timeSeriesPreparation.internal.dlyap.html">timeSeriesPreparation.internal.dlyap</tocitem>
         <tocitem target="timeSeriesPreparation.internal.fileSha256.html">timeSeriesPreparation.internal.fileSha256</tocitem>
+        <tocitem target="timeSeriesPreparation.internal.poolReport.html">timeSeriesPreparation.internal.poolReport</tocitem>
         <tocitem target="timeSeriesPreparation.internal.provJsonLd.html">timeSeriesPreparation.internal.provJsonLd</tocitem>
         <tocitem target="timeSeriesPreparation.internal.provenance.html">timeSeriesPreparation.internal.provenance</tocitem>
         <tocitem target="timeSeriesPreparation.internal.requirePackage.html">timeSeriesPreparation.internal.requirePackage</tocitem>

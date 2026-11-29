@@ -1,14 +1,21 @@
 classdef TestDefectCatalogue < matlab.unittest.TestCase
-%TESTDEFECTCATALOGUE  D-9 (V-12, ORC-11): each defect class on its real day, three synthetic.
+%TESTDEFECTCATALOGUE  D-9 (V-12, ORC-11): each defect class on an excerpt of its real day, three synthetic.
 %
 %   DESCRIPTION
 %     HANDOVER X-05 PR-A records the catalogue: file, epoch range and
 %     expected verdict per class, found by the scans of 2020-01 and
-%     2020-07 (throwaway PRs #49, #50). Each reference test reads its day
-%     from the DATAPOOL (DATAPOOL, else READING_DATA_POOL; GRACEFO\L1B\RL04) with
-%     gracefoReading.readL1b and checks the recorded numbers first, so a
-%     changed file fails loudly, then the verdict of this toolbox. Without
-%     a pool variable or gracefoReading the tests are incomplete, never passed.
+%     2020-07 (throwaway PRs #49, #50). Each reference test reads the
+%     committed excerpt of its day (tests/data/excerpts, cut by
+%     tests/data/make_excerpts.m: the window of the day that holds the
+%     defect, upstream format; 2.0.0) with gracefoReading.readL1b and
+%     checks the recorded numbers first, so a changed file fails loudly,
+%     then the verdict of this toolbox. Every number below is a property
+%     of its window and holds on the excerpt as on the full day, except
+%     three counts, which are the excerpt's (the full day's are checked by
+%     TestDefectCatalogueRealData, tag realdata): DC-6 3 575 samples with
+%     bit 3 or 4 in 68400-72000 s (16 220 in the day), DC-7 702 samples in
+%     0-3600 s (17 182), DC-8 54 THR1B records in 61200-64800 s (727).
+%     Without gracefoReading the tests are incomplete, never passed.
 %     Seconds are GPS seconds of the file's day.
 %       DC-1  GRACE-D safe mode: ACT1B D 2020-01-18 ends at 18229 s, the
 %             01-19 file holds no data, 01-22 starts at 43385 s; the
@@ -25,10 +32,10 @@ classdef TestDefectCatalogue < matlab.unittest.TestCase
 %             removed; the epoch is logged, the scan did not print it.
 %       DC-6  ACT1B C 2020-01-08: bits 3/4 (clock-offset extrapolation) are
 %             reported and remove nothing; the weights are the fill flags.
-%       DC-7  KBR1B 2020-01-09: bit 5 (time-tag bias correction) on all
-%             17182 samples, reported, removes nothing.
-%       DC-8  THR1B D 2020-01-04, 727 records: every firing's ACT1B D
-%             sample is inside the "thr" layer.
+%       DC-7  KBR1B 2020-01-09: bit 5 (time-tag bias correction) on every
+%             sample, reported, removes nothing.
+%       DC-8  THR1B D 2020-01-04: every firing's ACT1B D sample is inside
+%             the "thr" layer.
 %     No real instance in either month (owner, 2026-09-24), so synthetic:
 %       - a duplicate epoch at a day boundary is refused by Arc;
 %       - an LRI1B phase break (bit 0) is removed by the preset;
@@ -36,11 +43,11 @@ classdef TestDefectCatalogue < matlab.unittest.TestCase
 %         left in the data (jumps are never masked).
 %
 %   COVERAGE
-%     reference   - DC-1 ... DC-8 on the real days.
+%     reference   - DC-1 ... DC-8 on the excerpts of the real days.
 %     robustness  - the three synthetic classes.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-08 23:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function dc1SafeMode(testCase)
@@ -115,7 +122,7 @@ classdef TestDefectCatalogue < matlab.unittest.TestCase
             [t, obs, aux] = readDay(testCase, "ACT1B", "2020-01-08", "C");
             [out, info] = timeSeriesPreparation.mask(timeSeriesPreparation.Arc(t, obs, aux), QualFlags = aux);
             bits = gracefoReading.decodeQualFlags(aux);
-            testCase.verifyGreaterThan(sum(info.qualflg.countSet([4 5])), 16000);
+            testCase.verifyEqual(sum(info.qualflg.countSet([4 5])), 3575);    % excerpt 68400-72000 s
             testCase.verifyFalse(any(info.qualflg.removes([4 5])));
             testCase.verifyEqual(out.weights == 0, any(bits(:, 6:8), 2));
         end
@@ -123,14 +130,14 @@ classdef TestDefectCatalogue < matlab.unittest.TestCase
         function dc7TimeTagBiasReported(testCase)
             [t, obs, aux] = readDay(testCase, "KBR1B", "2020-01-09", "Y");
             [out, info] = timeSeriesPreparation.mask(timeSeriesPreparation.Arc(t, obs, aux), QualFlags = aux);
-            testCase.verifyEqual([numel(t) info.qualflg.countSet(6)], [17182 17182]);
+            testCase.verifyEqual([numel(t) info.qualflg.countSet(6)], [702 702]);    % excerpt 0-3600 s
             testCase.verifyFalse(info.qualflg.removes(6));
             testCase.verifyFalse(isfield(out.layers, "qualflg_b5"));
         end
 
         function dc8ThrusterHeavyDay(testCase)
             [tt, ot, at] = readDay(testCase, "THR1B", "2020-01-04", "D");
-            testCase.verifyEqual(numel(tt), 727);
+            testCase.verifyEqual(numel(tt), 54);                 % excerpt 61200-64800 s
             thr = timeSeriesPreparation.Arc(tt, ot, at);
             [t, obs, aux] = readDay(testCase, "ACT1B", "2020-01-04", "D");
             [out, info] = timeSeriesPreparation.mask(timeSeriesPreparation.Arc(t, obs, aux), Thrusters = thr);
@@ -185,13 +192,9 @@ end
 % ------------------------------------------------------------------------
 
 function f = dayFile(testCase, product, day, sat)
-% The DATAPOOL file of PRODUCT on DAY for SAT; the test is incomplete without it.
-    pool = dataPoolRoot(testCase, "D-9");
-    testCase.assumeNotEmpty(meta.package.fromName("gracefoReading"), "gracefoReading is not on the path.");
-    folder = fullfile(pool, "GRACEFO", "L1B", "RL04", extractBefore(day, 5), day);
-    hits = dir(fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    testCase.assertNotEmpty(hits, "D-9 file missing: " + fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    f = string(fullfile(hits(1).folder, hits(1).name));
+% The committed excerpt of PRODUCT on DAY for SAT (RL04, the pool layout).
+    f = excerptFile(testCase, "GRACEFO/L1B/RL04/" + extractBefore(day, 5) + "/" + day + ...
+        "/" + product + "_" + day + "_" + sat + "_04.txt");
 end
 
 function [t, obs, aux] = readDay(testCase, product, day, sat)

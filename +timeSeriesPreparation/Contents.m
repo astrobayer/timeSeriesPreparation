@@ -1,5 +1,5 @@
 % timeSeriesPreparation - physics-free preparation of GRACE and GRACE-FO time series
-% Version 1.8.0  2026-11-28
+% Version 2.0.0  2026-11-29
 %
 %   Design: docs/CONCEPT.md. Order of work: docs/GUIDE.md.
 %
@@ -63,10 +63,14 @@
 %                                (Politis-White, Patton correction).
 %     internal.contentHash     - SHA-256 of the content of values, the key of
 %                                the stage cache.
+%     internal.dataCatalogue   - The products the realdata tests read from the
+%                                pool, and the owner documenting each.
 %     internal.dlyap           - Stationary covariance P = T P T' + Q, the one
 %                                Lyapunov solver of the toolbox.
 %     internal.fileSha256      - SHA-256 of a file's bytes, the integrity
 %                                record of a campaign's day files.
+%     internal.poolReport      - Which catalogued products are in the pool;
+%                                the message setup prints.
 %     internal.provenance      - Metadata record of the qc units.
 %     internal.provJsonLd      - W3C PROV-O graph of an arc's provenance, as
 %                                JSON-LD.

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.dataCatalogue</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.dataCatalogue</h1>
+<p>The products this toolbox reads from the data pool, and who documents each.</p>
+<h2>Syntax</h2>
+<pre><code>c = timeSeriesPreparation.internal.dataCatalogue()</code></pre>
+<h2>Description</h2>
+<p>The one catalogue of the data this toolbox reads (plan PLAN_USER_DATA_LEAN_CI D3, 2026-11-29). It owns no product, so it names no download: each row points to the owner&#x27;s docs/DATA_POOL.md section 6, which says where to download the product and which files to take. setupTimeSeriesPreparation prints it with [ok] or [missing] per product; docs/DATA_POOL.md section 6 of this repository is the same table, and tests/TestSetup.m keeps the two in step. Only the realdata tests (tag &#x27;realdata&#x27;, started by hand) read these folders; no function of the toolbox needs them.</p>
+<h2>Inputs</h2>
+<p>(none)</p>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>c</code></td><td>n,1</td><td><code>struct</code></td><td>&mdash;</td><td>- One row per product. Fields, each (1,1) string: product, the product&#x27;s name; folder, below the pool, with &quot;/&quot; and the placeholders &lt;yyyy&gt; and &lt;yyyy-mm-dd&gt;; fixed, the part of folder before the first placeholder (what setup checks); owner, the toolbox that documents it; usedBy, the realdata tests that read it.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function computes no number.</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<pre><code>c = timeSeriesPreparation.internal.dataCatalogue();
+disp([c.folder]&#x27;)</code></pre>
+<h2>Limitations</h2>
+<p>A product counts as present when its fixed folder holds at least one file below it; which days the realdata tests read is in docs/DATA_POOL.md section 6.</p>
+<h2>References</h2>
+<p>docs/DATA_POOL.md sections 4 and 6; toolboxInstaller PLAN_USER_DATA_LEAN_CI.md, D3.</p>
+<h2>See also</h2>
+<p><code>setupTimeSeriesPreparation</code>, <code>timeSeriesPreparation.internal.dataPool</code></p>
+<p class="footer">timeSeriesPreparation v2.0.0 - generated from the help block of +timeSeriesPreparation/+internal/dataCatalogue.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

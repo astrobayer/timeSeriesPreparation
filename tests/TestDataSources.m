@@ -1,348 +1,289 @@
 classdef TestDataSources < matlab.unittest.TestCase
-%TESTDATASOURCES  tests/data/SOURCES.json lists the pool files the real-data tests read.
+%TESTDATASOURCES  tests/data/SOURCES.json records every committed excerpt, and the tests read them.
 %
 %   DESCRIPTION
-%     tests/data/SOURCES.json is this repository's list of the third-party
-%     files its real-data tests read from the DATAPOOL (dataPoolRoot):
-%     per source an id, the url it is fetched from, the files it yields
-%     (paths relative to the DATAPOOL root), its size in MB, its SHA-256,
-%     licence, licenceText and description. toolboxInstaller reads the
-%     list from this file (until 1.6.0 it lived only in the installer's
-%     registry, and nothing tied it to the tests).
-%     This class ties it to the tests, without a pool and without a
-%     download. Four findings, each read from the file and from the code
-%     (comment lines removed) of the test classes that call dataPoolRoot:
-%       entry     - a field missing or of the wrong kind, a duplicate id, a
-%                   url that is not https, an absolute path or "..";
-%       layout    - a file outside the product folders of the data pool
-%                   convention (docs/DATA_POOL.md 3) the pool tests look in:
-%                   GRACEFO\L1A|L1B\RL04\<yyyy>\<date>\ (poolFile, dayFile,
-%                   readDay, realDayAgainstItsg), GRACE\L1B\JPL\RL02\<yyyy>\
-%                   <date>\ (classicFile) and ITSG\operational\GRACEFO-1|2\
-%                   <product>\<yyyy>\ (itsgFiles); or a source the setup
-%                   cannot place: an archive (.tgz, .tar.gz) whose files are
-%                   not all in one folder, or a .gz whose one file is not
-%                   named as the download (it is stored compressed);
-%       unread    - a listed file whose product and date no pool test names;
-%       unlisted  - a day a pool test names with literal product, date and
-%                   satellite (readDay / dayFile) that the list lacks.
-%     Pool names a test computes in a loop (poolFile's satellites, the DC-3
-%     cases table) are covered by the unread direction only.
+%     Since 2.0.0 the fast tests read only committed excerpts
+%     (tests/data/excerpts, cut by tests/data/make_excerpts.m; plan
+%     PLAN_USER_DATA_LEAN_CI D4), and nothing downloads. tests/data/
+%     SOURCES.json (schema 2) is their provenance record, written by the
+%     cutting script: per excerpt the file (its path below the pool, the
+%     same below excerpts/), the source file, the source's SHA-256, the cut
+%     in GPS seconds of the day, the records, the excerpt's SHA-256 and
+%     size, the tests that read it (Class/method, comma-separated) and the
+%     licence. This class ties the record to the files and the tests,
+%     without a pool. Six findings, each from the record, the folder and
+%     the code (comment lines removed) of the test classes:
+%       entry     - a field missing or of the wrong kind, a duplicate file,
+%                   an absolute path or "..", a cut outside [0, 86400];
+%       content   - a recorded file absent, or its SHA-256 or size not the
+%                   record's;
+%       unrecorded- a file below excerpts/ (other than README.md) that the
+%                   record lacks;
+%       size      - a file above 1 MiB, or more than 5 MiB in all (D4);
+%       unread    - a readBy test whose class or method does not exist, or
+%                   whose class does not name the excerpt's product (as a
+%                   string literal) and its date;
+%       readme    - the table of excerpts/README.md is not the record's
+%                   (both are written by make_excerpts.m from one list).
 %
 %   COVERAGE
-%     contract    - the repository's file parses at schema 1 and has none of
-%                   the four findings.
-%     robustness  - each finding fires on a planted manifest or test text,
-%                   and the healthy planted case is silent; the folders of
-%                   1.7.0 (flat RL02 year, GRACEFO-1 at the root) are
-%                   layout findings.
+%     contract    - the repository's record parses at schema 2 and has none
+%                   of the six findings.
+%     robustness  - each finding fires on a planted record, folder or test
+%                   text, and the healthy planted case is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+
+    properties (Constant)
+        FileLimit = 2^20            % D4: 1 MB per file (read as MiB)
+        TotalLimit = 5 * 2^20       % D4: 5 MB per repository (MiB)
+    end
 
     properties
-        Manifest
-        PoolTexts
+        Record
+        Folder
+        Tests
     end
 
     methods (TestClassSetup)
-        function readManifestAndTests(testCase)
-            here = fileparts(mfilename("fullpath"));
-            f = fullfile(here, "data", "SOURCES.json");
-            testCase.assertTrue(isfile(f), f + " is missing.");
-            testCase.Manifest = jsondecode(fileread(f));
-            testCase.PoolTexts = poolTestTexts(here);
+        function readRecord(testCase)
+            here = string(fileparts(mfilename("fullpath")));
+            testCase.Record = jsondecode(fileread(fullfile(here, "data", "SOURCES.json")));
+            testCase.Folder = fullfile(here, "data", "excerpts");
+            testCase.Tests = here;
         end
     end
 
     methods (Test, TestTags = {'contract'})
-        function manifestParsesAtSchemaOne(testCase)
-            m = testCase.Manifest;
-            testCase.assertTrue(isfield(m, "schema") && isfield(m, "sources"));
-            testCase.verifyEqual(m.schema, 1);
-            testCase.verifyNotEmpty(sourceList(m));
+        function recordParsesAtSchemaTwo(testCase)
+            testCase.verifyEqual(testCase.Record.schema, 2);
+            testCase.verifyNotEmpty(testCase.Record.excerpts);
+            testCase.verifyEmpty(entryFindings(testCase.Record.excerpts));
         end
 
-        function everyEntryIsComplete(testCase)
-            testCase.verifyEmpty(entryFindings(sourceList(testCase.Manifest)));
+        function everyFileIsTheRecordedOne(testCase)
+            testCase.verifyEmpty(contentFindings(testCase.Record.excerpts, testCase.Folder));
         end
 
-        function everyFileSitsWhereThePoolTestsLook(testCase)
-            testCase.verifyEmpty(layoutFindings(sourceList(testCase.Manifest)));
+        function noFileIsUnrecorded(testCase)
+            testCase.verifyEmpty(unrecordedFindings(testCase.Record.excerpts, testCase.Folder));
         end
 
-        function everyFileIsReadByAPoolTest(testCase)
-            testCase.assertNotEmpty(testCase.PoolTexts, ...
-                "No test class in tests/ calls dataPoolRoot - the derivation is broken.");
-            testCase.verifyEmpty(unreadFindings(sourceList(testCase.Manifest), ...
-                testCase.PoolTexts));
+        function withinTheSizeLimits(testCase)
+            testCase.verifyEmpty(sizeFindings(testCase.Record.excerpts, ...
+                testCase.FileLimit, testCase.TotalLimit));
         end
 
-        function everyLiteralPoolDayIsListed(testCase)
-            testCase.assertNotEmpty(literalDays(testCase.PoolTexts), ...
-                "No readDay / dayFile call with literal arguments found - the derivation is broken.");
-            testCase.verifyEmpty(unlistedFindings(sourceList(testCase.Manifest), ...
-                testCase.PoolTexts));
+        function everyExcerptIsReadByItsTests(testCase)
+            testCase.verifyEmpty(unreadFindings(testCase.Record.excerpts, ...
+                testTexts(testCase.Tests)));
+        end
+
+        function readmeTableIsTheRecord(testCase)
+            testCase.verifyEmpty(readmeFindings(testCase.Record.excerpts, ...
+                readlines(fullfile(testCase.Folder, "README.md"))));
         end
     end
 
     methods (Test, TestTags = {'robustness'})
         function entryDefectsFire(testCase)
-            testCase.verifyEmpty(entryFindings(healthySources()));
-            s = healthySources();
-            s{2}.id = s{1}.id;
-            testCase.verifyEqual(numel(entryFindings(s)), 1, "duplicate id");
-            s = healthySources();
-            s{1} = rmfield(s{1}, "url");
-            testCase.verifyEqual(numel(entryFindings(s)), 1, "missing url");
-            s = healthySources();
-            s{1}.files{1} = "C:\pool\" + s{1}.files{1};
-            testCase.verifyEqual(numel(entryFindings(s)), 1, "absolute path");
-            s = healthySources();
-            s{2}.sha256 = 'ABC';
-            testCase.verifyEqual(numel(entryFindings(s)), 1, "malformed sha256");
+            e = healthy();
+            e(2) = e(1);                                   % duplicate file
+            e(2).cutSeconds = [100 90000];                 % and a cut beyond the day
+            testCase.verifyEqual(numel(entryFindings(e)), 2);
+            e = healthy();
+            e.file = '../ACT1B_2020-01-02_C_04.txt';
+            testCase.verifyEqual(numel(entryFindings(e)), 1);
         end
 
-        function misplacedFileFires(testCase)
-            testCase.verifyEmpty(layoutFindings(healthySources()));
-            s = healthySources();
-            s{1}.files{1} = 'GRACEFO/L1B/RL04/2020/ACT1B_2020-01-02_C_04.txt';  % no day folder
-            testCase.verifyEqual(numel(layoutFindings(s)), 1);
+        function changedFileFires(testCase)
+            [e, folder] = plantedFolder(testCase);
+            writelines("changed", fullfile(folder, "GRACEFO", "a.txt"));
+            testCase.verifyEqual(numel(contentFindings(e, folder)), 1);
+            delete(fullfile(folder, "GRACEFO", "a.txt"));
+            testCase.verifyEqual(numel(contentFindings(e, folder)), 1);
         end
 
-        function oldPoolFoldersFire(testCase)
-            % The folders of 1.7.0 are read for one release, never listed.
-            s = healthySources();
-            s{2}.files{1} = ['GRACEFO-1/nonConservativeForces/2020/' ...
-                'GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz'];
-            testCase.verifyEqual(numel(layoutFindings(s)), 1, "ITSG at the pool root");
-            s = healthySources();
-            s{1}.files{1} = 'GRACE/L1B/JPL/RL02/2008/ACC1B_2008-07-02_A_02.dat';
-            testCase.verifyEqual(numel(layoutFindings(s)), 1, "RL02 without its day folder");
+        function unrecordedFileFires(testCase)
+            [e, folder] = plantedFolder(testCase);
+            testCase.verifyEmpty(unrecordedFindings(e, folder));
+            writelines("stray", fullfile(folder, "GRACEFO", "b.txt"));
+            testCase.verifyEqual(numel(unrecordedFindings(e, folder)), 1);
         end
 
-        function unplaceableSourceFires(testCase)
-            s = healthySources();
-            s{1}.files{end + 1} = 'GRACEFO/L1B/RL04/2020/2020-01-03/ACT1B_2020-01-03_C_04.txt';
-            testCase.verifyEqual(numel(layoutFindings(s)), 1, "archive over two folders");
-            s = healthySources();
-            s{2}.files{1} = ['ITSG/operational/GRACEFO-1/nonConservativeForces/2020/' ...
-                'GRACEFO-1_nonConservativeForces_2020-01-02.txt'];
-            testCase.verifyEqual(numel(layoutFindings(s)), 1, ".gz stored unpacked");
+        function oversizeFires(testCase)
+            e = [healthy(); healthy()];
+            e(1).bytes = 2^20 + 1;
+            e(2).file = 'GRACEFO/L1B/RL04/2020/2020-01-03/ACT1B_2020-01-03_C_04.txt';
+            e(2).bytes = 2^20;
+            testCase.verifyEqual(numel(sizeFindings(e, 2^20, 5 * 2^20)), 1);
+            testCase.verifyEqual(numel(sizeFindings(e, 2^21, 2^21)), 1, "the total");
         end
 
-        function unreadFileFires(testCase)
-            texts = healthyTexts();
-            testCase.verifyEmpty(unreadFindings(healthySources(), texts));
-            s = healthySources();
-            s{1}.files{end + 1} = 'GRACEFO/L1B/RL04/2021/2021-03-03/KBR1B_2021-03-03_Y_04.txt';
-            testCase.verifyEqual(numel(unreadFindings(s, texts)), 1);
-        end
-
-        function unlistedDayFires(testCase)
-            texts = healthyTexts();
-            testCase.verifyEmpty(unlistedFindings(healthySources(), texts));
-            texts(end + 1) = "t = readDay(testCase, ""THR1B"", ""2020-01-04"", ""C"");";
-            testCase.verifyEqual(numel(unlistedFindings(healthySources(), texts)), 1);
+        function unreadExcerptFires(testCase)
+            e = healthy();
+            texts = struct("TestX", "function dc1(testCase)" + newline + ...
+                "readDay(testCase, ""ACT1B"", ""2020-01-02"", ""C"")");
+            testCase.verifyEmpty(unreadFindings(e, texts), "the healthy case");
+            e.readBy = 'TestX/dc9';                         % no such method
+            testCase.verifyEqual(numel(unreadFindings(e, texts)), 1);
+            e.readBy = 'TestX/dc1';
+            texts.TestX = replace(texts.TestX, "2020-01-02", "2020-01-03");
+            testCase.verifyEqual(numel(unreadFindings(e, texts)), 1, "the date");
         end
     end
 end
 
-% ---- the four findings ------------------------------------------------------
+% ------------------------------------------------------------------------
 
-function findings = entryFindings(sources)
-% One string per defective field of an entry, and one per duplicate id.
-    required = ["id" "url" "files" "MB" "licence" "licenceText" "description"];
+function findings = entryFindings(e)
+% Fields and kinds; one file once; relative paths; cuts within the day.
     findings = strings(0, 1);
-    ids = strings(0, 1);
-    for k = 1:numel(sources)
-        e = sources{k};
-        missing = required(~isfield(e, cellstr(required)));
+    need = ["file" "source" "sha256Source" "cutSeconds" "records" "sha256" "bytes" ...
+            "readBy" "licence"];
+    e = cellOf(e);
+    files = strings(numel(e), 1);
+    for k = 1:numel(e)
+        missing = need(~isfield(e{k}, need));
         if ~isempty(missing)
-            findings(end + 1, 1) = sprintf("source %d: no %s", k, strjoin(missing, ", ")); %#ok<AGROW>
+            findings(end + 1, 1) = "entry " + k + ": no " + strjoin(missing, ", "); %#ok<AGROW>
             continue
         end
-        name = string(e.id);
-        ids(end + 1, 1) = name; %#ok<AGROW>
-        if ~startsWith(string(e.url), "https://")
-            findings(end + 1, 1) = name + ": url is not https"; %#ok<AGROW>
+        f = string(e{k}.file);
+        files(k) = f;
+        if startsWith(f, ["/" "\"]) || contains(f, ":") || contains(f, "..")
+            findings(end + 1, 1) = f + ": not a relative path below the pool"; %#ok<AGROW>
         end
-        if ~(isnumeric(e.MB) && isscalar(e.MB) && e.MB > 0)
-            findings(end + 1, 1) = name + ": MB is not a positive number"; %#ok<AGROW>
+        c = e{k}.cutSeconds;
+        if numel(c) ~= 2 || c(1) < 0 || c(2) > 86400 || c(1) >= c(2)
+            findings(end + 1, 1) = f + ": cut outside [0, 86400]"; %#ok<AGROW>
         end
-        for t = ["licence" "licenceText" "description"]
-            if ~(ischar(e.(t)) && ~isempty(e.(t)))
-                findings(end + 1, 1) = name + ": " + t + " is empty"; %#ok<AGROW>
+        if any(strlength(string({e{k}.sha256, e{k}.sha256Source})) ~= 64) || ...
+                string(e{k}.licence) == "" || string(e{k}.readBy) == ""
+            findings(end + 1, 1) = f + ": digest, licence or readBy malformed"; %#ok<AGROW>
+        end
+    end
+    [u, ~, j] = unique(files(files ~= ""));
+    for d = u(accumarray(j, 1) > 1)'
+        findings(end + 1, 1) = d + ": recorded twice"; %#ok<AGROW>
+    end
+end
+
+function findings = contentFindings(e, folder)
+    findings = strings(0, 1);
+    for r = cellOf(e)'
+        f = fullfile(folder, replace(string(r{1}.file), "/", filesep));
+        if ~isfile(f)
+            findings(end + 1, 1) = r{1}.file + ": not in tests/data/excerpts"; %#ok<AGROW>
+        elseif dir(f).bytes ~= r{1}.bytes || ...
+                timeSeriesPreparation.internal.fileSha256(f) ~= string(r{1}.sha256)
+            findings(end + 1, 1) = r{1}.file + ": size or SHA-256 not the record's"; %#ok<AGROW>
+        end
+    end
+end
+
+function findings = unrecordedFindings(e, folder)
+    findings = strings(0, 1);
+    listed = string(cellfun(@(r) r.file, cellOf(e), "UniformOutput", false));
+    for d = dir(fullfile(folder, "**", "*"))'
+        if d.isdir || (string(d.name) == "README.md" && string(d.folder) == string(folder))
+            continue
+        end
+        rel = replace(extractAfter(string(fullfile(d.folder, d.name)), ...
+            strlength(string(folder)) + 1), filesep, "/");
+        if ~ismember(rel, listed)
+            findings(end + 1, 1) = rel + ": below excerpts/, not in SOURCES.json"; %#ok<AGROW>
+        end
+    end
+end
+
+function findings = sizeFindings(e, fileLimit, totalLimit)
+    findings = strings(0, 1);
+    e = cellOf(e);
+    bytes = cellfun(@(r) r.bytes, e);
+    for k = find(bytes > fileLimit)'
+        findings(end + 1, 1) = e{k}.file + ": " + bytes(k) + " bytes, above the file limit"; %#ok<AGROW>
+    end
+    if sum(bytes) > totalLimit
+        findings(end + 1, 1) = sum(bytes) + " bytes in all, above the total limit";
+    end
+end
+
+function findings = unreadFindings(e, texts)
+% Each readBy Class/method exists, and the class names the product and date.
+    findings = strings(0, 1);
+    for r = cellOf(e)'
+        [~, name] = fileparts(string(r{1}.file));
+        parts = split(name, "_");
+        for by = strtrim(split(string(r{1}.readBy), ","))'
+            cls = extractBefore(by, "/");
+            method = extractAfter(by, "/");
+            if ~isfield(texts, cls) || ~contains(texts.(cls), "function " + method + "(")
+                findings(end + 1, 1) = r{1}.file + ": " + by + " does not exist"; %#ok<AGROW>
+            elseif ~contains(texts.(cls), parts(2)) || ...
+                    ~contains(texts.(cls), """" + parts(1) + """")
+                findings(end + 1, 1) = r{1}.file + ": " + cls + " names not " + ...
+                    parts(1) + " of " + parts(2); %#ok<AGROW>
             end
         end
-        if isfield(e, "sha256") && isempty(regexp(string(e.sha256), "^[0-9a-f]{64}$", "once"))
-            findings(end + 1, 1) = name + ": sha256 is not 64 lowercase hex digits"; %#ok<AGROW>
-        end
-        files = fileList(e);
-        if isempty(files)
-            findings(end + 1, 1) = name + ": no files"; %#ok<AGROW>
-        end
-        for f = files'
-            if startsWith(f, ["/" "\"]) || ~isempty(regexp(f, "^[A-Za-z]:", "once")) || ...
-                    any(split(f, ["/" "\"]) == "..")
-                findings(end + 1, 1) = name + ": " + f + " is not relative to the pool root"; %#ok<AGROW>
-            end
-        end
-    end
-    dup = unique(ids(arrayfun(@(i) nnz(ids == i) > 1, ids)));
-    for d = dup'
-        findings(end + 1, 1) = "duplicate id " + d; %#ok<AGROW>
     end
 end
 
-function findings = layoutFindings(sources)
-% One string per listed file outside the folders the pool tests look in.
-    layouts = ["^GRACEFO/L1[AB]/RL04/(\d{4})/(\1-\d\d-\d\d)/[A-Z0-9]{5}_\2_[A-Z]_\d\d\.txt$"
-               "^GRACE/L1B/JPL/RL02/(\d{4})/(\1-\d\d-\d\d)/[A-Z0-9]{5}_\2_[AB]_02\.dat$"
-               "^ITSG/operational/(GRACEFO-[12])/([A-Za-z]+)/(\d{4})/\1_\2_\3-\d\d-\d\d\.txt(\.gz)?$"];
+function findings = readmeFindings(e, lines)
+% The README rows, as make_excerpts.m writes them, in the record's order.
     findings = strings(0, 1);
-    for f = allFiles(sources)'
-        g = replace(f, "\", "/");
-        if ~any(arrayfun(@(p) ~isempty(regexp(g, p, "once")), layouts))
-            findings(end + 1, 1) = f + ": not in a folder the pool tests look in"; %#ok<AGROW>
-        end
+    rows = lines(startsWith(lines, "| `"));
+    e = cellOf(e);
+    if numel(rows) ~= numel(e)
+        findings(end + 1, 1) = numel(rows) + " README rows for " + numel(e) + " excerpts";
+        return
     end
-    for k = 1:numel(sources)
-        e = sources{k};
-        if ~all(isfield(e, ["id" "url" "files"]))
-            continue
-        end
-        files = replace(fileList(e), "\", "/");
-        url = string(e.url);
-        if endsWith(url, [".tgz" ".tar.gz"])
-            if numel(unique(fileparts(files))) > 1
-                findings(end + 1, 1) = e.id + ": an archive's files are not in one folder"; %#ok<AGROW>
-            end
-        elseif endsWith(url, ".gz") && ...
-                ~(isscalar(files) && endsWith(url, "/" + regexprep(files, "^.*/", "")))
-            findings(end + 1, 1) = e.id + ": a .gz source is not stored as downloaded"; %#ok<AGROW>
+    for k = 1:numel(e)
+        r = e{k};
+        want = string(sprintf("| `%s` | %g-%g | %d | %d | `%s` | %s |", r.file, ...
+            r.cutSeconds, r.records, r.bytes, r.sha256Source, r.readBy));
+        if strtrim(rows(k)) ~= want
+            findings(end + 1, 1) = "README row " + k + " is not the record's"; %#ok<AGROW>
         end
     end
 end
 
-function findings = unreadFindings(sources, texts)
-% One string per listed file whose product (a string literal) and date no
-% pool test names.
-    findings = strings(0, 1);
-    for f = allFiles(sources)'
-        [product, day] = productAndDay(f);
-        if product == ""
-            findings(end + 1, 1) = f + ": file name gives no product and date"; %#ok<AGROW>
-            continue
-        end
-        if ~any(contains(texts, """" + product + """") & contains(texts, day))
-            findings(end + 1, 1) = f + ": no pool test names " + product + " and " + day; %#ok<AGROW>
-        end
+function texts = testTexts(here)
+% The code of every test class in tests/ (comment lines removed), by class.
+    texts = struct();
+    for d = dir(fullfile(here, "Test*.m"))'
+        code = readlines(fullfile(d.folder, d.name));
+        code = code(~startsWith(strtrim(code), "%"));
+        texts.(extractBefore(string(d.name), ".m")) = join(code, newline);
     end
 end
 
-function findings = unlistedFindings(sources, texts)
-% One string per literal pool day (readDay / dayFile) the list lacks.
-    listed = strings(0, 1);
-    for f = allFiles(sources)'
-        [~, stem] = fileparts(f);
-        listed(end + 1, 1) = regexprep(stem, "_\d\d$", ""); %#ok<AGROW>
-    end
-    findings = strings(0, 1);
-    for d = literalDays(texts)'
-        if ~any(listed == d)
-            findings(end + 1, 1) = d + ": read by a pool test, not in tests/data/SOURCES.json"; %#ok<AGROW>
-        end
+function c = cellOf(e)
+    if isstruct(e)
+        c = num2cell(e(:));
+    else
+        c = e(:);
     end
 end
 
-% ---- helpers ----------------------------------------------------------------
-
-function days = literalDays(texts)
-% "<product>_<date>_<sat>" of every readDay / dayFile call with literal arguments.
-    days = strings(0, 1);
-    for t = texts(:)'
-        tok = regexp(t, "(?:readDay|dayFile)\(testCase,\s*""([A-Z0-9]{5})"",\s*" + ...
-            """(\d{4}-\d\d-\d\d)"",\s*""([A-Z])""\)", "tokens");
-        for k = 1:numel(tok)
-            days(end + 1, 1) = strjoin(string(tok{k}), "_"); %#ok<AGROW>
-        end
-    end
-    days = unique(days);
+function e = healthy()
+    e = struct("file", 'GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt', ...
+        "source", 'GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt', ...
+        "sha256Source", repmat('a', 1, 64), "cutSeconds", [0 3600], "records", 3600, ...
+        "sha256", repmat('b', 1, 64), "bytes", 1000, "readBy", 'TestX/dc1', ...
+        "licence", 'planted');
 end
 
-function [product, day] = productAndDay(f)
-% Product and date from a pool file name; "" when it follows neither pattern.
-    [~, stem] = fileparts(regexprep(f, "\.gz$", ""));
-    product = "";
-    day = "";
-    tok = regexp(stem, "^([A-Z0-9]{5})_(\d{4}-\d\d-\d\d)_[A-Z]_\d\d$", "tokens", "once");
-    if isempty(tok)
-        tok = regexp(stem, "^GRACEFO-[12]_([A-Za-z]+)_(\d{4}-\d\d-\d\d)$", "tokens", "once");
-    end
-    if ~isempty(tok)
-        product = string(tok{1});
-        day = string(tok{2});
-    end
-end
-
-function texts = poolTestTexts(here)
-% Code (comment lines removed) of every test class in tests/ that calls
-% dataPoolRoot, apart from the helper itself and this class.
-    texts = strings(0, 1);
-    d = dir(fullfile(here, "*.m"));
-    for k = 1:numel(d)
-        if any(d(k).name == ["dataPoolRoot.m" "TestDataSources.m"])
-            continue
-        end
-        lines = readlines(fullfile(d(k).folder, d(k).name));
-        code = strjoin(lines(~startsWith(strtrim(lines), "%")), newline);
-        if contains(code, "dataPoolRoot(")
-            texts(end + 1, 1) = code; %#ok<AGROW>
-        end
-    end
-end
-
-function s = sourceList(m)
-% jsondecode gives a struct array when every entry has the same fields and a
-% cell array when they differ (sha256 is optional); both become a cell column.
-    s = m.sources;
-    if isstruct(s)
-        s = num2cell(s);
-    end
-    s = s(:);
-end
-
-function files = fileList(e)
-    files = string(e.files(:));
-end
-
-function files = allFiles(sources)
-    files = strings(0, 1);
-    for k = 1:numel(sources)
-        if isfield(sources{k}, "files")
-            files = [files; fileList(sources{k})]; %#ok<AGROW>
-        end
-    end
-end
-
-function s = healthySources()
-% Two planted sources in two of the three layouts, as jsondecode gives them.
-    s = {struct("id", 'a', "url", 'https://example.org/a.tgz', ...
-                "files", {{'GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt'}}, ...
-                "MB", 1, "sha256", repmat('0', 1, 64), "licence", 'x', ...
-                "licenceText", 'x', "description", 'x')
-         struct("id", 'b', "url", ...
-                'https://example.org/GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz', ...
-                "files", {{['ITSG/operational/GRACEFO-1/nonConservativeForces/2020/' ...
-                            'GRACEFO-1_nonConservativeForces_2020-01-02.txt.gz']}}, ...
-                "MB", 0.5, "sha256", repmat('f', 1, 64), "licence", 'x', ...
-                "licenceText", 'x', "description", 'x')};
-end
-
-function texts = healthyTexts()
-% A planted pool test that names both healthy files, one by a literal readDay.
-    texts = "pool = dataPoolRoot(testCase, ""X"");" + newline + ...
-        "t = readDay(testCase, ""ACT1B"", ""2020-01-02"", ""C"");" + newline + ...
-        "f = gracefoReading.findItsgFiles(pool, ""nonConservativeForces"", DateRange = d);";
+function [e, folder] = plantedFolder(testCase)
+% A folder holding one recorded file, GRACEFO/a.txt.
+    folder = string(testCase.applyFixture( ...
+        matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
+    mkdir(fullfile(folder, "GRACEFO"));
+    f = fullfile(folder, "GRACEFO", "a.txt");
+    writelines("planted", f);
+    e = healthy();
+    e.file = 'GRACEFO/a.txt';
+    e.bytes = dir(f).bytes;
+    e.sha256 = char(timeSeriesPreparation.internal.fileSha256(f));
 end

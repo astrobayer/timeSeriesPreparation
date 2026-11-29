@@ -28,7 +28,7 @@ classdef tsmodelsTest < matlab.unittest.TestCase
 %                    and finite; the PD-projected PACF stays in [-1,1].
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
 
@@ -193,13 +193,6 @@ classdef tsmodelsTest < matlab.unittest.TestCase
     end
 
     % --------------------------------------------------------- wrappers
-    function wrappersMatchCore(tc)
-        rng(113);
-        x = local_simARMA([0.5;-0.2], 0.3, 2000);
-        tc.verifyEqual(timeSeriesPreparation.tsmodels.tsFitAR(x,2).ar,   timeSeriesPreparation.tsmodels.tsFitArima(x,2,0,0).ar,   'AbsTol', 1e-10);
-        tc.verifyEqual(timeSeriesPreparation.tsmodels.tsFitMA(x,1).ma,   timeSeriesPreparation.tsmodels.tsFitArima(x,0,0,1).ma,   'AbsTol', 1e-10);
-        tc.verifyEqual(timeSeriesPreparation.tsmodels.tsFitARMA(x,2,1).ar, timeSeriesPreparation.tsmodels.tsFitArima(x,2,0,1).ar, 'AbsTol', 1e-10);
-    end
 
     function arimaForecastRuns(tc)
         rng(117);
@@ -320,19 +313,6 @@ classdef tsmodelsTest < matlab.unittest.TestCase
     end
 
     % ------------------------------------- reparametrisation robustness
-    function fitAlwaysStationary(tc)
-        % Reparametrised fit must return a stationary AR and invertible MA
-        % for every realisation, even near-unit-root data.
-        rng(200);
-        for trial = 1:8
-            x = local_simARMA([0.7; 0.2], 0.5, 1500);   % close to non-stationary
-            m = timeSeriesPreparation.tsmodels.tsFitArima(x, 2, 0, 1);
-            arRoots = abs(roots([1; -m.ar(:)]));
-            maRoots = abs(roots([1; m.ma(:)]));
-            tc.verifyLessThan(max(arRoots), 1 + 1e-6, 'AR must be stationary');
-            tc.verifyLessThan(max(maRoots), 1 + 1e-6, 'MA must be invertible');
-        end
-    end
 
     function dlyapStableNearUnitRoot(tc)
         % The doubling Lyapunov solver must still give a finite likelihood for
@@ -384,6 +364,36 @@ classdef tsmodelsTest < matlab.unittest.TestCase
         end
         tc.verifyEqual(mean(arEst, 2), truePhi, 'AbsTol', 0.12);
         tc.verifyEqual(mean(maEst, 2), trueTh,  'AbsTol', 0.15);
+    end
+    end
+
+    methods (Test, TestTags = {'robustness', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    function fitAlwaysStationary(tc)
+        % Reparametrised fit must return a stationary AR and invertible MA
+        % for every realisation, even near-unit-root data.
+        rng(200);
+        for trial = 1:8
+            x = local_simARMA([0.7; 0.2], 0.5, 1500);   % close to non-stationary
+            m = timeSeriesPreparation.tsmodels.tsFitArima(x, 2, 0, 1);
+            arRoots = abs(roots([1; -m.ar(:)]));
+            maRoots = abs(roots([1; m.ma(:)]));
+            tc.verifyLessThan(max(arRoots), 1 + 1e-6, 'AR must be stationary');
+            tc.verifyLessThan(max(maRoots), 1 + 1e-6, 'MA must be invertible');
+        end
+    end
+    end
+
+    methods (Test, TestTags = {'contract', 'extended'})
+        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
+        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    function wrappersMatchCore(tc)
+        rng(113);
+        x = local_simARMA([0.5;-0.2], 0.3, 2000);
+        tc.verifyEqual(timeSeriesPreparation.tsmodels.tsFitAR(x,2).ar,   timeSeriesPreparation.tsmodels.tsFitArima(x,2,0,0).ar,   'AbsTol', 1e-10);
+        tc.verifyEqual(timeSeriesPreparation.tsmodels.tsFitMA(x,1).ma,   timeSeriesPreparation.tsmodels.tsFitArima(x,0,0,1).ma,   'AbsTol', 1e-10);
+        tc.verifyEqual(timeSeriesPreparation.tsmodels.tsFitARMA(x,2,1).ar, timeSeriesPreparation.tsmodels.tsFitArima(x,2,0,1).ar, 'AbsTol', 1e-10);
     end
     end
 end

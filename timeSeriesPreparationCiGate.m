@@ -8,7 +8,7 @@ function results = timeSeriesPreparationCiGate(options)
 %   DESCRIPTION
 %     The gate command of GUIDE section 2. Puts the toolbox on the path for
 %     this session only (Save = false: a gate never writes pathdef.m;
-%     TestData = false: a gate never downloads)
+%     nothing is downloaded, by the gate or by any test, since 2.0.0)
 %     (and gracefoReading, when a checkout sits in deps/gracefoReading, as CI
 %     provides it; lsqvce, a test-only dependency for the Q12 agreement test,
 %     likewise from deps/lsqvce), runs every test class in tests/ and its subfolders, writes JUnit XML and
@@ -31,15 +31,21 @@ function results = timeSeriesPreparationCiGate(options)
 %                                            +timeSeriesPreparation.
 %     SearchDatabase  (1,1) logical  [true]  Build the help search database
 %                                            with html/buildSearchDatabase.m.
-%     Suite           (1,1) string   ["unit"] Which tests run (2026-11-14):
-%                                            "unit" every test WITHOUT the
-%                                            tags 'speed' and 'extended' - the
-%                                            pull-request gate; "extended"
-%                                            only the tests WITH one of them
-%                                            (benchmarks, one-time
-%                                            verifications, slow studies) -
-%                                            the CI workflow's manual
-%                                            'extended' run; "all" both.
+%     Suite           (1,1) string   ["unit"] Which tier runs (2.0.0, plan
+%                                            D5): "unit", the fast tier, every
+%                                            test WITHOUT the tags 'speed',
+%                                            'extended' and 'realdata' - the
+%                                            pull-request gate, committed data
+%                                            only; "realdata" the tests tagged
+%                                            'realdata', which read the full
+%                                            data in the pool and are
+%                                            incomplete without it; "speed"
+%                                            the other tests tagged 'speed' or
+%                                            'extended' (benchmarks, one-time
+%                                            verifications, slow studies);
+%                                            "all" every test. The last three
+%                                            run only when started by hand
+%                                            (the CI workflow's tier input).
 %
 %   OUTPUTS
 %     results  (1,:) matlab.unittest.TestResult   -   One element per test,
@@ -56,12 +62,17 @@ function results = timeSeriesPreparationCiGate(options)
 %           one test failed.
 %       timeSeriesPreparation:timeSeriesPreparationCiGate:empty - the tests
 %           folder yields no test, or the chosen Suite selects none.
+%     Removed option value:
+%       Suite = "extended" (before 2.0.0) is refused by the arguments block
+%           with a MATLAB: identifier; it is Suite = "speed" now.
 %
 %   EXAMPLE
 %     % Exactly what the CI job runs:
 %     %   matlab -batch timeSeriesPreparationCiGate
-%     % The benchmarks and one-time verifications, as the manual CI run does:
-%     %   timeSeriesPreparationCiGate(Suite = "extended")
+%     % The benchmarks and slow studies, or the full-data tests, as the
+%     % manual CI runs do:
+%     %   timeSeriesPreparationCiGate(Suite = "speed")
+%     %   timeSeriesPreparationCiGate(Suite = "realdata")
 %     % A quick local run without coverage and search database:
 %     %   results = timeSeriesPreparationCiGate(Coverage = false, SearchDatabase = false);
 %
@@ -76,14 +87,14 @@ function results = timeSeriesPreparationCiGate(options)
 %   See also setupTimeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v1.8.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.TestsFolder (1,1) string = ""
         options.OutputDir (1,1) string = ""
         options.Coverage (1,1) logical = true
         options.SearchDatabase (1,1) logical = true
-        options.Suite (1,1) string {mustBeMember(options.Suite, ["unit" "extended" "all"])} = "unit"
+        options.Suite (1,1) string {mustBeMember(options.Suite, ["unit" "realdata" "speed" "all"])} = "unit"
     end
 
     import matlab.unittest.TestRunner
@@ -95,9 +106,9 @@ function results = timeSeriesPreparationCiGate(options)
     root = string(fileparts(mfilename("fullpath")));
     deps = fullfile(root, "deps", "gracefoReading");
     if isfolder(fullfile(deps, "+gracefoReading"))
-        setupTimeSeriesPreparation(GracefoReading = deps, Save = false, TestData = false);
+        setupTimeSeriesPreparation(GracefoReading = deps, Save = false);
     else
-        setupTimeSeriesPreparation(Save = false, TestData = false);
+        setupTimeSeriesPreparation(Save = false);
     end
     % lsqvce is test-only (CONCEPT 10.1 X-07, Q12): on the path for the
     % agreement test, never through setupTimeSeriesPreparation.
@@ -115,12 +126,15 @@ function results = timeSeriesPreparationCiGate(options)
     if ~isfolder(outDir), mkdir(outDir); end
 
     suite = TestSuite.fromFolder(char(testsFolder), "IncludingSubfolders", true);
-    % The pull-request gate runs the unit tests; benchmarks ('speed') and
-    % one-time verifications and slow studies ('extended') run on demand.
-    slow = arrayfun(@(s) any(ismember(s.Tags, ["speed" "extended"])), suite);
+    % The pull-request gate runs the fast tier; the full-data tests
+    % ('realdata') and benchmarks and slow studies ('speed', 'extended') run
+    % when started by hand. A test with both kinds of tag is realdata.
+    real = arrayfun(@(s) any(ismember(s.Tags, "realdata")), suite);
+    slow = arrayfun(@(s) any(ismember(s.Tags, ["speed" "extended"])), suite) & ~real;
     switch options.Suite
-        case "unit",     suite = suite(~slow);
-        case "extended", suite = suite(slow);
+        case "unit",     suite = suite(~slow & ~real);
+        case "realdata", suite = suite(real);
+        case "speed",    suite = suite(slow);
     end
     fprintf("suite: %s (%d tests)\n", options.Suite, numel(suite));
     if isempty(suite)
