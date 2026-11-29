@@ -3,6 +3,27 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.0.1 — 2026-11-29
+
+The three items 2.0.0 left open. PATCH: no public interface changes.
+
+- **The fast tier no longer reads the pool variables.** For `Suite = "unit"`,
+  `timeSeriesPreparationCiGate` unsets `DATAPOOL` and `READING_DATA_POOL` for
+  its run and restores both when it returns. The organisation variable
+  `READING_DATA_POOL`, which CI passes to every run, no longer prints its
+  deprecation warning at the start of a pull request's run. A fast test that
+  reached for the pool through a variable would now be incomplete instead of
+  quietly green. The other tiers see both variables as before. New test
+  `TestCiGate/unitTierHidesThePoolVariables`.
+- **`TestDataPool` no longer writes the user's `matlabprefs.mat`** (plan
+  section 4.9). `internal.dataPool` takes a new option `Preference`, which
+  stands in for the preference `astrobayer/dataPool` (`missing`, the default,
+  reads the real one). The tests of the order pass it instead of
+  `setpref`/`rmpref`. A new test reads the real preference without changing
+  it, and the class checks at teardown that `matlabprefs.mat` is unchanged.
+- **The speed tier has run** (it was not run for 2.0.0); the result is in
+  `HANDOVER.md`.
+
 ## 2.0.0 — 2026-11-29
 
 Nothing downloads; the user provides the data (plan `PLAN_USER_DATA_LEAN_CI.md`
