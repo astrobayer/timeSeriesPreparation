@@ -3,6 +3,52 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.0.0 — 2026-11-29
+
+Nothing downloads; the user provides the data (plan `PLAN_USER_DATA_LEAN_CI.md`
+of 2026-11-29, toolboxInstaller, approved by the owner). MAJOR: setup options are
+removed.
+
+- **`setupTimeSeriesPreparation`** no longer downloads the test data (15 sources,
+  2 069 MB). The options `TestData`, `Sources` and `Downloader` are removed;
+  passing one raises `timeSeriesPreparation:setupTimeSeriesPreparation:removedOption`.
+  The warnings `...:noDataPool`, `...:testDataDownload`, `...:testDataDigest`
+  and `...:testDataMissing` are gone, and so is the output field
+  `info.testData`. New: setup checks the pool and prints, per product, `[ok]`
+  or `[missing]`, the folder below the pool and the owner whose
+  `docs/DATA_POOL.md` section 6 says where to download it (`info.data`).
+  Missing data never make it fail.
+- **New internal functions**: `internal.dataCatalogue` (the products, folders,
+  owners and the tests that read them; the same table as `DATA_POOL.md`
+  section 6, kept in step by `TestPoolReport`) and `internal.poolReport` (the
+  message).
+- **Tests in three tiers** (`timeSeriesPreparationCiGate(Suite = ...)`):
+  `"unit"` (fast, every pull request, committed data only), `"realdata"` (tag
+  `realdata`, the full days in the pool) and `"speed"` (tags `speed` and
+  `extended`); `"all"`. `Suite = "extended"` is now `"speed"`. CI: the
+  `workflow_dispatch` input `tier` replaces `extended`; the MATLAB job has
+  `timeout-minutes: 8` on a pull request.
+- **Excerpts**: `tests/data/excerpts/` (17 files, 3 956 204 bytes = 3.77 MiB) cut by
+  `tests/data/make_excerpts.m` from the GRACE-FO Level-1B days of the defect
+  catalogue and the classic GRACE day 2008-07-02 (NASA data policy, no
+  restriction on reuse). `tests/data/SOURCES.json` is now their provenance
+  record (schema 2). `TestDefectCatalogue`, `TestTemplates/realThrusterDay`
+  and `TestIntegration/classicDaysEndToEnd` read them; their full-day twins
+  `TestDefectCatalogueRealData`, `TestTemplatesRealData` and
+  `TestIntegrationRealData` are `realdata`. `TestIntegration/realDayAgainstItsg`
+  moves to `TestIntegrationRealData` (a full day, and the ITSG licence states
+  no redistribution terms); `TestCrnVerification` is also `realdata`.
+- **Moved to the speed tier** (tag `extended` added, each slower than 10 s on
+  A8): `tsmodelsTest/fitAlwaysStationary`, `tsmodelsTest/wrappersMatchCore`,
+  `tsFitSarimaTest/exactMLRecoversSeasonalAR`, `TestCampaign/parallelEqualsSerial`,
+  `TestReport/exportWritesFiles`, `TestReport/campaignIndex`,
+  `tsmodelsExtraTest/bootstrapForecastNonSeasonal`,
+  `tsmodelsExtraTest/highOrderStaysInRegion`. No tolerance changed.
+- **Removed**: `tests/TestSetupTestData.m` (the download it tested is gone).
+  `TestDataSources` checks the excerpts against their record instead.
+- `DATA_POOL.md` sections 4 and 5 carry the plan's text (one documenting
+  toolbox per product; what a setup does), section 6 the catalogue.
+
 ## 1.8.0 — 2026-11-28
 
 The data pool convention (the owner, 2026-11-28; `docs/DATA_POOL.md`):
