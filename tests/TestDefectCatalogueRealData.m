@@ -9,7 +9,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %     HANDOVER X-05 PR-A records the catalogue: file, epoch range and
 %     expected verdict per class, found by the scans of 2020-01 and
 %     2020-07 (throwaway PRs #49, #50). Each reference test reads its day
-%     from the DATAPOOL (DATAPOOL, else READING_DATA_POOL; GRACEFO\L1B\RL04) with
+%     from the DATAPOOL (docs/DATA_POOL.md 1; GRACEFO\L1B\RL04) with
 %     gracefoReading.readL1b and checks the recorded numbers first, so a
 %     changed file fails loudly, then the verdict of this toolbox. Without
 %     a pool variable or gracefoReading the tests are incomplete, never passed.
@@ -39,7 +39,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %     robustness  - in TestDefectCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function dc1SafeMode(testCase)

@@ -39,8 +39,8 @@ function info = setupTimeSeriesPreparation(options)
 %                                           after it is set.
 %     DataPool        (1,1) string   [""]   Data pool root, saved as the
 %                                           preference astrobayer/dataPool;
-%                                           "" resolves it (DATAPOOL, the
-%                                           preference, READING_DATA_POOL).
+%                                           "" resolves it (DATAPOOL, then
+%                                           the preference).
 %     TestData        (1,1) logical  [none] Removed in 2.0.0, as are Sources
 %                                           and Downloader: passing one is
 %                                           the error removedOption.
@@ -93,7 +93,7 @@ function info = setupTimeSeriesPreparation(options)
 %   See also timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport, timeSeriesPreparationCiGate.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.GracefoReading (1,1) string = ""

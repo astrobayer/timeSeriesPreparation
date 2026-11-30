@@ -11,7 +11,7 @@ rangingPreparation (LRI/KBR):
 - bootstrap and cross-validation;
 - correlation analysis.
 
-**Status: release 2.0.1 (nothing downloads: you place the data in the pool, setup says where; pull requests run the fast tier on committed excerpts).** Skeleton and CI (X-00b), sigtools v1.3.1
+**Status: release 2.0.2 (nothing downloads: you place the data in the pool, setup says where; pull requests run the fast tier on committed excerpts).** Skeleton and CI (X-00b), sigtools v1.3.1
 as `+spectral` / `+tsmodels` (X-01, conventions X-02), `Arc` and `Config`
 (X-03), the exact ATBD CRN kernel and its output-epoch application (X-04),
 masks and the residual quality control ported from NonGravForces (X-05),
@@ -54,6 +54,9 @@ gracefoReading and NonGravForces). Its `TestData`, `Sources` and
 tests of every pull request read small committed excerpts
 (`tests/data/excerpts`, 3.8 MB), and the speed and realdata tiers run when
 started by hand.
+Release 2.0.2 reads the pool only from `DataPool`, `DATAPOOL` or the
+preference `astrobayer/dataPool` (`READING_DATA_POOL` and the 1.7.0 folders
+are no longer read), and CI uses ci-actions v1.6.0.
 Changes: `CHANGELOG.md`.
 
 ```matlab

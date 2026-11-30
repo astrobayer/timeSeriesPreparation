@@ -18,12 +18,12 @@ function results = timeSeriesPreparationCiGate(options)
 %     step 6). A failed test raises an error, which makes "matlab -batch" exit
 %     non-zero and the CI job red. An empty suite is refused: a gate that ran
 %     nothing has not passed. The fast tier never reads the pool (plan D5),
-%     so for Suite "unit" the gate unsets the environment variables DATAPOOL
-%     and READING_DATA_POOL for its run and restores both afterwards (2.0.1):
-%     setup then reports the pool from the preference astrobayer/dataPool or
-%     as not set, the organisation variable READING_DATA_POOL that CI passes
-%     no longer prints its deprecation warning, and a fast test that reached
-%     for the pool through a variable would be incomplete, not quietly green.
+%     so for Suite "unit" the gate unsets the environment variable DATAPOOL
+%     for its run and restores it afterwards (2.0.1; only DATAPOOL since
+%     2.0.2, the one variable the toolbox reads): setup then reports the
+%     pool from the preference astrobayer/dataPool or as not set, and a fast
+%     test that reached for the pool through the variable would be
+%     incomplete, not quietly green.
 %
 %   INPUTS
 %     (none)
@@ -95,7 +95,7 @@ function results = timeSeriesPreparationCiGate(options)
 %   See also setupTimeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-29 14:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.TestsFolder (1,1) string = ""
@@ -113,9 +113,8 @@ function results = timeSeriesPreparationCiGate(options)
 
     root = string(fileparts(mfilename("fullpath")));
     if options.Suite == "unit"
-        % The fast tier never reads the pool: hide its variables for this run.
-        restore = arrayfun(@hideVariable, ["DATAPOOL" "READING_DATA_POOL"], ...
-            "UniformOutput", false); %#ok<NASGU> restored when the gate returns
+        % The fast tier never reads the pool: hide its variable for this run.
+        restore = hideVariable("DATAPOOL"); %#ok<NASGU> restored when the gate returns
     end
     deps = fullfile(root, "deps", "gracefoReading");
     if isfolder(fullfile(deps, "+gracefoReading"))

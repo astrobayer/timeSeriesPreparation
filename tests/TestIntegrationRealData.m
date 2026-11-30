@@ -51,7 +51,7 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %                      stage's tests the rest.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         V4Corr  = [0.95 0.95 0.93]      % thresholds; measured 0.984 / 0.973 / 0.955
@@ -179,40 +179,23 @@ end
 
 function f = classicFile(testCase, pool, product, sat)
 % The DATAPOOL file of classic PRODUCT of 2008-07-02 for SAT (RL02, binary),
-% in its day folder (docs/DATA_POOL.md 3); the flat year folder of 1.7.0 is
-% read for one release when the day folder lacks it.
+% in its day folder (docs/DATA_POOL.md 3).
     name = product + "_2008-07-02_" + sat + "_02.dat";
-    year = fullfile(pool, "GRACE", "L1B", "JPL", "RL02", "2008");
-    f = string(fullfile(year, "2008-07-02", name));
-    if ~isfile(f) && isfile(fullfile(year, name))
-        f = string(fullfile(year, name));
-        testCase.log(matlab.unittest.Verbosity.Terse, ...
-            "Old pool folder (read for one release): " + f);
-    end
-    testCase.assumeTrue(isfile(f), "Missing " + fullfile(year, "2008-07-02", name));
+    f = string(fullfile(pool, "GRACE", "L1B", "JPL", "RL02", "2008", "2008-07-02", name));
+    testCase.assumeTrue(isfile(f), "Missing " + f);
 end
 
 function files = itsgFiles(testCase, pool, product, day)
 % The ITSG files of PRODUCT on DAY for GRACEFO-1 below ITSG/operational/
-% (docs/DATA_POOL.md 3); <pool>/GRACEFO-1/ of 1.7.0 is read for one release
-% when the new folder has none.
+% (docs/DATA_POOL.md 3).
     files = strings(0, 1);
-    old = string(fullfile(pool, "GRACEFO-1"));
-    for folder = [string(fullfile(pool, "ITSG", "operational", "GRACEFO-1")), old]
-        if isfolder(folder)
-            files = gracefoReading.findItsgFiles(folder, product, ...
-                DateRange = [day day], Satellite = "GRACEFO-1");
-        end
-        if ~isempty(files)
-            if folder == old
-                testCase.log(matlab.unittest.Verbosity.Terse, ...
-                    "Old pool folder (read for one release): " + folder);
-            end
-            break
-        end
+    folder = string(fullfile(pool, "ITSG", "operational", "GRACEFO-1"));
+    if isfolder(folder)
+        files = gracefoReading.findItsgFiles(folder, product, ...
+            DateRange = [day day], Satellite = "GRACEFO-1");
     end
     testCase.assumeNotEmpty(files, "No ITSG " + product + " of " + string(day, "yyyy-MM-dd") + ...
-        " below " + fullfile(pool, "ITSG", "operational", "GRACEFO-1"));
+        " below " + folder);
 end
 
 function tau = bandDelay(x, y, dt)

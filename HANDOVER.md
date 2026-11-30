@@ -1,12 +1,53 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.50 · 2026-11-29 · CI hands the pool to MATLAB as DATAPOOL for the realdata tier (owner decision, plan section 8); workflow-only, no release**
+**Revision 0.51 · 2026-11-30 · Cleanup after the rollout: ci-actions v1.6.0, READING_DATA_POOL and the 1.7.0 pool folders no longer read; release 2.0.2**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Cleanup after the rollout, release 2.0.2 — 2026-11-30 (draft PR); scope frozen 2026-11-30
+
+**Owner, 2026-11-30:** "Do all of them" (toolboxInstaller
+`docs/rollout/CLEANUP_PROMPTS.md`, common prompt with `<CI_TAG>` = `v1.6.0`,
+items 1 to 4 only for this repository); the change list approved as 2.0.2
+("Go ahead", relayed by the coordinating session).
+
+**Scope (frozen):**
+- ci-actions `v1.6.0` everywhere (`matlab-audit`, `matlab-docs`,
+  `matlab-release`, `matlab-local.yml`). Nothing under `matlab-audit`,
+  `matlab-docs` or `matlab-release` changed between v1.3.2 and v1.6.0.
+  v1.6.0 passes the renamed organisation variable `DATAPOOL` (and
+  `READING_DATA_POOL` with the same value), so `ci.yml` no longer copies the
+  old name into `DATAPOOL`; it refuses realdata/all without `DATAPOOL` and
+  empties it for unit/speed. This closes the 0.50 note below ("if
+  ci-actions ever passes `DATAPOOL` itself").
+- `internal.dataPool`: `READING_DATA_POOL` and the warning
+  `deprecatedVariable` removed (announced in 1.8.0 for one release). The gate
+  hides only `DATAPOOL` for unit. `TestIntegrationRealData` reads only the
+  convention's folders (no 1.7.0 fallback).
+- `docs/DATA_POOL.md` sections 1 to 5 word for word from the convention of
+  2026-11-30; GUIDE rev 1.17. The GUIDE rows of gracefoReading and
+  rangingPreparation still name `READING_DATA_POOL`: those are the other
+  repositories' records, left as they are.
+- No tuning (A8 job times accepted 2026-11-30).
+
+**Verified (Tier A, R2026a, separate `matlab -batch` with
+`restoredefaultpath`, `Coverage = false, SearchDatabase = false`; deps
+gracefoReading v1.3.0, lsqvce v7.0.1 in `deps/`; `DATAPOOL` and
+`READING_DATA_POOL` both `E:\DATAPOOL`, as v1.6.0 sets them):**
+- fast (`Suite = "unit"`): **678 + 0 + 0 = 678**, as predicted (the same
+  count as 2.0.1: two tests renamed, one rewritten, none added or removed);
+  repeated after the version bump: 678 + 0 + 0 = 678.
+- realdata: **14 + 0 + 0 = 14**, as predicted; no `deprecatedVariable`
+  warning although `READING_DATA_POOL` was set.
+- shared audit and docs generator (ci-actions v1.6.0 checkout): clean, in
+  sync.
+- **Not measured here:** the PR's job time on A8 (reported in the PR).
 
 ---
 

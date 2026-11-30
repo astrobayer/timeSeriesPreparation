@@ -4,9 +4,9 @@ classdef TestDataPool < matlab.unittest.TestCase
 %   DESCRIPTION
 %     The data pool convention (docs/DATA_POOL.md section 1, owner
 %     2026-11-28) orders the settings: the DataPool argument, the
-%     environment variable DATAPOOL, the preference astrobayer/dataPool,
-%     then, for one release and with a warning, READING_DATA_POOL; with
-%     none, an error with an identifier. Each test sets the environment
+%     environment variable DATAPOOL, the preference astrobayer/dataPool;
+%     with none, an error with an identifier. READING_DATA_POOL, read for
+%     one release with a warning until 2.0.1, is no longer read (2.0.2). Each test sets the environment
 %     with EnvironmentVariableFixture. The preference is never written
 %     (2.0.1, plan section 4.9: tests never write matlabprefs.mat): the
 %     tests of the order pass its value through the option Preference, and
@@ -17,15 +17,14 @@ classdef TestDataPool < matlab.unittest.TestCase
 %     contract    - each setting decides when every one before it is unset,
 %                   and source names it; a setting before it wins; without
 %                   Preference the user's real preference is what is read.
-%     robustness  - READING_DATA_POOL alone gives the warning
-%                   timeSeriesPreparation:dataPool:deprecatedVariable; no
-%                   setting at all is the error timeSeriesPreparation:
-%                   dataPool:notSet.
+%     robustness  - READING_DATA_POOL alone is not read: the error
+%                   timeSeriesPreparation:dataPool:notSet, as with no
+%                   setting at all.
 %     reference, precision, metamorphic, vectorisation, speed - exempt:
 %                   the function computes no number.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-29 14:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Access = private)
         Prefs   % dir() of matlabprefs.mat before the class, [] if absent
@@ -72,7 +71,7 @@ classdef TestDataPool < matlab.unittest.TestCase
             testCase.verifyEqual([pool source], ["X:\env" "DATAPOOL"]);
         end
 
-        function preferenceWinsOverOldVariable(testCase)
+        function preferenceWinsWithOldVariableSet(testCase)
             import matlab.unittest.fixtures.EnvironmentVariableFixture
             setEveryVariable(testCase);
             testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", ""));
@@ -98,13 +97,11 @@ classdef TestDataPool < matlab.unittest.TestCase
     end
 
     methods (Test, TestTags = {'robustness'})
-        function oldVariableWarns(testCase)
+        function oldVariableIsNotRead(testCase)
             import matlab.unittest.fixtures.EnvironmentVariableFixture
             testCase.applyFixture(EnvironmentVariableFixture("READING_DATA_POOL", "X:\old"));
-            [pool, source] = testCase.verifyWarning( ...
-                @() timeSeriesPreparation.internal.dataPool(Preference = ""), ...
-                "timeSeriesPreparation:dataPool:deprecatedVariable");
-            testCase.verifyEqual([pool source], ["X:\old" "READING_DATA_POOL"]);
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(Preference = ""), ...
+                "timeSeriesPreparation:dataPool:notSet");
         end
 
         function nothingSetIsAnError(testCase)
