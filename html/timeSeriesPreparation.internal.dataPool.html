@@ -27,7 +27,7 @@ th { background: #f0f0f0; }
 [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)
 pool = timeSeriesPreparation.internal.dataPool(Preference = value)</code></pre>
 <h2>Description</h2>
-<p>The one place this toolbox decides where the data pool is (the owner&#x27;s data pool convention of 2026-11-28, docs/DATA_POOL.md section 1), for setupTimeSeriesPreparation&#x27;s check of the pool and for the real-data tests (tests/dataPoolRoot.m). The first of these that is set decides: the DataPool argument; the environment variable DATAPOOL; the MATLAB preference astrobayer/dataPool, which every astrobayer setup writes when it is given DataPool. READING_DATA_POOL, the name this toolbox read before 1.8.0, is honoured for one release as a fallback after those three, with a warning naming DATAPOOL. With none of them set, the call refuses. Whether the folder exists or holds a file is not checked here: a setup creates the product folders it fills, and a reader checks its own file.</p>
+<p>The one place this toolbox decides where the data pool is (the owner&#x27;s data pool convention of 2026-11-28, docs/DATA_POOL.md section 1), for setupTimeSeriesPreparation&#x27;s check of the pool and for the real-data tests (tests/dataPoolRoot.m). The first of these that is set decides: the DataPool argument; the environment variable DATAPOOL; the MATLAB preference astrobayer/dataPool, which every astrobayer setup writes when it is given DataPool. With none of them set, the call refuses. READING_DATA_POOL, the name this toolbox read before 1.8.0, is no longer read (2.0.2). Whether the folder exists or holds a file is not checked here: a setup creates the product folders it fills, and a reader checks its own file.</p>
 <h2>Inputs</h2>
 <p>(none)</p>
 <h2>Options</h2>
@@ -40,25 +40,20 @@ pool = timeSeriesPreparation.internal.dataPool(Preference = value)</code></pre>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>pool</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The pool root, as given (no trailing separator is added or removed).</td></tr>
-<tr><td><code>source</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Which setting decided: &quot;argument&quot;, &quot;DATAPOOL&quot;, &quot;preference&quot; or &quot;READING_DATA_POOL&quot;.</td></tr>
+<tr><td><code>source</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Which setting decided: &quot;argument&quot;, &quot;DATAPOOL&quot; or &quot;preference&quot;.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>Not applicable, because the function computes no number.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:dataPool:notSet</code></td><td>Pool location</td><td>neither the DataPool argument, DATAPOOL, the preference astrobayer/dataPool nor READING_DATA_POOL is set.</td></tr>
-</table>
-<h2>Warnings</h2>
-<table>
-<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:dataPool:deprecatedVariable</code></td><td>Pool location</td><td>the pool came from READING_DATA_POOL, which goes after 1.8.0; set DATAPOOL.</td></tr>
+<tr><td><code>timeSeriesPreparation:dataPool:notSet</code></td><td>Pool location</td><td>neither the DataPool argument, DATAPOOL nor the preference astrobayer/dataPool is set.</td></tr>
 </table>
 <h2>Example</h2>
 <p>An explicit pool wins over every setting of the environment.</p>
 <pre><code>[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = tempdir);</code></pre>
 <h2>Limitations</h2>
-<p>Reads the environment and the preference on every call. The other fallbacks of the convention (ORBITINTEGRATION_DATAPOOL, a hard-coded E:\DATAPOOL, other toolboxes&#x27; preferences) are not read: this toolbox never used them.</p>
+<p>Reads the environment and the preference on every call. No other name is read (READING_DATA_POOL, ORBITINTEGRATION_DATAPOOL, a hard-coded E:\DATAPOOL, other toolboxes&#x27; preferences).</p>
 <h2>References</h2>
 <p>docs/DATA_POOL.md sections 1 and 6.</p>
 <h2>See also</h2>

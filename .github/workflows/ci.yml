@@ -22,11 +22,10 @@
 #   in the pool, "speed" the benchmarks and slow studies, "all" every test.
 #
 # DATA POOL (owner, 2026-11-29: the realdata tier uses DATAPOOL)
-#   The shared workflow passes the organisation variable READING_DATA_POOL
-#   to every run. The command below hands it to MATLAB as DATAPOOL only for
-#   tier realdata or all, and unsets READING_DATA_POOL in every tier, so the
-#   tests find the pool through DATAPOOL (the convention's first variable,
-#   docs/DATA_POOL.md section 1) and the old name is never read. A realdata
+#   The shared workflow (v1.6.0) passes the organisation variable DATAPOOL
+#   to every run, the convention's variable (docs/DATA_POOL.md section 1).
+#   The command below keeps it only for tier realdata or all and empties it
+#   for unit and speed, which never read the pool (2.0.2). A realdata
 #   or all run without a pool is refused before the suite: every realdata
 #   test would be incomplete, and a run that tested nothing has not passed.
 #   The pool tests of a run with a pool are incomplete only when their own
@@ -72,11 +71,11 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: astrobayer/ci-actions/matlab-audit@v1.3.2
+      - uses: astrobayer/ci-actions/matlab-audit@v1.6.0
         with:
           config: .github/matlab-audit.json
 
-      - uses: astrobayer/ci-actions/matlab-docs@v1.3.2
+      - uses: astrobayer/ci-actions/matlab-docs@v1.6.0
         with:
           config: .github/matlab-docs.json
 
@@ -86,7 +85,7 @@ jobs:
   # Check: "local / MATLAB local". Siblings pinned to release tags:
   # the minimum version tested moves in the PR that needs a newer one.
   local:
-    uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v1.5.0
+    uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v1.6.0
     with:
       # D6: the fast tier must take 5 min or less on A8 (8.07 min before
       # 2.0.0, run 46191856275); 8 is the hard stop. A dispatched realdata,
@@ -98,14 +97,12 @@ jobs:
       command: |
         tier = "${{ inputs.tier || 'unit' }}";
         if any(tier == ["realdata" "all"])
-            setenv("DATAPOOL", getenv("READING_DATA_POOL"));
             assert(strlength(getenv("DATAPOOL")) > 0, "timeSeriesPreparation:ci:noPool", ...
-                "Tier %s needs the pool: the organisation variable READING_DATA_POOL " + ...
+                "Tier %s needs the pool: the organisation variable DATAPOOL " + ...
                 "is not shared with this repository.", tier);
         else
             setenv("DATAPOOL", "");
         end
-        unsetenv("READING_DATA_POOL");
         fprintf('tier: %s, DATAPOOL: "%s"\n', tier, getenv("DATAPOOL"));
         timeSeriesPreparationCiGate(Suite = tier);
       artifact-name: testresults-self-hosted-windows

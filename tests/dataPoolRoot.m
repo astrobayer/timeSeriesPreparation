@@ -5,9 +5,8 @@ function pool = dataPoolRoot(testCase, need)
 %     pool = dataPoolRoot(testCase, need) is the one place the tests read
 %     the data pool location. It asks timeSeriesPreparation.internal.
 %     dataPool, the toolbox's one resolver (docs/DATA_POOL.md section 1):
-%     DATAPOOL, then the preference astrobayer/dataPool, then, for one
-%     release with the warning timeSeriesPreparation:dataPool:
-%     deprecatedVariable, READING_DATA_POOL. When none is set the calling
+%     DATAPOOL, then the preference astrobayer/dataPool. When neither is
+%     set the calling
 %     test is incomplete (an assumption, never a pass), and the message
 %     names DATAPOOL and NEED, the work package that reads the pool (e.g.
 %     "D-9"). pool is a string scalar; that it holds the file is checked
@@ -20,7 +19,7 @@ function pool = dataPoolRoot(testCase, need)
 %     test calls it (2.0.0): those read tests/data/excerpts (excerptFile).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-28 22:16 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.1 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         testCase (1,1) matlab.unittest.TestCase

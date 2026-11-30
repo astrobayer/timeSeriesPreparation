@@ -1,15 +1,14 @@
 # The data pool: how and where every toolbox stores its data
 
-Sections 1-3 are the owner's data pool convention of 2026-11-28, copied verbatim
-from toolboxInstaller `DATA_POOL_CONVENTION.md`; sections 4 and 5 are the text of
-the plan of 2026-11-29 (toolboxInstaller `PLAN_USER_DATA_LEAN_CI.md` section 5), the
-same in every toolbox repository: no toolbox downloads anything. Section 6 is this
-toolbox's own.
+Approved 2026-11-28; sections 3 to 5 revised 2026-11-30 after the rollout of
+`PLAN_USER_DATA_LEAN_CI.md` (no toolbox setup downloads; the user provides the data).
+This text is `docs/DATA_POOL.md` in every toolbox repository, the same in each, followed
+by that toolbox's own product table (section 6).
 
 ## 1. One root
 
 All data of all toolboxes live below one folder, the **pool**. Each product is stored
-once, in one folder, whichever toolbox fetched it or reads it.
+once, in one folder, whichever toolbox documents it or reads it.
 
 Every toolbox resolves the pool the same way, in this order:
 
@@ -40,27 +39,27 @@ of their day or product, and the archive is not kept.
 
 ## 3. The product folders
 
-| Folder below the pool | Content | Owner (fetches it) | Also read by |
+| Folder below the pool | Content | Owner (documents it) | Also read by |
 |---|---|---|---|
-| `EOP/` | IERS EOP 20 C04, finals2000A | referenceSystem (`downloadEop`) | NonGravForces, orbitintegration |
-| `SPICE/` | NAIF kernels: de440s, de440, pck, moon, sb441, **gm_de440.tpc, de421.bsp** | referenceSystem (`downloadKernels`) | NonGravForces, orbitintegration |
+| `EOP/` | IERS EOP 20 C04, finals2000A | referenceSystem (`downloadData`) | NonGravForces, orbitintegration |
+| `SPICE/` | NAIF kernels: de440s, de440, pck, moon, sb441, **gm_de440.tpc, de421.bsp** | referenceSystem (`downloadData`) | NonGravForces, orbitintegration |
 | `SpaceWeather/` | SW-All.csv, `Dst/`, `F30/` | NonGravForces | orbitintegration |
 | `IGRF/` | IGRF-14 coefficients | NonGravForces | |
 | `CERES/EBAF/` | CERES EBAF fluxes | NonGravForces | |
 | `EarthRadiationPressure/` | GROOPS Earth-radiation grids | NonGravForces | |
-| `GRACEFO/L1B/RL04/<yyyy>/<yyyy-mm-dd>/` | GRACE-FO Level-1B, one folder per day | gracefoReading (`fetchL1b`, new) | timeSeriesPreparation, lgdToolbox, NonGravForces, orbitintegration |
+| `GRACEFO/L1B/RL04/<yyyy>/<yyyy-mm-dd>/` | GRACE-FO Level-1B, one folder per day | gracefoReading | timeSeriesPreparation, lgdToolbox, NonGravForces, orbitintegration |
 | `GRACEFO/L1A/RL04/<yyyy>/<yyyy-mm-dd>/` | GRACE-FO Level-1A | gracefoReading | timeSeriesPreparation |
 | `GRACEFO/LRI1B/AEI_v52/<yyyy-mm>/` | AEI LRI1B | gracefoReading | orbitintegration |
 | `GRACE/L1B/JPL/RL02/<yyyy>/<yyyy-mm-dd>/` | GRACE Level-1B (gets a day folder) | gracefoReading | timeSeriesPreparation |
 | `AOD1B/<RL06\|RL07>/<yyyy>/` and `AOD1B/RL06/tides/` | 6-hourly AOD1B and its tide set | orbitintegration | |
 | `ITSG/operational/<sat>/<product>/<yyyy>/` | TU Graz kinematic and reduced-dynamic orbits, attitude, non-conservative forces | NonGravForces | timeSeriesPreparation, gracefoReading, orbitintegration |
 | `Swarm/DNSxPOD/<yyyy>/`, `TOLEOS/<dataset>/<yyyy>/` | thermospheric densities | NonGravForces | orbitintegration |
-| `GravityField/` | everything gravity-field: `TN/`, `DDK/`, `static/` (all ICGEM static models), `series/<name>/` (ICGEM and ITSG series), `series/GAX/`, `loveNumbers/`, `mascon/`, `GravIS/` | shAnalysis (`fetch*`) | lgdToolbox, orbitintegration |
+| `GravityField/` | everything gravity-field: `TN/`, `DDK/`, `static/` (all ICGEM static models), `series/<name>/` (ICGEM and ITSG series), `series/GAX/`, `loveNumbers/`, `mascon/`, `GravIS/` | shAnalysis | lgdToolbox, orbitintegration |
 | `Tides/<model>/` | ocean and atmospheric tide models (`graz/<MODEL>`, `desai/`, FES2014b, EOT11a) | orbitintegration | lgdToolbox |
 | `ESAESM/` | ESA Earth System Model | by hand (no server) | lgdToolbox, orbitintegration |
 | `COSTG/softwareComparison/` | the COST-G benchmark | orbitintegration | |
 | `DEM/CopernicusGLO90/` | Copernicus GLO-90 tiles | lgdToolbox | |
-| `ETOPO/2022/`, `NaturalEarth/`, `GSHHG/2.3.7/` | relief and coastlines | geoMap (new fetch) | |
+| `ETOPO/2022/`, `NaturalEarth/`, `GSHHG/2.3.7/` | relief and coastlines | geoMap | |
 | `Fixtures/<toolbox>/` | test files that are not a public product (excerpts, a private repository's fixture tag) | that toolbox | |
 | `cache/<toolbox>/` | derived files, safe to delete | that toolbox | |
 
@@ -80,13 +79,15 @@ move the files (`MovePool=true`, never by default).
 
 Each product is documented by exactly one toolbox, its owner: section 6 of that toolbox
 names the source, the files and the folder. A toolbox that reads another's product
-points to the owner's section 6. No toolbox downloads anything.
+points to the owner's section 6. No setup downloads anything. The one download function
+is `referenceSystem.downloadData`, which you call yourself: with no arguments it
+downloads all of referenceSystem's products (EOP, SPICE), or only the products you name.
 
 ## 5. What a setup does
 
 With no arguments, every setup:
 
-1. puts the toolbox on the path and saves it (`Save=true`);
+1. puts the toolbox on the path and saves it (`Save=true`; CI passes `Save=false`);
 2. builds everything it compiles (MEX gateways) and registers its documentation;
 3. checks the pool. For every product the toolbox reads, it prints whether it is there,
    and for each missing one where to download it, which files, and the folder below the
@@ -135,14 +136,12 @@ and `tests/data/excerpts/README.md`, checked by `tests/TestDataSources.m`.
 
 **Pool root.** `timeSeriesPreparation.internal.dataPool` is the one resolver
 (section 1): the `DataPool` argument, `DATAPOOL`, the preference
-`astrobayer/dataPool`, then `READING_DATA_POOL` for one release with the
-warning `timeSeriesPreparation:dataPool:deprecatedVariable`; otherwise the error
-`timeSeriesPreparation:dataPool:notSet`. `setupTimeSeriesPreparation(DataPool = ...)`
+`astrobayer/dataPool`; otherwise the error `timeSeriesPreparation:dataPool:notSet`.
+`READING_DATA_POOL` is no longer read (2.0.2). `setupTimeSeriesPreparation(DataPool = ...)`
 writes the preference; `tests/dataPoolRoot.m` asks the resolver and makes a
 realdata test incomplete (never a pass) when no pool is set.
 
-**Old folders (read until 2.0.x only).** The realdata tests also read the folders of
-1.7.0 when the new one lacks the file: GRACE RL02 directly in `GRACE/L1B/JPL/RL02/<yyyy>/`,
-and the ITSG products at `<pool>/GRACEFO-1/`. Nothing is moved: this toolbox
-owns neither product, so moving them (`MovePool = true`) belongs to the owners'
-setups.
+**Old folders.** Since 2.0.2 the realdata tests read only the folders of section 3;
+the 1.7.0 folders (GRACE RL02 directly in `GRACE/L1B/JPL/RL02/<yyyy>/`, the ITSG
+products at `<pool>/GRACEFO-1/`) are no longer read. Moving files there belongs to
+the owners of the products.
