@@ -1,7 +1,8 @@
 # GUIDE — building the GRACE/GRACE-FO preprocessing chain, step by step
 
-**Revision 1.17 · 2026-11-30 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+**Revision 1.18 · 2026-11-30 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
 
+Rev 1.18: the other repositories' rows of section 2's CI table and A2 follow the rollout: every CI reads the organisation variable `DATAPOOL` (ci-actions v1.6.0); no repository-level pool variable remains; NonGravForces' siblings; rangingPreparation not yet created.
 Rev 1.17: ci-actions v1.6.0 passes the organisation variable `DATAPOOL` (renamed from `READING_DATA_POOL`), which `ci.yml` keeps for the realdata and all tiers; `READING_DATA_POOL` and the 1.7.0 pool folders are no longer read (2.0.2); section 2 table, A2 and section 5.
 Rev 1.16: CI hands the pool to MATLAB as `DATAPOOL` for the realdata and all tiers only, and unsets `READING_DATA_POOL` in every tier (owner, 2026-11-29); section 2 table and section 5.
 Rev 1.15: nothing downloads (plan PLAN_USER_DATA_LEAN_CI, 2.0.0): setup prints the data catalogue with `[ok]`/`[missing]`; the fast tier (every PR) reads only `tests/data/excerpts`; tiers `realdata` and `speed` run on dispatch (`timeSeriesPreparationCiGate(Suite = ...)`); see "Which files the tests need".
@@ -108,13 +109,13 @@ MATLAB)
 
 | repository | data pool | sibling checkouts |
 |---|---|---|
-| gracefoReading | variable `READING_DATA_POOL`; its repository-level value (the fixture folder) overrides the organisation root until G-07 (#23) | — |
-| referenceSystem | variable `REF_DATA_POOL` | — |
-| NonGravForces | fetched by `setupNonGravForces` | `REFERENCE_READ_TOKEN`: referenceSystem, gracefoReading, odeSuite |
+| gracefoReading | `DATAPOOL` (organisation variable, passed by ci-actions v1.6.0; the only name read since gracefoReading 2.1.0) | — |
+| referenceSystem | `DATAPOOL` (organisation variable, passed by ci-actions v1.6.0); its fast tier uses an empty folder | — |
+| NonGravForces | `DATAPOOL` (organisation variable, passed by ci-actions v1.6.0); nothing is fetched | `REFERENCE_READ_TOKEN`: referenceSystem, gracefoReading, odeSuite, timeSeriesPreparation, lsqvce |
 | lsqvce | — | — |
 | ci-actions | — | — |
 | timeSeriesPreparation | `DATAPOOL` (organisation variable, passed by ci-actions v1.6.0), kept for tier realdata or all only, emptied for unit and speed (2026-11-30) | `REFERENCE_READ_TOKEN`: gracefoReading; lsqvce (tests only) |
-| rangingPreparation | `READING_DATA_POOL` | `REFERENCE_READ_TOKEN`: referenceSystem, gracefoReading, timeSeriesPreparation, lsqvce |
+| rangingPreparation (not yet created) | `DATAPOOL` | `REFERENCE_READ_TOKEN`: referenceSystem, gracefoReading, timeSeriesPreparation, lsqvce |
 
 ---
 
@@ -175,12 +176,12 @@ immutable)**
 
 **A2 — Organisation settings.**
 - **Variable `DATAPOOL`** at organisation level (named `READING_DATA_POOL`
-  until 2026-11-30), visible to
-  gracefoReading, timeSeriesPreparation and rangingPreparation. Its value is
+  until 2026-11-30), visible to the repositories whose CI reads the pool
+  (gracefoReading, referenceSystem, NonGravForces, timeSeriesPreparation;
+  rangingPreparation once it exists). Its value is
   the **DATAPOOL root** on the runner machine (owner decision 2026-09-19;
-  section 5). The existing repository variable keeps
-  working; the organisation variable becomes the single authority for new
-  repositories.
+  section 5). It is the single authority: no repository-level pool
+  variable remains (checked 2026-11-30).
 - **Secret `REFERENCE_READ_TOKEN`** at organisation level: a separate
   fine-grained token with Contents: Read on gracefoReading, referenceSystem,
   lsqvce, odeSuite and timeSeriesPreparation. It must be visible to
