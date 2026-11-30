@@ -1,12 +1,28 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.51 · 2026-11-30 · Cleanup after the rollout: ci-actions v1.6.0, READING_DATA_POOL and the 1.7.0 pool folders no longer read; release 2.0.2**
+**Revision 0.52 · 2026-11-30 · GUIDE rev 1.18: the other repositories' pool rows follow the rollout; docs only, no release**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## GUIDE rev 1.18 — 2026-11-30 (draft PR); docs only
+
+**Owner, 2026-11-30:** "Please fix this" (the leftovers named after #87).
+GUIDE section 2's CI table and A2: gracefoReading, referenceSystem and
+NonGravForces read the organisation variable `DATAPOOL` through ci-actions
+v1.6.0 (read from their `ci.yml` on main); no repository-level pool variable
+remains (gracefoReading's variables listed); NonGravForces checks out five
+siblings; rangingPreparation does not exist yet. The organisation variable's
+visibility list could not be read (needs `admin:org`), so A2 names the
+repositories whose CI reads the pool, not the setting itself. No code
+changes, so no version bump and no release. Also done (outside the
+repository): the main checkout fast-forwarded to 092a09e; the three old
+worktrees in `.claude/worktrees/` (clean, their commits in main) removed.
 
 ---
 
