@@ -3,6 +3,34 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.0.2 — 2026-11-30
+
+Cleanup after the user-provides-data rollout (toolboxInstaller
+`docs/rollout/CLEANUP_PROMPTS.md`, owner 2026-11-30). PATCH: no public
+interface changes; the fallbacks announced in 1.8.0 for one release are removed.
+
+- **`READING_DATA_POOL` is no longer read.** `internal.dataPool` resolves the
+  pool only from the `DataPool` argument, `DATAPOOL` and the preference
+  `astrobayer/dataPool`; otherwise `timeSeriesPreparation:dataPool:notSet`.
+  The warning `timeSeriesPreparation:dataPool:deprecatedVariable` is gone.
+  `TestDataPool/oldVariableWarns` is now `oldVariableIsNotRead` (the old
+  variable alone gives `notSet`); `preferenceWinsOverOldVariable` is now
+  `preferenceWinsWithOldVariableSet`.
+- **`timeSeriesPreparationCiGate(Suite = "unit")`** hides only `DATAPOOL`;
+  `TestCiGate/unitTierHidesThePoolVariables` is now
+  `unitTierHidesThePoolVariable`.
+- **The 1.7.0 pool folders are no longer read** by `TestIntegrationRealData`
+  (GRACE RL02 directly in `GRACE/L1B/JPL/RL02/<yyyy>/`, ITSG at
+  `<pool>/GRACEFO-1/`); only the folders of `DATA_POOL.md` section 3.
+- **CI: ci-actions v1.6.0** for audit, docs, release and the shared local
+  workflow, which passes the organisation variable `DATAPOOL` (renamed from
+  `READING_DATA_POOL`). `ci.yml` no longer copies the old variable into
+  `DATAPOOL`: it keeps `DATAPOOL` for tier realdata or all (refused when
+  empty) and empties it for unit and speed.
+- **Docs:** `DATA_POOL.md` sections 1 to 5 match the revised convention of
+  2026-11-30 word for word (owner "documents it"; `referenceSystem.downloadData`
+  the one download function); GUIDE rev 1.17; README, `REFERENCES.md`.
+
 ## 2.0.1 — 2026-11-29
 
 The three items 2.0.0 left open. PATCH: no public interface changes.
