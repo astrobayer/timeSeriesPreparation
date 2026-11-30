@@ -53,7 +53,7 @@ function record = make_excerpts(options)
 %     per file, 5 MB in all) are checked by tests/TestDataSources.m.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.DataPool (1,1) string = ""
