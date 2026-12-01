@@ -38,7 +38,7 @@ classdef TestIntegration < matlab.unittest.TestCase
 %                      stage's tests the rest.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function syntheticTruthRecovered(testCase)
@@ -141,7 +141,8 @@ end
 
 function f = classicFile(testCase, product, sat)
 % The committed excerpt of classic PRODUCT of 2008-07-02 for SAT (RL02,
-% binary, 0-3600 s), in the pool layout.
+% binary, 0-3600 s), in its day folder below excerpts/ (the pool's layout
+% before 2026-12-01).
     f = excerptFile(testCase, "GRACE/L1B/JPL/RL02/2008/2008-07-02/" + product + ...
         "_2008-07-02_" + sat + "_02.dat");
 end

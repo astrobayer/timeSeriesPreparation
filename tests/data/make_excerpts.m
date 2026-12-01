@@ -9,8 +9,15 @@ function record = make_excerpts(options)
 %     The fast tests (every pull request) read only files committed below
 %     tests/data/excerpts/ (plan PLAN_USER_DATA_LEAN_CI D4, 2026-11-29). This
 %     script is the one authority on how each one was made: the CUTS table
-%     below names the pool file, the window of GPS seconds of the file's day
-%     [first, last) and the test that reads it. Each excerpt keeps the
+%     below names the excerpt (its path below excerpts/, one folder per
+%     day), the window of GPS seconds of the file's day [first, last) and
+%     the test that reads it. The source is the file of the same name in
+%     the day's archive as downloaded (docs/DATA_POOL.md sections 2 and 3,
+%     revision of 2026-12-01: in GRACEFO/L1B/RL04/<yyyy>/,
+%     gracefo_1B_<yyyy-mm-dd>_RL04.ascii.<noLRI|LRI|ACX>.tgz; in
+%     GRACE/L1B/JPL/RL02/<yyyy>/, grace_1B_<yyyy-mm-dd>_02.tar.gz), taken out by
+%     gracefoReading.poolFiles (gracefoReading 2.2.0), which extracts into
+%     the pool's cache; unpacked day folders are not read. Each excerpt keeps the
 %     upstream name and format, so the readers are tested as they are:
 %       - GRACE-FO Level-1B ASCII (YAML header): the data lines whose first
 %         column (GPS seconds past 2000-01-01 12:00) falls in the window;
@@ -23,7 +30,8 @@ function record = make_excerpts(options)
 %         their width.
 %     A window of [0 86400] copies the file unchanged. It writes the
 %     provenance record tests/data/SOURCES.json (schema 2) and the table of
-%     tests/data/excerpts/README.md from the same rows: source file, its
+%     tests/data/excerpts/README.md from the same rows: source ("<archive
+%     below the pool> > <member>", the archive's kind as a "*"), its
 %     SHA-256, the cut, the excerpt's SHA-256, records and size. With Check,
 %     nothing is written; the excerpts are cut into a temporary folder and
 %     compared byte for byte with the committed ones (an error on any
@@ -39,8 +47,8 @@ function record = make_excerpts(options)
 %
 %   ERRORS
 %     Source:
-%       timeSeriesPreparation:make_excerpts:missingSource - a pool file of
-%           CUTS is absent.
+%       timeSeriesPreparation:make_excerpts:missingSource - the day's
+%           archive of a CUTS row is absent, or holds no member of its name.
 %       timeSeriesPreparation:make_excerpts:emptyCut - a window holds no
 %           record.
 %     Check:
@@ -48,12 +56,13 @@ function record = make_excerpts(options)
 %           from its cut.
 %
 %   LIMITATIONS
-%     Needs gracefoReading on the path (classicLayout) and the full files in
-%     the pool; it is run by hand, never by a test. The limits of D4 (1 MB
+%     Needs gracefoReading 2.2.0 or later on the path (poolFiles,
+%     classicLayout) and the days' archives in the pool; it is run by hand,
+%     never by a test. The limits of D4 (1 MB
 %     per file, 5 MB in all) are checked by tests/TestDataSources.m.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.DataPool (1,1) string = ""
@@ -75,10 +84,7 @@ function record = make_excerpts(options)
     record = struct([]);
     for k = 1:size(cuts, 1)
         rel = cuts{k, 1};
-        src = fullfile(pool, replace(rel, "/", filesep));
-        if ~isfile(src)
-            error("timeSeriesPreparation:make_excerpts:missingSource", "%s is not in the pool.", src);
-        end
+        src = sourceFile(pool, rel);
         dst = fullfile(out, replace(rel, "/", filesep));
         if ~isfolder(fileparts(dst)), mkdir(fileparts(dst)); end
         if isequal(cuts{k, 2}, [0 86400])
@@ -92,7 +98,7 @@ function record = make_excerpts(options)
             n = cutYaml(src, dst, cuts{k, 2});
         end
         f = dir(dst);
-        row = struct("file", rel, "source", rel, ...
+        row = struct("file", rel, "source", sourceName(rel), ...
             "sha256Source", timeSeriesPreparation.internal.fileSha256(src), ...
             "cutSeconds", cuts{k, 2}, "records", n, ...
             "sha256", timeSeriesPreparation.internal.fileSha256(dst), ...
@@ -117,8 +123,9 @@ function record = make_excerpts(options)
 end
 
 function c = CUTS()
-% Pool file (relative, the pool layout of docs/DATA_POOL.md), window
-% [first, last) in GPS seconds of the file's day, the tests that read it.
+% Excerpt (relative to excerpts/, <...>/<yyyy-mm-dd>/<upstream name>),
+% window [first, last) in GPS seconds of the file's day, the tests that
+% read it. The source is the member of that name in the day's archive.
     L1B = "GRACEFO/L1B/RL04/2020/";
     c = {
         L1B + "2020-01-18/ACT1B_2020-01-18_D_04.txt", [17000 86400], "TestDefectCatalogue/dc1SafeMode"
@@ -139,6 +146,46 @@ function c = CUTS()
         "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat", [0 3600], "TestIntegration/classicDaysEndToEnd"
         "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat", [0 3600], "TestIntegration/classicDaysEndToEnd"
         };
+end
+
+function src = sourceFile(pool, rel)
+% The member of the day's archive behind excerpt REL, extracted into the
+% pool's cache by gracefoReading.poolFiles.
+    [product, day, name] = sourceParts(rel);
+    try
+        files = gracefoReading.poolFiles(product, day, DataPool = pool, Pattern = name);
+    catch err
+        if err.identifier ~= "gracefoReading:poolFiles:Missing"
+            rethrow(err);
+        end
+        files = strings(0, 1);
+    end
+    if isempty(files)
+        error("timeSeriesPreparation:make_excerpts:missingSource", ...
+            "%s is not in the pool (%s).", sourceName(rel), pool);
+    end
+    src = files(1);
+end
+
+function s = sourceName(rel)
+% "<archive below the pool> > <member>", as SOURCES.json records it.
+    [product, day, name] = sourceParts(rel);
+    year = extractBefore(day, 5);
+    if product == "GRACE-L1B"
+        s = "GRACE/L1B/JPL/RL02/" + year + "/grace_1B_" + day + "_02.tar.gz > " + name;
+    else
+        s = "GRACEFO/L1B/RL04/" + year + "/gracefo_1B_" + day + "_RL04.ascii.*.tgz > " + name;
+    end
+end
+
+function [product, day, name] = sourceParts(rel)
+    parts = split(string(rel), "/");
+    name = parts(end);
+    day = parts(end - 1);
+    product = "GRACEFO-L1B";
+    if startsWith(rel, "GRACE/")
+        product = "GRACE-L1B";
+    end
 end
 
 function s = licence(rel)

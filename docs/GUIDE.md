@@ -1,7 +1,8 @@
 # GUIDE — building the GRACE/GRACE-FO preprocessing chain, step by step
 
-**Revision 1.18 · 2026-11-30 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+**Revision 1.19 · 2026-12-01 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
 
+Rev 1.19: the pool holds every file as downloaded (`docs/DATA_POOL.md` sections 2 and 3, revision of 2026-12-01; 2.1.0): the Level-1A/1B days are the daily archives in year folders, read by the realdata tests through `tests/poolDayFile.m` and `gracefoReading.poolFiles` (gracefoReading 2.2.0); unpacked day folders are not read; AEI LRI1B v54 is the only AEI release; section 5.
 Rev 1.18: the other repositories' rows of section 2's CI table and A2 follow the rollout: every CI reads the organisation variable `DATAPOOL` (ci-actions v1.6.0); no repository-level pool variable remains; NonGravForces' siblings; rangingPreparation not yet created.
 Rev 1.17: ci-actions v1.6.0 passes the organisation variable `DATAPOOL` (renamed from `READING_DATA_POOL`), which `ci.yml` keeps for the realdata and all tiers; `READING_DATA_POOL` and the 1.7.0 pool folders are no longer read (2.0.2); section 2 table, A2 and section 5.
 Rev 1.16: CI hands the pool to MATLAB as `DATAPOOL` for the realdata and all tiers only, and unsets `READING_DATA_POOL` in every tier (owner, 2026-11-29); section 2 table and section 5.
@@ -236,7 +237,8 @@ every repository.
 
 ## 5. Stage B — collect the data
 
-**Pool layout — the data pool convention of 2026-11-28.** Where the pool
+**Pool layout — the data pool convention of 2026-11-28, revised
+2026-12-01 (files as downloaded).** Where the pool
 is and how its folders are named is `docs/DATA_POOL.md` (sections 1-5, the
 same text in every toolbox; section 6, this toolbox's products and test
 data). The root is resolved by `timeSeriesPreparation.internal.dataPool`:
@@ -255,7 +257,8 @@ PLAN_USER_DATA_LEAN_CI, 2026-11-29). Three tiers, chosen with
 
 - **fast** (`"unit"`, every pull request, 5 min or less of job time on A8):
   committed data only. The tests that need real files read the excerpts of
-  `tests/data/excerpts/` (17 files, 3.8 MB; the pool layout below it), cut
+  `tests/data/excerpts/` (17 files, 3.8 MB; one folder per day below it, the
+pool's layout before 2026-12-01, kept for the committed record), cut
   from the full days by `tests/data/make_excerpts.m`, which keeps the
   upstream name and format and sets only the record count and time span of
   the header. Their provenance is `tests/data/SOURCES.json` (schema 2: file,
@@ -267,8 +270,12 @@ PLAN_USER_DATA_LEAN_CI, 2026-11-29). Three tiers, chosen with
   `make_excerpts()` and the record in the same change;
   `make_excerpts(Check = true)` re-cuts from the pool and compares.
 - **realdata** (`"realdata"`, dispatch, tag `realdata`): the full days in the
-  pool (`docs/DATA_POOL.md` section 6 lists them); each test is incomplete
-  when its day is absent. `TestDefectCatalogueRealData`,
+  pool (`docs/DATA_POOL.md` section 6 lists them), read from the daily
+  archives as downloaded through `tests/poolDayFile.m`, which calls
+  `gracefoReading.poolFiles` (gracefoReading 2.2.0; it extracts into
+  `<pool>/cache/gracefoReading/` and reuses that); each test is incomplete
+  when its day's archive is absent and fails when the archive cannot be
+  opened. `TestDefectCatalogueRealData`,
   `TestTemplatesRealData` and `TestIntegrationRealData` are the unchanged
   full-day twins of the fast excerpt tests, with the whole-day counts.
 - **speed** (`"speed"`, dispatch, tags `speed` and `extended`): benchmarks,
@@ -283,12 +290,11 @@ section 6 says where to download it and the folder it goes to.
 <ROOT>\RawData\tests\realdata\                   flat day fixtures (2020-01-01, 2025-01-01, all products)
 <ROOT>\GRACEFO\L1B\RL04\<yyyy>\                   daily archives gracefo_1B_<date>_RL04.ascii.{noLRI,LRI,ACX}.tgz,
                                                   SHA256SUMS_<yyyy-mm>.txt, SOURCE_<yyyy-mm>.txt
-<ROOT>\GRACEFO\L1B\RL04\<yyyy>\<yyyy-mm-dd>\      extracted day: *.txt, *.rpt, *.rnx, checksum.<kind>.md5
 <ROOT>\ITSG\operational\GRACEFO-1|2\<product>\<yyyy>\  ITSG operational products (TU Graz layout; <ROOT>\GRACEFO-1|2\ until 1.7.0, read for one release)
 <ROOT>\ITSG\                                      ITSG README files, SHA256SUMS_<yyyy-mm>.txt, SOURCE_<yyyy-mm>.txt
 <ROOT>\GRACEFO\DOCUMENTS\TECHNICAL_NOTES\<date>\    TN-01 SOE, TN-01a SCE, TN-01b (one folder per server version)
-<ROOT>\GRACEFO\L1B\AEI_v52\                        AEI quarterly zips, LRI1B|RTC1B\<yyyy-mm>\, release notes
-<ROOT>\GRACE\L1B\JPL\RL02\<yyyy>\<yyyy-mm-dd>\         classic daily archives and files (full product set; binary records)
+<ROOT>\GRACEFO\LRI1B\AEI_v54\<yyyy>\               AEI LRI1B v54, <yyyy>-month<mm>_RL54_Level1B.tgz as downloaded (v52 removed 2026-12-01)
+<ROOT>\GRACE\L1B\JPL\RL02\<yyyy>\                    classic daily archives grace_1B_<date>_02.tar.gz, as downloaded (binary records)
 <ROOT>\GRACE\L1B\JPL\RL03\<yyyy>\<yyyy-mm-dd>\         classic RL03 (KBR1B, SCA1B only); ACT1B_transplant_2016-11-13_2017-06-29\
 <ROOT>\ZARM\ACC|AccTransplant|ModRadAcc\<yyyy>\          ZARM calibration (all), transplant and modelled radiation (reference months)
 <ROOT>\AOD\, GravityField\, Tides\, Ephemeris\, …    existing, not part of this plan
@@ -318,7 +324,7 @@ is verified on extraction.
 | D-3 | ITSG operational products: kinematicOrbit, reducedDynamicOrbit, attitude, nonConservativeForces, and the server README files | 2020-01 | `https://ftp.tugraz.at/pub/ITSG/satelliteOrbitProducts/operational/` | V-4, ORC-4, N-12 |
 | D-4 | official event lists TN-01 SOE, TN-01a SCE, TN-01b KBR/GPS statistics (living documents) | whole mission | `https://isdc-data.gfz.de/grace-fo/DOCUMENTS/TECHNICAL_NOTES/` (owner) | G-05, X-05 |
 | D-5 | space weather, CERES | as NonGravForces fetches them | `setupNonGravForces('FetchData', …)` (existing mechanism) | N-02, N-11 |
-| D-6 | alternative LRI1B: AEI LRI1B and RTC1B (range thermal coupling) v52 | 2020 Q1 | `https://data.uni-hannover.de/dataset/aei-lri1b-v52` (owner; CC BY 3.0) | ORC-13, L-09 |
+| D-6 | alternative LRI1B: AEI LRI1B v54, the only AEI release since 2026-12-01 (v52, with RTC1B, was collected first and is removed) | 2020 Q1 | AEI, `GRACEFO/LRI1B/AEI_v54/<yyyy>/<yyyy>-month<mm>_RL54_Level1B.tgz` (owner; documented in gracefoReading's `docs/DATA_POOL.md` section 6) | ORC-13, L-09 |
 | D-7 | alternative attitude: ITSG attitude (owner) — comes with D-3 | 2020-01 | `https://ftp.tugraz.at/pub/ITSG/satelliteOrbitProducts/operational/GRACEFO-1/attitude/` (and GRACEFO-2) | N-12, L-07 |
 | D-8 | **classic GRACE A/B**, three months: 2008-07 (before April 2011), 2012-01 (thermal control off), 2017-01 (GRACE-A→B transplant), plus the transplant archive | 3 months | `https://isdc-data.gfz.de/grace/Level-1B/JPL/INSTRUMENT/RL02/` (full set) and `…/RL03/` (KBR1B, SCA1B, transplant) (owner) | G-02, X-13, N-08, L-06 |
 | D-9 | defect catalogue: one real day per defect class (V-12) | from D-2 | chosen by a Session and recorded in timeSeriesPreparation's HANDOVER (file, epoch range, expected verdict) | X-05, X-17, L-02, N-02 |

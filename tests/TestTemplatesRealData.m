@@ -17,7 +17,7 @@ classdef (TestTags = {'realdata'}) TestTemplatesRealData < matlab.unittest.TestC
 %                      in TestTemplates.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function realThrusterDay(testCase)
@@ -53,11 +53,8 @@ function e = utcOf(t)
 end
 
 function [t, obs, aux] = readDay(testCase, product, day, sat)
-% The DATAPOOL day file (as TestDefectCatalogue); incomplete without it.
-    pool = dataPoolRoot(testCase, "X-17");
-    testCase.assumeNotEmpty(meta.package.fromName("gracefoReading"), "gracefoReading is not on the path.");
-    folder = fullfile(pool, "GRACEFO", "L1B", "RL04", extractBefore(day, 5), day);
-    hits = dir(fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    testCase.assumeNotEmpty(hits, "X-17 file missing: " + fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    [t, obs, aux] = gracefoReading.readL1b(string(fullfile(hits(1).folder, hits(1).name)), "TimeFormat", "gpsns");
+% The DATAPOOL day file, a member of the day's L1B archives (as
+% TestDefectCatalogueRealData); incomplete without it.
+    f = poolDayFile(testCase, "GRACEFO-L1B", day, product + "_" + day + "_" + sat + "_*.txt", "X-17");
+    [t, obs, aux] = gracefoReading.readL1b(f, "TimeFormat", "gpsns");
 end

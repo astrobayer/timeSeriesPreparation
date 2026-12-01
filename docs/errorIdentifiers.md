@@ -96,7 +96,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:hampel:inputWindow` | `+timeSeriesPreparation/+qc/hampel.m` | Input | Window is even, below 3 or not an integer. |
 | `timeSeriesPreparation:make_excerpts:differs` | `tests/data/make_excerpts.m` | Check | an excerpt differs from its cut. |
 | `timeSeriesPreparation:make_excerpts:emptyCut` | `tests/data/make_excerpts.m` | Source | a window holds no record. |
-| `timeSeriesPreparation:make_excerpts:missingSource` | `tests/data/make_excerpts.m` | Source | a pool file of CUTS is absent. |
+| `timeSeriesPreparation:make_excerpts:missingSource` | `tests/data/make_excerpts.m` | Source | the day's archive of a CUTS row is absent, or holds no member of its name. |
 | `timeSeriesPreparation:mask:badEclipse` | `+timeSeriesPreparation/mask.m` | Inputs | Eclipse lacks t or value, t is not an increasing int64 column, or value is outside [0, 1]. |
 | `timeSeriesPreparation:mask:badEvents` | `+timeSeriesPreparation/mask.m` | Inputs | Events or Soe lacks a variable, or a window ends before it starts. |
 | `timeSeriesPreparation:mask:badThrusters` | `+timeSeriesPreparation/mask.m` | Inputs | Thrusters has no on_time_* column or its unit is not milliseconds. |

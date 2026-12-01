@@ -3,9 +3,11 @@ function f = excerptFile(testCase, rel)
 %
 %   DESCRIPTION
 %     f = excerptFile(testCase, rel) is the one place the fast tests find
-%     an excerpt: tests/data/excerpts/<rel>, where rel is the file's path
-%     below the data pool ("/"-separated, docs/DATA_POOL.md section 3), so a
-%     fast test and its realdata twin name the same file. The excerpts are
+%     an excerpt: tests/data/excerpts/<rel>, where rel is "/"-separated,
+%     one folder per day (<product folder>/<yyyy>/<yyyy-mm-dd>/<upstream
+%     name>, the pool's layout before 2026-12-01); the file name is the
+%     member its realdata twin reads from the day's archive
+%     (tests/poolDayFile.m). The excerpts are
 %     cut by tests/data/make_excerpts.m and recorded in tests/data/
 %     SOURCES.json. A missing excerpt is a failure (it is committed), and
 %     the calling test is incomplete when gracefoReading, which reads the
@@ -17,7 +19,7 @@ function f = excerptFile(testCase, rel)
 %     checks that every excerpt is read by a test.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.0.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         testCase (1,1) matlab.unittest.TestCase

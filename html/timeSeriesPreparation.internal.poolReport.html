@@ -25,7 +25,7 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>[text, rows] = timeSeriesPreparation.internal.poolReport(pool)</code></pre>
 <h2>Description</h2>
-<p>The data block of setupTimeSeriesPreparation (docs/DATA_POOL.md section 5, step 3; plan PLAN_USER_DATA_LEAN_CI section 4, item 3). For every row of timeSeriesPreparation.internal.dataCatalogue it decides present (the product&#x27;s fixed folder below POOL holds at least one file) and writes one entry: [ok] with the folder, or [missing] with the owner whose docs/DATA_POOL.md section 6 says where to download it and which files, and the folder below the pool where it goes; every entry ends with the realdata tests that read it. With POOL &quot;&quot; the header says how to set DATAPOOL, the folders start with &lt;pool&gt;, and every product is missing. It reads folders only: nothing is downloaded, created or moved.</p>
+<p>The data block of setupTimeSeriesPreparation (docs/DATA_POOL.md section 5, step 3; plan PLAN_USER_DATA_LEAN_CI section 4, item 3). For every row of timeSeriesPreparation.internal.dataCatalogue it decides present (the product&#x27;s fixed folder below POOL holds at least one file named like the row&#x27;s glob, i.e. a file as downloaded: an unpacked day folder of the layout before 2026-12-01 does not count) and writes one entry: [ok] with the folder, or [missing] with the owner whose docs/DATA_POOL.md section 6 says where to download it, the folder below the pool where it goes and the file names as downloaded (kept as they are, archives not unpacked); every entry ends with the realdata tests that read it. With POOL &quot;&quot; the header says how to set DATAPOOL, the folders start with &lt;pool&gt;, and every product is missing. It reads folders only: nothing is downloaded, created or moved.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -45,9 +45,9 @@ th { background: #f0f0f0; }
 <pre><code>[text, rows] = timeSeriesPreparation.internal.poolReport(&quot;&quot;);
 fprintf(&quot;%s&quot;, text);</code></pre>
 <h2>Limitations</h2>
-<p>A product counts as present when any file is below its fixed folder, not only the days the realdata tests read.</p>
+<p>A product counts as present when any file named like its glob is below its fixed folder, not only the days the realdata tests read; whether an archive opens is checked by its reader, not here.</p>
 <h2>References</h2>
-<p>docs/DATA_POOL.md sections 5 and 6.</p>
+<p>docs/DATA_POOL.md sections 2, 5 and 6.</p>
 <h2>See also</h2>
 <p><code>setupTimeSeriesPreparation</code>, <code>timeSeriesPreparation.internal.dataCatalogue</code></p>
 <p class="footer">timeSeriesPreparation v2.0.2 - generated from the help block of +timeSeriesPreparation/+internal/poolReport.m by ci-actions/matlab-docs. Do not edit.</p>
