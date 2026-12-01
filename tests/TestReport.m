@@ -24,7 +24,7 @@ classdef TestReport < matlab.unittest.TestCase
 %                      report draws stored values (no pixel reference).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-09-26 23:15 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-09-26 23:15 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function figureHandles(testCase)

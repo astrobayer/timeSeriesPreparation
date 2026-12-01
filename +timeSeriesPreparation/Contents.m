@@ -1,5 +1,5 @@
 % timeSeriesPreparation - physics-free preparation of GRACE and GRACE-FO time series
-% Version 2.0.2  2026-11-30
+% Version 2.1.0  2026-12-01
 %
 %   Design: docs/CONCEPT.md. Order of work: docs/GUIDE.md.
 %
