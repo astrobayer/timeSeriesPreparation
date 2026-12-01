@@ -4,7 +4,7 @@
   "excerpts": [
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-18/ACT1B_2020-01-18_D_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-18/ACT1B_2020-01-18_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-18_RL04.ascii.*.tgz > ACT1B_2020-01-18_D_04.txt",
       "sha256Source": "313e5a60e26cf3ef092230a8f8391852741758a3c55334f9f4a195fefc3983a6",
       "cutSeconds": [
         17000,
@@ -18,7 +18,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-19/ACT1B_2020-01-19_D_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-19/ACT1B_2020-01-19_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-19_RL04.ascii.*.tgz > ACT1B_2020-01-19_D_04.txt",
       "sha256Source": "5e73601d53c8b78d3e4747863b6e00bee54c0ce0d89b74ee6576ed3595f4486a",
       "cutSeconds": [
         0,
@@ -32,7 +32,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-22/ACT1B_2020-01-22_D_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-22/ACT1B_2020-01-22_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-22_RL04.ascii.*.tgz > ACT1B_2020-01-22_D_04.txt",
       "sha256Source": "98be43d4b459efeef20940b8123212b8890707c337047d9f3229cad757d409b4",
       "cutSeconds": [
         0,
@@ -46,7 +46,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-14/KBR1B_2020-01-14_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-14/KBR1B_2020-01-14_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-14_RL04.ascii.*.tgz > KBR1B_2020-01-14_Y_04.txt",
       "sha256Source": "2b4a51bb0b62c7fd5c371acf7de69e450af57bed914aea97a490aaede3fd5e10",
       "cutSeconds": [
         78000,
@@ -60,7 +60,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-15/KBR1B_2020-01-15_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-15/KBR1B_2020-01-15_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-15_RL04.ascii.*.tgz > KBR1B_2020-01-15_Y_04.txt",
       "sha256Source": "7a8ccac932afb6cccae396bdf9f4b807bbfd76f82b1f183e3e2ce15006769a37",
       "cutSeconds": [
         0,
@@ -74,7 +74,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-08/KBR1B_2020-01-08_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-08/KBR1B_2020-01-08_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-08_RL04.ascii.*.tgz > KBR1B_2020-01-08_Y_04.txt",
       "sha256Source": "9b10159338138b4d982a7e118dfd6ba982c6098a696869d86cfa1841f6cb0aea",
       "cutSeconds": [
         70000,
@@ -88,7 +88,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-07-09/KBR1B_2020-07-09_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-07-09/KBR1B_2020-07-09_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-07-09_RL04.ascii.*.tgz > KBR1B_2020-07-09_Y_04.txt",
       "sha256Source": "1802fc520321d678c1cd59842afa6a0a3670db0ec76ab50ad49e1922e0d2fc47",
       "cutSeconds": [
         80000,
@@ -102,7 +102,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-07-12/KBR1B_2020-07-12_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-07-12/KBR1B_2020-07-12_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-07-12_RL04.ascii.*.tgz > KBR1B_2020-07-12_Y_04.txt",
       "sha256Source": "62a48e795f24e07b7a606c103a14c3d384d32723ad8bc044f27495092f9143e4",
       "cutSeconds": [
         59000,
@@ -116,7 +116,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-07-01/KBR1B_2020-07-01_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-07-01/KBR1B_2020-07-01_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-07-01_RL04.ascii.*.tgz > KBR1B_2020-07-01_Y_04.txt",
       "sha256Source": "48e70220ec5eed57f50ea586affd6a5c501dbd7aa7d1f87edbbcc9f392d22817",
       "cutSeconds": [
         12000,
@@ -130,7 +130,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-08/ACT1B_2020-01-08_C_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-08/ACT1B_2020-01-08_C_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-08_RL04.ascii.*.tgz > ACT1B_2020-01-08_C_04.txt",
       "sha256Source": "678ac3df082045bd6f2df298b549ec86bb6bc80ef17892a8e9f12f745aef8677",
       "cutSeconds": [
         68400,
@@ -144,7 +144,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-09/KBR1B_2020-01-09_Y_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-09/KBR1B_2020-01-09_Y_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-09_RL04.ascii.*.tgz > KBR1B_2020-01-09_Y_04.txt",
       "sha256Source": "1c9f848038ff30f6750c5a6ca58e540c870ee068ccb39a854efd1ac239c05ff5",
       "cutSeconds": [
         0,
@@ -158,7 +158,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-04/THR1B_2020-01-04_D_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-04/THR1B_2020-01-04_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-04_RL04.ascii.*.tgz > THR1B_2020-01-04_D_04.txt",
       "sha256Source": "1f827e2d7e695fe90fc0306d6428c17970e14ae03a95f79d069160564ab77b88",
       "cutSeconds": [
         61200,
@@ -172,7 +172,7 @@
     },
     {
       "file": "GRACEFO/L1B/RL04/2020/2020-01-04/ACT1B_2020-01-04_D_04.txt",
-      "source": "GRACEFO/L1B/RL04/2020/2020-01-04/ACT1B_2020-01-04_D_04.txt",
+      "source": "GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-04_RL04.ascii.*.tgz > ACT1B_2020-01-04_D_04.txt",
       "sha256Source": "f98c3056a4484b0dcd642f5fafdeb08b17c87426d95a840a81d9b8e612db3bae",
       "cutSeconds": [
         61200,
@@ -186,7 +186,7 @@
     },
     {
       "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_A_02.dat",
-      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_A_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/grace_1B_2008-07-02_02.tar.gz > ACC1B_2008-07-02_A_02.dat",
       "sha256Source": "305442be4dbc4ca83630a33185558a0423d7c580e7653c2182c9e9e5819156a5",
       "cutSeconds": [
         0,
@@ -200,7 +200,7 @@
     },
     {
       "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_B_02.dat",
-      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/ACC1B_2008-07-02_B_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/grace_1B_2008-07-02_02.tar.gz > ACC1B_2008-07-02_B_02.dat",
       "sha256Source": "475b974fe1caaa9be0214d3b836eb85972bd0036b297a823a7f1c6870ea4dea6",
       "cutSeconds": [
         0,
@@ -214,7 +214,7 @@
     },
     {
       "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat",
-      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_A_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/grace_1B_2008-07-02_02.tar.gz > THR1B_2008-07-02_A_02.dat",
       "sha256Source": "2396a72794a524d2e0c6b8a221fab1ca26c35fcbb55a1fdc4eb60562ba18c0b0",
       "cutSeconds": [
         0,
@@ -228,7 +228,7 @@
     },
     {
       "file": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat",
-      "source": "GRACE/L1B/JPL/RL02/2008/2008-07-02/THR1B_2008-07-02_B_02.dat",
+      "source": "GRACE/L1B/JPL/RL02/2008/grace_1B_2008-07-02_02.tar.gz > THR1B_2008-07-02_B_02.dat",
       "sha256Source": "73b5be9bc9ca5042306ed9b03fd45fb7fc0176ea6802f138fd96247a71510394",
       "cutSeconds": [
         0,

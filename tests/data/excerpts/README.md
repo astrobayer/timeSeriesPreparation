@@ -14,8 +14,13 @@ which run when started by hand.
   the table below, with each excerpt's own SHA-256. `tests/TestDataSources.m`
   checks the files against it, the limits of 1 MB per file and 5 MB in all,
   and that every excerpt is read by a test.
-- **Folders** mirror the pool layout (`docs/DATA_POOL.md` section 3), so a
-  test reads `excerpts/<pool path>` where its realdata twin reads `<pool>/<pool path>`.
+- **Folders**: one per day (`excerpts/GRACEFO/L1B/RL04/<yyyy>/<yyyy-mm-dd>/<file>`),
+  the pool's layout before 2026-12-01, kept as the committed record. The pool
+  itself holds the days as the archives were downloaded (`docs/DATA_POOL.md`
+  sections 2 and 3); the realdata twin of a test reads the member of the same
+  name from the day's archive (`tests/poolDayFile.m`), and `make_excerpts.m`
+  cuts from that member. SOURCES.json's `source` names the archive (its kind
+  noLRI, LRI or ACX as `*`) and the member.
 - **Licence**: NASA Earth Science Data and Information Policy (the GRACE-FO
   file header's `license:` field): NASA data carry no restriction on reuse.
   GRACE-FO is a joint mission of NASA and GFZ; the data are NASA/JPL's, served

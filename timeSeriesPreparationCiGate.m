@@ -23,7 +23,12 @@ function results = timeSeriesPreparationCiGate(options)
 %     2.0.2, the one variable the toolbox reads): setup then reports the
 %     pool from the preference astrobayer/dataPool or as not set, and a fast
 %     test that reached for the pool through the variable would be
-%     incomplete, not quietly green.
+%     incomplete, not quietly green. The realdata tier reads the pool's
+%     Level-1A/1B days from the archives as downloaded (docs/DATA_POOL.md
+%     sections 2 and 3, 2.1.0) through gracefoReading.poolFiles, so it
+%     needs gracefoReading 2.2.0 or later in deps/gracefoReading; with an
+%     older one those tests are incomplete. Their extractions go to
+%     <pool>/cache/gracefoReading/, never into a product folder.
 %
 %   INPUTS
 %     (none)
@@ -95,7 +100,7 @@ function results = timeSeriesPreparationCiGate(options)
 %   See also setupTimeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.TestsFolder (1,1) string = ""

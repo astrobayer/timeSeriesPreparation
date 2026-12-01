@@ -9,7 +9,8 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %     HANDOVER X-05 PR-A records the catalogue: file, epoch range and
 %     expected verdict per class, found by the scans of 2020-01 and
 %     2020-07 (throwaway PRs #49, #50). Each reference test reads its day
-%     from the DATAPOOL (docs/DATA_POOL.md 1; GRACEFO\L1B\RL04) with
+%     from the DATAPOOL (docs/DATA_POOL.md 1 and 3; a member of the day's
+%     archive in GRACEFO\L1B\RL04\<yyyy>, tests/poolDayFile.m) with
 %     gracefoReading.readL1b and checks the recorded numbers first, so a
 %     changed file fails loudly, then the verdict of this toolbox. Without
 %     a pool variable or gracefoReading the tests are incomplete, never passed.
@@ -39,7 +40,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %     robustness  - in TestDefectCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function dc1SafeMode(testCase)
@@ -144,13 +145,9 @@ end
 % ------------------------------------------------------------------------
 
 function f = dayFile(testCase, product, day, sat)
-% The DATAPOOL file of PRODUCT on DAY for SAT; the test is incomplete without it.
-    pool = dataPoolRoot(testCase, "D-9");
-    testCase.assumeNotEmpty(meta.package.fromName("gracefoReading"), "gracefoReading is not on the path.");
-    folder = fullfile(pool, "GRACEFO", "L1B", "RL04", extractBefore(day, 5), day);
-    hits = dir(fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    testCase.assumeNotEmpty(hits, "D-9 file missing: " + fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    f = string(fullfile(hits(1).folder, hits(1).name));
+% The DATAPOOL file of PRODUCT on DAY for SAT, a member of the day's L1B
+% archives (docs/DATA_POOL.md 3); the test is incomplete without it.
+    f = poolDayFile(testCase, "GRACEFO-L1B", day, product + "_" + day + "_" + sat + "_*.txt", "D-9");
 end
 
 function [t, obs, aux] = readDay(testCase, product, day, sat)

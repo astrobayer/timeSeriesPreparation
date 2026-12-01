@@ -6,8 +6,9 @@ classdef TestDataSources < matlab.unittest.TestCase
 %     (tests/data/excerpts, cut by tests/data/make_excerpts.m; plan
 %     PLAN_USER_DATA_LEAN_CI D4), and nothing downloads. tests/data/
 %     SOURCES.json (schema 2) is their provenance record, written by the
-%     cutting script: per excerpt the file (its path below the pool, the
-%     same below excerpts/), the source file, the source's SHA-256, the cut
+%     cutting script: per excerpt the file (its path below excerpts/, one
+%     folder per day), the source (the day's archive in the pool and the
+%     member, docs/DATA_POOL.md 3), the source's SHA-256, the cut
 %     in GPS seconds of the day, the records, the excerpt's SHA-256 and
 %     size, the tests that read it (Class/method, comma-separated) and the
 %     licence. This class ties the record to the files and the tests,
@@ -33,7 +34,7 @@ classdef TestDataSources < matlab.unittest.TestCase
 %                   text, and the healthy planted case is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         FileLimit = 2^20            % D4: 1 MB per file (read as MiB)
@@ -153,7 +154,7 @@ function findings = entryFindings(e)
         f = string(e{k}.file);
         files(k) = f;
         if startsWith(f, ["/" "\"]) || contains(f, ":") || contains(f, "..")
-            findings(end + 1, 1) = f + ": not a relative path below the pool"; %#ok<AGROW>
+            findings(end + 1, 1) = f + ": not a relative path below excerpts/"; %#ok<AGROW>
         end
         c = e{k}.cutSeconds;
         if numel(c) ~= 2 || c(1) < 0 || c(2) > 86400 || c(1) >= c(2)
@@ -269,7 +270,7 @@ end
 
 function e = healthy()
     e = struct("file", 'GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt', ...
-        "source", 'GRACEFO/L1B/RL04/2020/2020-01-02/ACT1B_2020-01-02_C_04.txt', ...
+        "source", 'GRACEFO/L1B/RL04/2020/gracefo_1B_2020-01-02_RL04.ascii.*.tgz > ACT1B_2020-01-02_C_04.txt', ...
         "sha256Source", repmat('a', 1, 64), "cutSeconds", [0 3600], "records", 3600, ...
         "sha256", repmat('b', 1, 64), "bytes", 1000, "readBy", 'TestX/dc1', ...
         "licence", 'planted');

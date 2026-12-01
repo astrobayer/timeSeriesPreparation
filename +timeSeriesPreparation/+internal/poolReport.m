@@ -9,10 +9,13 @@ function [text, rows] = poolReport(pool)
 %     section 5, step 3; plan PLAN_USER_DATA_LEAN_CI section 4, item 3).
 %     For every row of timeSeriesPreparation.internal.dataCatalogue it
 %     decides present (the product's fixed folder below POOL holds at
-%     least one file) and writes one entry: [ok] with the folder, or
-%     [missing] with the owner whose docs/DATA_POOL.md section 6 says where
-%     to download it and which files, and the folder below the pool where
-%     it goes; every entry ends with the realdata tests that read it. With
+%     least one file named like the row's glob, i.e. a file as downloaded:
+%     an unpacked day folder of the layout before 2026-12-01 does not
+%     count) and writes one entry: [ok] with the folder, or [missing] with
+%     the owner whose docs/DATA_POOL.md section 6 says where to download
+%     it, the folder below the pool where it goes and the file names as
+%     downloaded (kept as they are, archives not unpacked); every entry
+%     ends with the realdata tests that read it. With
 %     POOL "" the header says how to set DATAPOOL, the folders start with
 %     <pool>, and every product is missing. It reads folders only: nothing
 %     is downloaded, created or moved.
@@ -36,16 +39,17 @@ function [text, rows] = poolReport(pool)
 %     fprintf("%s", text);
 %
 %   LIMITATIONS
-%     A product counts as present when any file is below its fixed folder,
-%     not only the days the realdata tests read.
+%     A product counts as present when any file named like its glob is
+%     below its fixed folder, not only the days the realdata tests read;
+%     whether an archive opens is checked by its reader, not here.
 %
 %   REFERENCES
-%     docs/DATA_POOL.md sections 5 and 6.
+%     docs/DATA_POOL.md sections 2, 5 and 6.
 %
 %   See also setupTimeSeriesPreparation, timeSeriesPreparation.internal.dataCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         pool (1,1) string
@@ -64,7 +68,7 @@ function [text, rows] = poolReport(pool)
         if pool ~= ""
             folder = fullfile(pool, replace(rows(k).fixed, "/", filesep));
             rows(k).present = isfolder(folder) && ...
-                any(~[dir(fullfile(folder, "**", "*")).isdir]);
+                any(~[dir(fullfile(folder, "**", rows(k).glob)).isdir]);
         end
         to = string(fullfile(root, replace(rows(k).folder, "/", filesep)));
         if rows(k).present
@@ -73,7 +77,8 @@ function [text, rows] = poolReport(pool)
             text = text + sprintf("  [missing] %s\n", rows(k).product) + ...
                 sprintf("            from  %s, docs/DATA_POOL.md section 6 (where, which files)\n", ...
                     rows(k).owner) + ...
-                sprintf("            to    %s\n", to);
+                sprintf("            to    %s\n", to) + ...
+                sprintf("            files %s, as downloaded (not unpacked)\n", rows(k).files);
         end
         text = text + sprintf("            read  by the realdata tests only: %s\n", rows(k).usedBy);
     end

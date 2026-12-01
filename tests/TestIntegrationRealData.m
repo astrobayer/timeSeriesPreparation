@@ -7,7 +7,8 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %     (timeSeriesPreparationCiGate(Suite = "realdata")). Each is
 %     incomplete without a pool, its files or gracefoReading.
 %
-%     Real day: ACT1B GRACE-C of 2020-01-02 (DATAPOOL, RL04) with its
+%     Real day: ACT1B GRACE-C of 2020-01-02 (DATAPOOL, RL04, a member of the
+%     day's L1B archive) with its
 %     qualflg against ITSG nonConservativeForces of the same day
 %     (ITSG\operational\GRACEFO-1, 10 s, SRF, calibrated accelerometer data; V-4), through
 %     run with the ACT1B preset. The ITSG file holds 8 641 epochs, both
@@ -32,7 +33,8 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %       - each scale within 5 % of V-4's (owner decision 2026-09-25).
 %
 %     Classic days (X-13, owner decision 2026-09-27): ACC1B and THR1B of
-%     2008-07-02, GRACE A and B (DATAPOOL GRACE\L1B\JPL\RL02\2008\2008-07-02\, binary),
+%     2008-07-02, GRACE A and B (DATAPOOL GRACE\L1B\JPL\RL02\2008\, members of
+%     grace_1B_2008-07-02_02.tar.gz, binary),
 %     through run with QualFlags and Thrusters and no Reference. Units
 %     and qualflg meanings come from gracefoReading >= 1.3.0 (JPL D-22027
 %     v1.3 chapter 6). Required: mission GRACE, release 02, m/s2; stages
@@ -51,7 +53,7 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %                      stage's tests the rest.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         V4Corr  = [0.95 0.95 0.93]      % thresholds; measured 0.984 / 0.973 / 0.955
@@ -66,9 +68,8 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
                 "gracefoReading is not on the path.");
             day = datetime(2020, 1, 2);
 
-            act = fullfile(pool, "GRACEFO", "L1B", "RL04", "2020", "2020-01-02", ...
-                "ACT1B_2020-01-02_C_04.txt");
-            testCase.assumeTrue(isfile(act), "Missing " + act);
+            act = poolDayFile(testCase, "GRACEFO-L1B", "2020-01-02", "ACT1B_2020-01-02_C_*.txt", "V-4", ...
+                DataPool = pool);
             [t, a, aux] = gracefoReading.readL1b(act, "TimeFormat", "gpsns");
             names = ["lin_accl_x" "lin_accl_y" "lin_accl_z"];
             arc = timeSeriesPreparation.Arc(t, a, aux, Columns = names);
@@ -179,10 +180,10 @@ end
 
 function f = classicFile(testCase, pool, product, sat)
 % The DATAPOOL file of classic PRODUCT of 2008-07-02 for SAT (RL02, binary),
-% in its day folder (docs/DATA_POOL.md 3).
-    name = product + "_2008-07-02_" + sat + "_02.dat";
-    f = string(fullfile(pool, "GRACE", "L1B", "JPL", "RL02", "2008", "2008-07-02", name));
-    testCase.assumeTrue(isfile(f), "Missing " + f);
+% a member of grace_1B_2008-07-02_02.tar.gz in GRACE/L1B/JPL/RL02/2008/
+% (docs/DATA_POOL.md 3).
+    f = poolDayFile(testCase, "GRACE-L1B", "2008-07-02", product + "_2008-07-02_" + sat + "_02.dat", ...
+        "X-13", DataPool = pool);
 end
 
 function files = itsgFiles(testCase, pool, product, day)

@@ -47,7 +47,7 @@ classdef TestDefectCatalogue < matlab.unittest.TestCase
 %     robustness  - the three synthetic classes.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function dc1SafeMode(testCase)
@@ -192,7 +192,8 @@ end
 % ------------------------------------------------------------------------
 
 function f = dayFile(testCase, product, day, sat)
-% The committed excerpt of PRODUCT on DAY for SAT (RL04, the pool layout).
+% The committed excerpt of PRODUCT on DAY for SAT (RL04; one folder per day
+% below excerpts/, the pool's layout before 2026-12-01).
     f = excerptFile(testCase, "GRACEFO/L1B/RL04/" + extractBefore(day, 5) + "/" + day + ...
         "/" + product + "_" + day + "_" + sat + "_04.txt");
 end

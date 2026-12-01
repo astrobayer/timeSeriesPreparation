@@ -1,12 +1,63 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.52 · 2026-11-30 · GUIDE rev 1.18: the other repositories' pool rows follow the rollout; docs only, no release**
+**Revision 0.53 · 2026-12-01 · the pool as downloaded, release 2.1.0 (scope frozen; verdicts in the PR)**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## The pool as downloaded, release 2.1.0 — 2026-12-01; scope frozen 2026-12-01
+
+**Owner, 2026-12-01:** "For all repos, harmonize the path of the data expected
+by the code. The code shall be able to deal with the data download as is. No
+unzipping or sorting shall be required." New layout only, no fallback to the
+unpacked day folders. One branch and one PR per repository. AEI LRI1B v52 is
+removed; v54 is the only AEI release.
+
+**Scope (frozen):**
+- `docs/DATA_POOL.md` sections 1 to 5 word for word from the convention of
+  2026-12-01 (files as downloaded); section 6 follows: the Level-1A/1B days
+  are the daily archives in year folders (`gracefo_1B_<yyyy-mm-dd>_RL04.ascii.
+  <noLRI|LRI|ACX>.tgz`, `gracefo_1A_..._RL04.ascii.<noLRI|LRI>.tgz`,
+  `grace_1B_<yyyy-mm-dd>_02.tar.gz`), with a new column "Files, as downloaded".
+- `internal.dataCatalogue` rows are year folders with the file names as
+  downloaded (fields `files` and `glob` added); `internal.poolReport` counts
+  a product as present only when a file named like `glob` is there (an
+  unpacked day folder is `[missing]`) and prints the file names; setup's help
+  and a hint when gracefoReading lacks `poolFiles`.
+- The realdata tests (TestCrnVerification, TestDefectCatalogueRealData,
+  TestIntegrationRealData, TestTemplatesRealData) take their files through the
+  new helper `tests/poolDayFile.m`, which calls `gracefoReading.poolFiles`
+  (gracefoReading 2.2.0, written in parallel): a missing archive makes the test
+  incomplete, an archive that cannot be opened fails it. No day-folder path
+  remains. `tests/data/make_excerpts.m` cuts from the archive members;
+  `SOURCES.json` `source` names archive and member. The committed excerpts
+  keep their day folders (the record; not a pool layout).
+- New fast test class `TestPoolDayFile` (5: archives built by `tar` from two
+  excerpts in a temporary pool; member found, byte-identical and read alike;
+  cache reused and renewed; corrupt archive raises
+  `gracefoReading:poolFiles:unreadableArchive`; missing day and unpacked day
+  folder are `gracefoReading:poolFiles:Missing`). `TestPoolReport` +2
+  (`globMatchesItsFiles`, `unpackedDayFolderIsMissing`, the fault injection of
+  the new probe) and the section 6 comparison over five columns.
+- CI: the gracefoReading sibling moves from v1.3.0 to v2.2.0 (the first with
+  `poolFiles`); the gate's help says so. GUIDE rev 1.19; REFERENCES R-8 and
+  GUIDE D-6 name AEI v54.
+- MINOR 2.0.2 -> 2.1.0: no public signature changes; the pool layout the
+  realdata tests and setup expect changes, and the gracefoReading minimum rises.
+
+**Out of scope:** renaming the committed excerpt folders; any extraction code
+in this toolbox (gracefoReading owns it).
+
+**Not verified here:** no MATLAB in the session that wrote this (tier B); the
+self-hosted CI runs the fast tier. Predicted fast tier with gracefoReading
+v2.2.0 in deps: 678 + 7 = **685 + 0 + 0**; realdata on a pool holding the
+archives: **14 + 0 + 0** (count unchanged). The CI sibling checkout needs the
+tag gracefoReading v2.2.0, so this PR merges after gracefoReading's.
 
 ---
 
@@ -3155,7 +3206,7 @@ The four input files are unchanged, and their SHA-256 match
 | D-3 | **complete as published**: 4 products × 2 satellites × **28** days, plus 2 READMEs. No products for **2020-01-19 … 21**: TN-01a explains it (next row) | same run; `ITSG\SHA256SUMS_2020-01.txt` (226) |
 | D-4 | **complete**: TN-01 SOE, TN-01a SCE, TN-01b KBR/GPS statistics, server version 2026-09-08, in `GRACEFO\DOCUMENTS\TECHNICAL_NOTES\2026-09-08\` | fetch run 35466032781 (PR #27) |
 | D-5 | present in NonGravForces' `data\` (space weather and CERES, 2019-09 … 2020-03) | inventory |
-| D-6 | **complete** for AEI: LRI1B and RTC1B v52, 2020 Q1 (Jan 31, Feb 29, Mar 31 days), release notes, Misfeldt et al. 2023; CC BY 3.0. SYSU/HUST not planned (owner named AEI) | same run; `GRACEFO\L1B\AEI_v52\SHA256SUMS_2020-Q1.txt` (186) |
+| D-6 | **complete** for AEI: LRI1B and RTC1B v52, 2020 Q1 (Jan 31, Feb 29, Mar 31 days), release notes, Misfeldt et al. 2023; CC BY 3.0. SYSU/HUST not planned (owner named AEI) | same run; `GRACEFO\L1B\AEI_v52\SHA256SUMS_2020-Q1.txt` (186). Superseded 2026-12-01 (owner): v52 is removed from the pool, AEI LRI1B v54 (`GRACEFO/LRI1B/AEI_v54/<yyyy>/<yyyy>-month<mm>_RL54_Level1B.tgz`) is the only release |
 | D-7 | **complete**: the owner names ITSG attitude as D-7; it arrived with D-3 | — |
 | D-8 | **complete** for 2008-07 (before April 2011), 2012-01 (thermal control off), 2017-01 (GRACE-B transplant): RL02 daily archives (full product set, 93 days, 5 190 files) and RL03 monthly archives (KBR1B and SCA1B only), plus the GRACE-B transplant archive (ACT1B B, 2016-11-13 … 2017-06-29, 169 files). Classic `.dat` records are **binary** (ASCII header `FILE FORMAT … : 0`) | fetch run 35466840120 (PR #29); `GRACE\L1B\JPL\RL03\SHA256SUMS_2026-09-19_222059.txt` (6 014); findings posted on gracefoReading#17 (G-02) |
 | D-9 | **recorded 2026-09-24**: 8 classes from 2020-01 and 2020-07, 3 classes synthetic only (see X-05 PR-A) | scans on throwaway PRs #49, #50; 2020-07 fetched with the D-2 script, `GRACEFO\L1B\RL04\2020\SHA256SUMS_2020-07.txt` (2 914) |

@@ -21,8 +21,9 @@ function info = setupTimeSeriesPreparation(options)
 %     toolbox: it is saved as the preference astrobayer/dataPool.
 %     Last, it checks the pool: for every product of timeSeriesPreparation.
 %     internal.dataCatalogue it prints [ok] or [missing], the folder below
-%     the pool where it goes, and the owner whose docs/DATA_POOL.md section
-%     6 says where to download it and which files to take. Without a pool
+%     the pool where it goes, the file names as downloaded (archives stay
+%     packed, docs/DATA_POOL.md section 2), and the owner whose
+%     docs/DATA_POOL.md section 6 says where to download it. Without a pool
 %     it prints how to set DATAPOOL. Nothing is downloaded (2.0.0), and
 %     missing data never make it fail: only the realdata tests read them.
 %     Calling it twice is harmless.
@@ -80,12 +81,15 @@ function info = setupTimeSeriesPreparation(options)
 %     info = setupTimeSeriesPreparation(Verbose = false, Save = false);
 %
 %   LIMITATIONS
-%     Does not check gracefoReading's version. Save writes the whole current
-%     path, including folders other code added in this session. A product
-%     is [ok] when its folder holds any file, not only the days the
-%     realdata tests read (docs/DATA_POOL.md section 6 lists those). Files
-%     in the folders of 1.7.0 are read by the realdata tests until 2.0.x and
-%     are not moved: moving a product is its owner's setup (MovePool).
+%     Does not check gracefoReading's version; it says when gracefoReading
+%     lacks poolFiles (before 2.2.0), which the realdata tests need to read
+%     the pool's archives. Save writes the whole current path, including
+%     folders other code added in this session. A product is [ok] when its
+%     folder holds a file named as downloaded, not only the days the
+%     realdata tests read (docs/DATA_POOL.md section 6 lists those).
+%     Unpacked day folders of the layout before 2.1.0 are not read and do
+%     not count: put the downloaded archives back (docs/DATA_POOL.md
+%     section 3).
 %
 %   REFERENCES
 %     docs/CONCEPT.md section 3.1; docs/DATA_POOL.md sections 1, 5 and 6.
@@ -93,7 +97,7 @@ function info = setupTimeSeriesPreparation(options)
 %   See also timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport, timeSeriesPreparationCiGate.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.GracefoReading (1,1) string = ""
@@ -139,6 +143,9 @@ function info = setupTimeSeriesPreparation(options)
         if info.gracefoReading
             fprintf("  gracefoReading: resolves (%s)\n", ...
                 fileparts(fileparts(which("gracefoReading.findGaps"))));
+            if isempty(which("gracefoReading.poolFiles"))
+                fprintf("  gracefoReading: no poolFiles (before 2.2.0); the realdata tests cannot read the pool's archives\n");
+            end
         else
             fprintf("  gracefoReading: not on the path (optional; L1B-specific functions refuse)\n");
         end

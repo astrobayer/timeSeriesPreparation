@@ -5,7 +5,8 @@ classdef (TestTags = {'extended', 'realdata'}) TestCrnVerification < matlab.unit
 %     X-12 (CONCEPT V-1 and 8; owner decisions 2026-09-27; scan PR #66).
 %     JPL's Level-1B chain, as the GRACE L1B handbook describes it (R-4,
 %     JPL D-22027 v1.3, section 3.3), is rebuilt from the DATAPOOL files of
-%     GRACE-FO C and D, 2020-01-02:
+%     GRACE-FO C and D, 2020-01-02 (members of the day's L1A and L1B
+%     archives, read through tests/poolDayFile.m):
 %       1. ACT1A time tags, OBC time, to receiver time: linear in the TIM1B
 %          records (obctime -> rcvtime); records with a zero time dropped;
 %       2. receiver to GPS time: + eps_time of CLK1B, linear in receiver
@@ -31,7 +32,7 @@ classdef (TestTags = {'extended', 'realdata'}) TestCrnVerification < matlab.unit
 %                      have their own tests.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.0.2 | 2026-11-08 23:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Bar = 2e-3
@@ -142,11 +143,7 @@ function d = dayData(testCase, sat)
 end
 
 function f = poolFile(testCase, level, product, day, sat)
-% The DATAPOOL file of PRODUCT on DAY for SAT; the test is incomplete without it.
-    pool = dataPoolRoot(testCase, "X-12");
-    testCase.assumeNotEmpty(meta.package.fromName("gracefoReading"), "gracefoReading is not on the path.");
-    folder = fullfile(pool, "GRACEFO", level, "RL04", extractBefore(day, 5), day);
-    hits = dir(fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    testCase.assumeNotEmpty(hits, "X-12 file missing: " + fullfile(folder, product + "_" + day + "_" + sat + "_*.txt"));
-    f = string(fullfile(hits(1).folder, hits(1).name));
+% The DATAPOOL file of PRODUCT on DAY for SAT, a member of the day's
+% archives (docs/DATA_POOL.md 3); the test is incomplete without it.
+    f = poolDayFile(testCase, "GRACEFO-" + level, day, product + "_" + day + "_" + sat + "_*.txt", "X-12");
 end

@@ -29,7 +29,11 @@
 #   or all run without a pool is refused before the suite: every realdata
 #   test would be incomplete, and a run that tested nothing has not passed.
 #   The pool tests of a run with a pool are incomplete only when their own
-#   files are absent, never silently passed.
+#   files are absent, never silently passed. Since 2.1.0 the pool holds the
+#   Level-1A/1B days as the archives were downloaded (docs/DATA_POOL.md
+#   sections 2 and 3); the realdata tests read them through
+#   gracefoReading.poolFiles, hence gracefoReading v2.2.0 below (the
+#   minimum that has it; TestPoolDayFile checks it on every pull request).
 #
 # PINS
 #   ci-actions by immutable tag (its README: a moving tag would change this
@@ -92,7 +96,7 @@ jobs:
       # speed or all run needs more: set by the tier.
       timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'unit') && 8 || 60 }}
       siblings: >-
-        [{"repository": "astrobayer/gracefoReading", "ref": "v1.3.0", "path": "deps/gracefoReading"},
+        [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
          {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
       command: |
         tier = "${{ inputs.tier || 'unit' }}";

@@ -3,6 +3,43 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.1.0 — 2026-12-01
+
+The pool as downloaded (owner, 2026-12-01: "The code shall be able to deal with
+the data download as is. No unzipping or sorting shall be required."). MINOR: no
+public signature changes; the pool layout setup and the realdata tests expect
+changes, and the realdata tests need gracefoReading 2.2.0. New layout only: the
+unpacked day folders are not read (no fallback).
+
+- **`docs/DATA_POOL.md`** sections 1 to 5 word for word from the convention of
+  2026-12-01 (every file stays as downloaded; AEI LRI1B v54 the only AEI
+  release). Section 6: the Level-1A/1B days are the daily archives in their year
+  folder (`GRACEFO/L1B/RL04/<yyyy>/gracefo_1B_<yyyy-mm-dd>_RL04.ascii.<noLRI|LRI|ACX>.tgz`,
+  `GRACEFO/L1A/RL04/<yyyy>/gracefo_1A_..._RL04.ascii.<noLRI|LRI>.tgz`,
+  `GRACE/L1B/JPL/RL02/<yyyy>/grace_1B_<yyyy-mm-dd>_02.tar.gz`), with a column
+  "Files, as downloaded".
+- **`internal.dataCatalogue`** rows are year folders; new fields `files` (the
+  names as downloaded) and `glob`. **`internal.poolReport`** counts a product as
+  present only when a file named like `glob` is in its folder (an unpacked day
+  folder is `[missing]`) and prints the file names for a missing one.
+  `setupTimeSeriesPreparation` says when gracefoReading has no `poolFiles`.
+- **Realdata tests** take their Level-1A/1B files through the new helper
+  `tests/poolDayFile.m`, which calls `gracefoReading.poolFiles`: extracted into
+  `<pool>/cache/gracefoReading/`, reused while the archive is unchanged; a
+  missing archive makes the test incomplete, one that cannot be opened fails it.
+- **Tests:** new `TestPoolDayFile` (5, fast: archives built with `tar` from two
+  excerpts in a temporary pool; members found and read, cache reused and
+  renewed, `gracefoReading:poolFiles:unreadableArchive`, `Missing`, the unpacked
+  day folder not read). `TestPoolReport` +2: `globMatchesItsFiles`,
+  `unpackedDayFolderIsMissing` (the fault injection of the new probe, with its
+  healthy twin); the section 6 comparison covers the new column. Fast tier
+  678 -> 685.
+- **`tests/data/make_excerpts.m`** cuts from the archive members;
+  `SOURCES.json` `source` names the archive and the member. The committed
+  excerpts keep their day folders below `excerpts/` (the record).
+- **CI:** gracefoReading sibling v1.3.0 -> v2.2.0 (the first with `poolFiles`).
+- **Docs:** GUIDE rev 1.19; REFERENCES R-8 and GUIDE D-6 name AEI LRI1B v54.
+
 ## 2.0.2 — 2026-11-30
 
 Cleanup after the user-provides-data rollout (toolboxInstaller
