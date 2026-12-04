@@ -283,7 +283,9 @@ function th = local_reparam(psi, p, q, hasConst)
     end
     if q > 0
         rMA = local_clampPacf(tanh(psi(i:i+q-1)));
-        th((1:q) + hasConst + p) = local_pacf2coef(rMA);
+        % Durbin-Levinson gives c with 1 - c1 z - ... invertible; the MA
+        % polynomial is 1 + ma1 z + ..., so ma = -c (N-003).
+        th((1:q) + hasConst + p) = -local_pacf2coef(rMA);
     end
 end
 
@@ -375,7 +377,7 @@ function [nll, e, s2] = local_negLL_css(th, w, p, q, hasConst, usePenalty)
     if ~(s2 > 0) || ~isfinite(s2), nll = 1e12; return; end
     nll = 0.5*nEff*(log(2*pi) + log(s2) + 1);
     if usePenalty
-        nll = nll + local_penalty(ar) + local_penalty(ma);
+        nll = nll + local_penalty(ar) + local_penalty(-ma);
     end
 end
 
@@ -391,7 +393,7 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
     if nargin < 6 || isempty(obs), obs = true(n,1); end
     if nargin < 7 || isempty(usePenalty), usePenalty = true; end
     [mu, ar, ma] = local_unpack(th, p, q, hasConst);
-    if usePenalty && (local_penalty(ar) > 0 || local_penalty(ma) > 0)
+    if usePenalty && (local_penalty(ar) > 0 || local_penalty(-ma) > 0)
         % Optimiser guard: keep trial roots inside the unit circle.
         nll = 1e12; e = nan(n,1); s2 = var(w(obs),1); return;
     end
@@ -446,7 +448,8 @@ end
 function pen = local_penalty(c)
     pen = 0;
     if isempty(c), return; end
-    mr = max(abs(roots([1; -c(:)])));       % roots of 1 - c1 z - ... (companion)
+    mr = max(abs(roots([1; -c(:)])));       % roots of 1 - c1 z - ... (companion);
+                                            % MA callers pass -ma (1 + ma1 z + ...)
     if mr > 0.999
         pen = 1e3*(mr - 0.999) + 1e4*(mr - 0.999)^2;
     end
