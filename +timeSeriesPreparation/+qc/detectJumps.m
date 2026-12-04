@@ -9,7 +9,9 @@ function [events, info] = detectJumps(r, options)
 %     Minimises, per channel, the sum over segments of the least-squares
 %     cost plus a penalty beta per change point, by Pruned Exact Linear
 %     Time (Killick, Fearnhead and Eckley 2012), which equals the
-%     exhaustive optimum. The segment cost is the residual sum of squares
+%     exhaustive optimum. Under MinSegment the pruning of a candidate is
+%     deferred by MinSegment samples, since only then is the point that
+%     dominates it itself admissible (2.1.1). The segment cost is the residual sum of squares
 %     about a constant ("level") or a straight line ("slope"). The
 %     default penalty is the BIC value (p + 1) sigma^2 log K, p = 1
 %     (level) or 2 (slope) parameters per segment plus one for the change
@@ -206,18 +208,27 @@ prev = zeros(n + 1, 1);
 % (the new segment tau+1..t has at least minSeg samples) sit in R with their
 % cumulative sums and F(tau) cached beside them (X-16: no gathers per step);
 % the too-recent ones wait in the queue Q(qh:qt), each moving to R once.
-R = zeros(0, 1); A1 = R; A2 = R; FA = R;
+% Pruning is deferred (N-004): F(tau) + C(tau+1..t) > F(t) rules tau out only
+% for ends s at which t is itself admissible, s >= t + minSeg; until then tau
+% stays a candidate, and DA holds the step at which it leaves R.
+R = zeros(0, 1); A1 = R; A2 = R; FA = R; DA = R;
 if slope, At = R; Att = R; Axt = R; end
 Q = zeros(n + 1, 1); qh = 1; qt = 1;                 % tau = 0 waits first
 for t = minSeg:n
     while qh <= qt && t - Q(qh) >= minSeg
         tau = Q(qh); qh = qh + 1;
-        R(end + 1, 1) = tau; A1(end + 1, 1) = S1(tau + 1); A2(end + 1, 1) = S2(tau + 1); FA(end + 1, 1) = F(tau + 1); %#ok<AGROW>
+        R(end + 1, 1) = tau; A1(end + 1, 1) = S1(tau + 1); A2(end + 1, 1) = S2(tau + 1); FA(end + 1, 1) = F(tau + 1); DA(end + 1, 1) = Inf; %#ok<AGROW>
         if slope
             At(end + 1, 1) = St(tau + 1); Att(end + 1, 1) = Stt(tau + 1); Axt(end + 1, 1) = Sxt(tau + 1); %#ok<AGROW>
         end
     end
-    if isempty(R), continue; end
+    drop = DA <= t;                                  % pruned minSeg steps ago
+    if any(drop)
+        keep = ~drop;
+        R = R(keep); A1 = A1(keep); A2 = A2(keep); FA = FA(keep); DA = DA(keep);
+        if slope, At = At(keep); Att = Att(keep); Axt = Axt(keep); end
+    end
+    if isempty(R), qt = qt + 1; Q(qt) = t; continue; end
     nn = t - R;                                      % segment lengths, column
     sx = S1(t + 1) - A1; sxx = S2(t + 1) - A2;
     if slope
@@ -234,11 +245,8 @@ for t = minSeg:n
     [Fmin, k] = min(vals);
     F(t + 1) = Fmin;
     prev(t + 1) = R(k);
-    keep = vals - beta <= Fmin;                      % prune admissible tau with F(tau) + C > F(t)
-    if ~all(keep)
-        R = R(keep); A1 = A1(keep); A2 = A2(keep); FA = FA(keep);
-        if slope, At = At(keep); Att = Att(keep); Axt = Axt(keep); end
-    end
+    pr = vals - beta > Fmin;                         % F(tau) + C > F(t): leaves R at t + minSeg
+    DA(pr) = min(DA(pr), t + minSeg);
     qt = qt + 1; Q(qt) = t;
 end
 % backtrack
