@@ -8,7 +8,7 @@ function [events, info] = detectTemplates(r, options)
 %   DESCRIPTION
 %     The labelled template bank of QC (CONCEPT 6.1 row 2, X-17; owner
 %     decisions 2026-09-26). The residual is high-passed as the bank was
-%     measured, r minus its 301-s moving median; NaN samples count as 0 and
+%     measured, r minus its 301-s moving median; NaN and Inf samples count as 0 and
 %     a window touching one is not evaluated. For each class of the bank
 %     and the given satellite, a 3-axis matched filter with the unit-norm
 %     template h gives c(t) = sum over axes and lags of h(l) r(t + l); its
@@ -60,7 +60,8 @@ function [events, info] = detectTemplates(r, options)
 %     For white noise the score is standard normal away from gaps, so a
 %     threshold of 8 gives about 1e-15 false peaks per sample. A planted
 %     median-size thruster event in noise of 1.5e-10 m/s^2 scores about
-%     100 (TestTemplates).
+%     310, its matched-filter SNR |h|/sigma = 314 (numerics review of
+%     2.1.0: 312.7 measured; 2.1.0 said about 100).
 %
 %   ERRORS
 %     Input:
@@ -139,6 +140,7 @@ if ~istable(priors) || ~isequal(priors.Properties.VariableNames, schema)
     error("timeSeriesPreparation:detectTemplates:inputPriors", "Priors must be a qc.eventTable -> build it with qc.eventTable(...)");
 end
 
+r(~isfinite(r)) = NaN;                               % R-005: Inf is treated as NaN
 y = r - movmedian(r, 301, 1, "omitnan");
 bad = any(isnan(y), 2);
 y(isnan(y)) = 0;

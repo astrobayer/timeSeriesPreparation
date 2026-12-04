@@ -75,6 +75,7 @@ classdef Config
 %
 %     qc (X-10): the options of qc.screen - whitening ("none"), window
 %     ([]), hampelWindow (61 samples), hampelThreshold (4 sigma),
+%     hampelMinSigma (0, units of the residuals; 2.2.0),
 %     impulseThreshold (5 sigma), jumpModel ("level"), jumpPenalty ([] =
 %     BIC) and jumpMinSegment (30 samples) - with qc.screen's own
 %     defaults, ported from NonGravForces 0.12.0; no product sets others.
@@ -155,7 +156,7 @@ classdef Config
         mask = struct("removeBits", zeros(1, 0), "snrFraction", [], "thrMargin", [], ...
             "eclipseMargin", [], "crnEdge", false)
         qc = struct("whitening", "none", "window", [], "hampelWindow", 61, ...
-            "hampelThreshold", 4, "impulseThreshold", 5, "jumpModel", "level", ...
+            "hampelThreshold", 4, "hampelMinSigma", 0, "impulseThreshold", 5, "jumpModel", "level", ...
             "jumpPenalty", [], "jumpMinSegment", 30, "templates", false)
         crn = struct("preset", "")
         align = struct("method", "pchip", "maxGap", [], "maxLag", 60, "threshold", 1)
@@ -256,7 +257,7 @@ function known = schema(section)
         case "unc"
             known = ["minWeightFraction" "blockLength" "nBoot" "level" "folds"];
         case "qc"
-            known = ["whitening" "window" "hampelWindow" "hampelThreshold" ...
+            known = ["whitening" "window" "hampelWindow" "hampelThreshold" "hampelMinSigma" ...
                 "impulseThreshold" "jumpModel" "jumpPenalty" "jumpMinSegment" "templates"];
         case "noise"
             known = ["order" "method" "maxLag" "lags" "welchAverages"];

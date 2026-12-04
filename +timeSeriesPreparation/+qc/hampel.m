@@ -12,8 +12,10 @@ function [mask, info] = hampel(x, options)
 %     window contaminated, which is why this, not a moving mean and std,
 %     is the first pass on residuals with thruster spikes and twangs.
 %     NaN samples are never flagged and never enter the window
-%     statistics; a window with fewer than three finite samples flags
-%     nothing. A row vector is one channel. Ported from NonGravForces.qc
+%     statistics; a window with fewer than three finite samples, or with
+%     a robust sigma of 0 after the MinSigma floor (held or quantised
+%     data), flags nothing (2.2.0; before, a zero sigma flagged every
+%     sample off the median). A row vector is one channel. Ported from NonGravForces.qc
 %     0.12.0 (X-05); numbers unchanged (X-05b, X-16).
 %
 %   INPUTS
@@ -24,11 +26,15 @@ function [mask, info] = hampel(x, options)
 %                                     1 Hz: longer than a CRN-filtered
 %                                     impulse, shorter than an orbit).
 %     Threshold  (1,1) double   [4]   Multiple of the robust sigma
-%                                     (Gaussian false-alarm rate 6e-5 per
-%                                     sample).
+%                                     (Gaussian false-alarm rate about
+%                                     5e-4 per sample with Window 61:
+%                                     the window MAD scatters; 6e-5 is
+%                                     the rate for a known sigma).
 %     MinSigma   (1,1) double   [0]   Floor on the robust sigma, units of
-%                                     x, so that a flat window cannot flag
-%                                     quantisation.
+%                                     x. Where the sigma is still 0 (more
+%                                     than half the window equal), the
+%                                     sample is not flagged and its score
+%                                     is NaN.
 %
 %   OUTPUTS
 %     mask  (K,M) logical   -   True = outlier.
@@ -39,7 +45,10 @@ function [mask, info] = hampel(x, options)
 %   ACCURACY
 %     1.4826 makes the MAD consistent with sigma for Gaussian noise; for
 %     1/f accelerometer noise it overestimates sigma by up to about 10 %
-%     inside a 61-sample window, which is conservative. Impulses wider
+%     inside a 61-sample window, which is conservative. For Gaussian
+%     noise the false-alarm rate at Threshold 4 and Window 61 is 5.2e-4
+%     per sample (numerics review of 2.1.0, Monte Carlo), not the 6e-5 of
+%     a known sigma: the 61-sample MAD scatters by about 13 %. Impulses wider
 %     than Window/2 are not outliers here by design; they go to
 %     detectImpulses.
 %
@@ -120,7 +129,8 @@ for j = 1:M
     end
 end
 sig = max(sig, options.MinSigma);
-score = abs(x - med) ./ sig;                     % NaN where sig is 0 or x NaN
+score = abs(x - med) ./ sig;
+score(sig == 0) = NaN;                           % R-003: a zero scale (held or quantised data) flags nothing
 mask = score > options.Threshold;                % NaN > t is false
 mask(~isfinite(x)) = false;
 info.median = med; info.sigma = sig; info.score = score;
