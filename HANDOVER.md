@@ -1,12 +1,41 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.53 · 2026-12-01 · the pool as downloaded, release 2.1.0 (scope frozen; verdicts in the PR)**
+**Revision 0.54 · 2026-12-04 · convention amendment (ACX2, gracefoReading's download functions) and the renamed missing-archive id; no release**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Convention amendment and missing-archive id — 2026-12-04; no release
+
+**Owner, 2026-12-04:** amend the shared data-pool convention (HANDOVER O-20
+of gracefoReading) in every repository, and make the consumers of
+`gracefoReading.poolFiles` accept the error id gracefoReading 3.0.0 renames.
+One branch and one PR for both.
+
+- `docs/DATA_POOL.md` sections 1 to 5 byte for byte from the amended
+  convention: section 3 names the sets `<noLRI|LRI|ACX|ACX2>` (Level-1B) and
+  `<noLRI|LRI|ACX2>` (Level-1A); section 4 has four toolboxes with a download
+  function (`gracefoReading.downloadL1b` / `downloadL1a` added). SHA-256 of
+  sections 1-5: 3beb0742...437e (was b18fa2b0...0579015). This repository has
+  no check of sections 1-5 (TestPoolReport compares only section 6 with the
+  catalogue), so only the text changes; section 6 and `internal.dataCatalogue`
+  are unchanged.
+- `tests/poolDayFile.m`, `tests/data/make_excerpts.m` and `TestPoolDayFile`
+  accept `gracefoReading:poolFiles:missingArchive` (gracefoReading 3.0.0) and
+  the old `gracefoReading:poolFiles:Missing` (< 3.0.0); `TestPoolDayFile`'s
+  two missing-day tests check either id (local `verifyMissing`) instead of
+  `verifyError` with one. `unreadableArchive` unchanged. Comments naming the
+  archive sets add ACX2.
+- No version bump (tests and docs only, as GUIDE rev 1.18): no code of the
+  toolbox changes. Predicted fast tier unchanged: **685 + 0 + 0**.
+
+**Not verified here:** no MATLAB in the session (tier B); static audit and
+documentation check run locally (clean, in sync).
 
 ---
 

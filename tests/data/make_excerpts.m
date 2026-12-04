@@ -14,7 +14,7 @@ function record = make_excerpts(options)
 %     the test that reads it. The source is the file of the same name in
 %     the day's archive as downloaded (docs/DATA_POOL.md sections 2 and 3,
 %     revision of 2026-12-01: in GRACEFO/L1B/RL04/<yyyy>/,
-%     gracefo_1B_<yyyy-mm-dd>_RL04.ascii.<noLRI|LRI|ACX>.tgz; in
+%     gracefo_1B_<yyyy-mm-dd>_RL04.ascii.<noLRI|LRI|ACX|ACX2>.tgz; in
 %     GRACE/L1B/JPL/RL02/<yyyy>/, grace_1B_<yyyy-mm-dd>_02.tar.gz), taken out by
 %     gracefoReading.poolFiles (gracefoReading 2.2.0), which extracts into
 %     the pool's cache; unpacked day folders are not read. Each excerpt keeps the
@@ -62,7 +62,7 @@ function record = make_excerpts(options)
 %     per file, 5 MB in all) are checked by tests/TestDataSources.m.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-04 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.DataPool (1,1) string = ""
@@ -155,7 +155,9 @@ function src = sourceFile(pool, rel)
     try
         files = gracefoReading.poolFiles(product, day, DataPool = pool, Pattern = name);
     catch err
-        if err.identifier ~= "gracefoReading:poolFiles:Missing"
+        % missingArchive from gracefoReading 3.0.0, Missing before it.
+        missingIds = ["gracefoReading:poolFiles:missingArchive", "gracefoReading:poolFiles:Missing"];
+        if ~any(err.identifier == missingIds)
             rethrow(err);
         end
         files = strings(0, 1);
