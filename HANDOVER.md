@@ -93,6 +93,16 @@ case that equals v1.3.1 again fails (stale entry).
 
 **Predicted fast tier:** 692 + 45 (TestNumericsReview 5 -> 50) = **737**.
 
+**Measured:** CI run 47437055155 on 390ecca (MATLAB R2026a Update 5,
+self-hosted Windows, 2026-12-04): **737 + 0 + 0 = 737**, audit and gate green;
+static audit clean at 2.2.0, docs in sync.
+
+**Debt (named):** the gate counts tests without noticing an excluded class:
+in run 47436128938 a syntax error made MATLAB exclude TestNumericsReview with a
+warning, and the gate reported 687 tests (prediction 737) as the total. The
+prediction caught it; the gate should fail on an excluded test file (ci-actions
+or `timeSeriesPreparationCiGate`; owner's decision, not changed here).
+
 ---
 
 ## Convention amendment and missing-archive id — 2026-12-04; no release
