@@ -15,9 +15,9 @@ function [Q, pValue, df] = tsLjungBox(resid, lags, nParam)
 %       Q = N (N + 2) sum_{k=1..L} r_k^2 / (N - k),
 %     which under H0 is chi-square with df = max(L - nParam, 1) degrees of
 %     freedom, nParam = p + q the fitted ARMA parameters. pValue is the
-%     upper tail 1 - chi2cdf(Q, df); a small value rejects whiteness. Base
-%     MATLAB only: the chi-square CDF is the regularised incomplete gamma
-%     function, by series (x < a + 1) or Lentz continued fraction.
+%     upper tail of chi2(df) at Q, computed directly (MATLAB gammainc,
+%     'upper'), so p-values far below eps keep their relative accuracy; a
+%     small value rejects whiteness. Base MATLAB only.
 %
 %   INPUTS
 %     resid   (:,1) double   -   Residual series; NaN marks a missing
@@ -30,14 +30,14 @@ function [Q, pValue, df] = tsLjungBox(resid, lags, nParam)
 %
 %   OUTPUTS
 %     Q       (1,1) double   -   Ljung-Box statistic.
-%     pValue  (1,1) double   -   Upper-tail p-value, 1 - chi2cdf(Q, df).
+%     pValue  (1,1) double   -   Upper-tail p-value, P(chi2(df) > Q).
 %     df      (1,1) double   -   Degrees of freedom, max(L - nParam, 1).
 %
 %   ACCURACY
-%     The incomplete gamma series and continued fraction stop at a relative
-%     change below 1e-14 (at most 1000 terms), as in tsCheckResiduals. The
-%     chi-square law of Q is asymptotic (Ljung and Box 1978). Unchanged from
-%     sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.
+%     Q is v1.3.1's. The p-value is MATLAB's upper regularised incomplete
+%     gamma, full relative accuracy also below eps (2.2.0; v1.3.1 formed
+%     1 - CDF, which rounds to 0 there). The chi-square law of Q is
+%     asymptotic (Ljung and Box 1978).
 %
 %   ERRORS
 %     (none)
@@ -86,34 +86,5 @@ function [Q, pValue, df] = tsLjungBox(resid, lags, nParam)
     k = (1:lags)';
     Q  = N*(N+2) * sum( r.^2 ./ (N - k) );
     df = max(lags - nParam, 1);
-    pValue = 1 - local_chi2cdf(Q, df);
-end
-
-% ----------------------------------------------------------------------
-function p = local_chi2cdf(x, k)
-    if x <= 0, p = 0; return; end
-    p = local_gammainc(x/2, k/2);             % regularised lower incomplete gamma
-end
-
-function g = local_gammainc(x, a)
-    if x < a + 1                              % series expansion
-        ap = a; s = 1/a; del = s;
-        for n = 1:1000
-            ap = ap + 1; del = del * x/ap; s = s + del;
-            if abs(del) < abs(s)*1e-14, break; end
-        end
-        g = s * exp(-x + a*log(x) - gammaln(a));
-    else                                      % continued fraction (Lentz)
-        tiny = 1e-300;
-        b = x + 1 - a; c = 1/tiny; d = 1/b; h = d;
-        for i = 1:1000
-            an = -i*(i - a); b = b + 2;
-            d = an*d + b; if abs(d) < tiny, d = tiny; end
-            c = b + an/c; if abs(c) < tiny, c = tiny; end
-            d = 1/d; del = d*c; h = h*del;
-            if abs(del - 1) < 1e-14, break; end
-        end
-        g = 1 - exp(-x + a*log(x) - gammaln(a)) * h;
-    end
-    g = min(max(g, 0), 1);
+    pValue = gammainc(Q/2, df/2, 'upper');   % upper tail directly, no 1 - CDF cancellation (S-001)
 end

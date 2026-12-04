@@ -51,7 +51,7 @@ th { background: #f0f0f0; }
 <tr><td><code>hi</code></td><td>h,1</td><td><code>double</code></td><td>&mdash;</td><td>- Upper bound of the (1 - alpha) interval.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit. The sigtools HANDOFF (section 3) records: the seasonal path against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se within about 0.3 % and the one-step se exactly; the bootstrap half-width reproduces the Gaussian one to about 1-3 % for Gaussian residuals, with about nominal out-of-sample coverage for Gaussian and skewed innovations. The normal quantile is good to about 1e-9 (the source&#x27;s comment on its Acklam approximation).</p>
+<p>sigtools v1.3.1 but for 2.2.0&#x27;s fixes: an exact-ML model is forecast from its Kalman state (the exact conditional mean; v1.3.1 fed its scaled standardised innovations into the MA recursion, off by 0.15 % at theta = 0.99 and n = 100), and the bootstrap pool of a CSS model leaves out the residuals CSS fixes at zero. TestSigtoolsEquivalence lists these as departures. The sigtools HANDOFF (section 3) records: the seasonal path against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se within about 0.3 % and the one-step se exactly; the bootstrap half-width reproduces the Gaussian one to about 1-3 % for Gaussian residuals, with about nominal out-of-sample coverage for Gaussian and skewed innovations. The normal quantile is good to about 1e-9 (the source&#x27;s comment on its Acklam approximation).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>

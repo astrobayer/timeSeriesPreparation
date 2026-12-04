@@ -27,7 +27,7 @@ th { background: #f0f0f0; }
 [Q, pValue, df] = timeSeriesPreparation.tsmodels.tsLjungBox(resid, lags)
 [Q, pValue, df] = timeSeriesPreparation.tsmodels.tsLjungBox(resid, lags, nParam)</code></pre>
 <h2>Description</h2>
-<p>Tests whether the residuals of a fitted model are white, jointly over the first L lags: H0 says the innovations are uncorrelated up to lag L. NaN residuals (missing epochs) and leading exact zeros (the conditioning samples of a CSS fit) are dropped, the mean is removed, and with r_k the sample ACF of tsAcf, Q = N (N + 2) sum_{k=1..L} r_k^2 / (N - k), which under H0 is chi-square with df = max(L - nParam, 1) degrees of freedom, nParam = p + q the fitted ARMA parameters. pValue is the upper tail 1 - chi2cdf(Q, df); a small value rejects whiteness. Base MATLAB only: the chi-square CDF is the regularised incomplete gamma function, by series (x &lt; a + 1) or Lentz continued fraction.</p>
+<p>Tests whether the residuals of a fitted model are white, jointly over the first L lags: H0 says the innovations are uncorrelated up to lag L. NaN residuals (missing epochs) and leading exact zeros (the conditioning samples of a CSS fit) are dropped, the mean is removed, and with r_k the sample ACF of tsAcf, Q = N (N + 2) sum_{k=1..L} r_k^2 / (N - k), which under H0 is chi-square with df = max(L - nParam, 1) degrees of freedom, nParam = p + q the fitted ARMA parameters. pValue is the upper tail of chi2(df) at Q, computed directly (MATLAB gammainc, &#x27;upper&#x27;), so p-values far below eps keep their relative accuracy; a small value rejects whiteness. Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -39,11 +39,11 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>Q</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Ljung-Box statistic.</td></tr>
-<tr><td><code>pValue</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Upper-tail p-value, 1 - chi2cdf(Q, df).</td></tr>
+<tr><td><code>pValue</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Upper-tail p-value, P(chi2(df) &gt; Q).</td></tr>
 <tr><td><code>df</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Degrees of freedom, max(L - nParam, 1).</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>The incomplete gamma series and continued fraction stop at a relative change below 1e-14 (at most 1000 terms), as in tsCheckResiduals. The chi-square law of Q is asymptotic (Ljung and Box 1978). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>Q is v1.3.1&#x27;s. The p-value is MATLAB&#x27;s upper regularised incomplete gamma, full relative accuracy also below eps (2.2.0; v1.3.1 formed 1 - CDF, which rounds to 0 there). The chi-square law of Q is asymptotic (Ljung and Box 1978).</p>
 <h2>Errors</h2>
 <p>(none) A non-numeric or complex resid, or a lags or nParam that is not a numeric scalar or [], is refused by the arguments block with a MATLAB: identifier.</p>
 <h2>Example</h2>

@@ -16,7 +16,10 @@ function [best, table] = tsAutoArima(x, maxP, maxQ, d, options)
 %     order, sorted by the criterion (ties keep the grid order: p outer, q
 %     inner). AIC = 2 nll + 2 k and BIC = 2 nll + k log(nObs), with k the
 %     number of coefficients plus one, as tsFitArima computes them; d is
-%     fixed, so all candidates share one differenced series. Base MATLAB
+%     fixed, so all candidates share one differenced series. With Method
+%     "css" every order is conditioned on the first max(maxP, maxQ)
+%     samples (tsFitArima's Condition), so all likelihoods cover the same
+%     samples. Base MATLAB
 %     only.
 %
 %   INPUTS
@@ -100,6 +103,11 @@ function [best, table] = tsAutoArima(x, maxP, maxQ, d, options)
 
     crit = lower(options.Criterion);
     keep = namedargs2cell(rmfield(options, 'Criterion'));
+    % N-008: CSS conditions every order on the same first max(maxP, maxQ)
+    % samples, so that the likelihoods share one sample and compare.
+    if isfield(options, 'Method') && strcmpi(string(options.Method), "css")
+        keep = [keep, {'Condition', max(maxP, maxQ)}];
+    end
 
     rows = [];
     models = {};

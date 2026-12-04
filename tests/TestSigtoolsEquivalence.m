@@ -12,6 +12,15 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 %     global random stream reset to the same seed before each call, and
 %     requires isequaln over all outputs.
 %
+%     Release 2.2.0 departs from v1.3.1 on purpose where the numerics
+%     review of 2.1.0 found defects (departure below lists each case with
+%     its findings). For those cases the outputs must differ from the
+%     archive, keep its structure (fields only added where listed), and
+%     agree within a stated relative tolerance (of the largest magnitude
+%     of each array) on every field the fix does not change by design;
+%     the fixed behaviour itself is tested against independent oracles in
+%     the suites of the functions and in TestNumericsReview.
+%
 %     The four split functions compare what they share:
 %       - plotPowerSpectrum's spectra and peaks against powerSpectrum;
 %       - allanVariance without doPlot;
@@ -29,7 +38,8 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 %                   Lyapunov, direct and FFT ACV, PSD and ARMA synthesis).
 %     contract    - every function of the archive's spectral/ and tsmodels/
 %                   is covered by a case.
-%     robustness  - a one-ulp change of an output is detected.
+%     robustness  - a one-ulp change of an output is detected; a listed
+%                   departure that no longer departs is reported.
 %
 %   ---------------------------------------------------------------------
 %   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
@@ -73,8 +83,20 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
             old = c.old();
             rng(c.seed, "twister");
             new = c.new();
-            testCase.verifyTrue(isequaln(old, new), ...
-                Case + ": outputs differ from sigtools v1.3.1.");
+            dep = departure(Case);
+            if isempty(dep)
+                testCase.verifyTrue(isequaln(old, new), ...
+                    Case + ": outputs differ from sigtools v1.3.1.");
+            else
+                % A deliberate departure (a fix of the numerics review of
+                % 2.1.0): the outputs must differ (else the entry is stale),
+                % keep their structure, and agree within the stated
+                % tolerance outside the fields the fix changes on purpose.
+                testCase.verifyFalse(isequaln(old, new), Case + ...
+                    ": listed as a departure (" + dep.ids + ") but equals v1.3.1; remove the entry.");
+                [ok, msg] = agree(old, new, dep, Case);
+                testCase.verifyTrue(ok, Case + " (" + dep.ids + "): " + msg);
+            end
         end
     end
 
@@ -108,6 +130,94 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 end
 
 % ------------------------------------------------------------------------
+
+function d = departure(name)
+% Deliberate departures from v1.3.1 (release 2.2.0): ids, the findings of
+% the numerics review of 2.1.0; tol, the relative agreement required on
+% every compared numeric array; added, fields 2.2.0 adds to a struct;
+% skip, fields whose values the fix changes by design (compared in size
+% only). [] for a case that must still equal v1.3.1 bit for bit.
+    mk = @(ids, tol, added, skip) struct("ids", ids, "tol", tol, ...
+        "added", string(added), "skip", string(skip));
+    switch name
+        case "tsFitArima_exact"
+            d = mk("N-003 MA sign, N-005 SE step", 1e-2, strings(0), strings(0));
+        case "tsFitAR_MA_ARMA"
+            d = mk("N-003 MA sign, N-005 SE step", 1e-2, strings(0), strings(0));
+        case "tsAutoArima"
+            d = mk("N-003 MA sign, N-005 SE step", 1e-2, strings(0), strings(0));
+        case "tsAutoSarima"
+            d = mk("N-003 MA sign, N-008 common CSS sample", 1e-1, "condition", strings(0));
+        case "tsForecast_gaussian"
+            d = mk("N-003 MA sign", 1e-2, strings(0), strings(0));
+        case "tsCheckResiduals"
+            d = mk("N-003 MA sign, S-001 upper-tail p-values", 1e-2, strings(0), strings(0));
+        case "tsFitArima_css"
+            d = mk("S-002 nObs and BIC, N-008 CSS condition", 1e-2, "condition", strings(0));
+        case "tsFitArima_gaps"
+            d = mk("N-005 SE step of mu", 1e-2, strings(0), strings(0));
+        case "tsFitSarima_css"
+            d = mk("N-008 CSS condition (field added)", 0, "condition", strings(0));
+        case "tsLjungBox"
+            d = mk("S-001 upper-tail p-value", 1e-10, strings(0), strings(0));
+        otherwise
+            d = [];
+    end
+end
+
+function [ok, msg] = agree(old, new, dep, where)
+% Structure-preserving agreement of NEW with OLD under the departure DEP.
+    ok = true; msg = "";
+    if iscell(old)
+        if ~iscell(new) || ~isequal(size(old), size(new))
+            ok = false; msg = where + ": cell size or class differs"; return
+        end
+        for k = 1:numel(old)
+            [ok, msg] = agree(old{k}, new{k}, dep, where + "{" + k + "}");
+            if ~ok, return; end
+        end
+    elseif isstruct(old)
+        if ~isstruct(new) || ~isequal(size(old), size(new))
+            ok = false; msg = where + ": struct size or class differs"; return
+        end
+        fo = string(fieldnames(old)); fn = string(fieldnames(new));
+        missing = setdiff(fo, fn); extra = setdiff(setdiff(fn, fo), dep.added);
+        if ~isempty(missing) || ~isempty(extra)
+            ok = false; msg = where + ": fields missing [" + strjoin(missing, " ") + ...
+                "] or not listed as added [" + strjoin(extra, " ") + "]"; return
+        end
+        for k = 1:numel(old)
+            for f = fo'
+                if any(f == dep.skip)
+                    if ~isequal(size(old(k).(f)), size(new(k).(f)))
+                        ok = false; msg = where + "." + f + ": size differs"; return
+                    end
+                    continue
+                end
+                [ok, msg] = agree(old(k).(f), new(k).(f), dep, where + "." + f);
+                if ~ok, return; end
+            end
+        end
+    elseif isnumeric(old) || islogical(old)
+        if ~(isnumeric(new) || islogical(new)) || ~isequal(size(old), size(new))
+            ok = false; msg = where + ": size or class differs"; return
+        end
+        if isequaln(old, new), return; end
+        a = double(old(:)); b = double(new(:));
+        if ~isequal(isnan(a), isnan(b))
+            ok = false; msg = where + ": NaN pattern differs"; return
+        end
+        fin = isfinite(a) & isfinite(b);
+        scale = max(abs(a(fin)), [], "all");
+        if isempty(scale) || scale == 0, scale = 1; end
+        dev = max(abs(a(fin) - b(fin)), [], "all") / scale;
+        if ~isequal(a(~fin), b(~fin)) || dev > dep.tol
+            ok = false; msg = where + ": relative deviation " + dev + " > " + dep.tol; return
+        end
+    elseif ~isequal(old, new)
+        ok = false; msg = where + ": differs";
+    end
+end
 
 function names = caseNames()
 % Every case of caseDef, in order.

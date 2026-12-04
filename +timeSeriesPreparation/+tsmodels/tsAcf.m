@@ -108,5 +108,5 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
         end
     end
     lags = (0:maxLag)';
-    conf = 1.96 / sqrt(max(nPairs(2), 1));
+    conf = 1.96 / sqrt(max(nPairs(min(2, end)), 1));   % R-010: maxLag 0 has no lag-1 pairs
 end

@@ -14,11 +14,12 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
 %     non-finite criterion is skipped. best is the fit with the smallest
 %     criterion, tbl lists all successful fits sorted by it.
 %
-%     The differencing orders d and D are searched too, although the
-%     likelihoods of models with different differencing are not strictly
-%     comparable: each fit's own AIC/BIC, based on its own nObs, is used as
-%     returned by tsFitSarima. For a clean comparison fix d and D (maxd =
-%     maxD = 0 on a pre-differenced series). Every option other than
+%     The differencing orders d and D are searched too. With Method "css"
+%     (the default) every candidate is conditioned (tsFitSarima's
+%     Condition) so that its residuals cover the same samples
+%     x(c+1:end), c = maxd + s maxD + max(maxp + s maxP, maxq + s maxQ),
+%     and the criteria compare. With "exact" each fit's own AIC/BIC, on
+%     its own nObs, is used; fix d and D there for a clean comparison. Every option other than
 %     Criterion is passed to each tsFitSarima call only when given, so
 %     tsFitSarima's own defaults (listed under OPTIONS) apply otherwise.
 %     Base MATLAB only.
@@ -123,6 +124,12 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
     mp = maxOrder(1); md = maxOrder(2); mq = maxOrder(3);
     mP = maxSeasonal(1); mD = maxSeasonal(2); mQ = maxSeasonal(3);
 
+    % N-008: with CSS every candidate is conditioned so that its residuals
+    % cover the same samples x(cTot+1:end), whatever its orders and its
+    % differencing; the likelihoods then compare.
+    isCss = ~isfield(options, 'Method') || strcmpi(string(options.Method), "css");
+    cTot = md + s*mD + max(mp + s*mP, mq + s*mQ);
+
     rows = [];  models = {};
     for p = 0:mp
       for d = 0:md
@@ -132,7 +139,9 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
               for Q = 0:mQ
                 if (p+d+q+P+D+Q) == 0, continue; end
                 try
-                    mdl = timeSeriesPreparation.tsmodels.tsFitSarima(x, [p d q], [P D Q], s, keep{:});
+                    extra = {};
+                    if isCss, extra = {'Condition', cTot - d - s*D}; end
+                    mdl = timeSeriesPreparation.tsmodels.tsFitSarima(x, [p d q], [P D Q], s, keep{:}, extra{:});
                     switch crit
                         case 'aic', c = mdl.aic;
                         case 'bic', c = mdl.bic;

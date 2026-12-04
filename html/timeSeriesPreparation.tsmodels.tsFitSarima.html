@@ -45,14 +45,15 @@ model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 1], [1 1 0], 12, Meth
 <tr><td><code>Display</code></td><td>1,1</td><td><code>string</code></td><td>&quot;off&quot;</td><td>fminsearch display: &quot;off&quot;, &quot;iter&quot;, &quot;final&quot; or &quot;notify&quot;.</td></tr>
 <tr><td><code>MaxIter</code></td><td>1,1</td><td><code>double</code></td><td>3000</td><td>fminsearch iteration cap per start, &gt; 0.</td></tr>
 <tr><td><code>NStart</code></td><td>1,1</td><td><code>double</code></td><td>3</td><td>Number of starts, &gt;= 1; rounded.</td></tr>
+<tr><td><code>Condition</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] &quot;css&quot; only: leading residuals set to zero, in [max(p+sP, q+sQ), n-2]; [] = max(p+sP, q+sQ). tsAutoSarima passes one value for the whole grid.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>model</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: type (char, e.g. &#x27;SARIMA(1,0,1)(1,1,0)_12&#x27;); p, d, q, P, D, Q, season; const, mu; ar (1,p), ma (1,q), sar (1,P), sma (1,Q); arExpanded and maExpanded (1,:), the expanded polynomials 1 - ... and 1 + ... in B; sigma2; resid (n,1); logL; n, the length of the differenced series; nObs, the samples in the likelihood; k; aic; bic; x; xd, the differenced series; diffInfo (struct d, D, s, seeds); method (char); converged, fminsearch exit flag 1; obs (n,1) logical, exact method only. No standard errors.</td></tr>
+<tr><td><code>model</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: type (char, e.g. &#x27;SARIMA(1,0,1)(1,1,0)_12&#x27;); p, d, q, P, D, Q, season; const, mu; ar (1,p), ma (1,q), sar (1,P), sma (1,Q); arExpanded and maExpanded (1,:), the expanded polynomials 1 - ... and 1 + ... in B; sigma2; resid (n,1); logL; n, the length of the differenced series; nObs, the samples in the likelihood; condition (&quot;css&quot; only); k; aic; bic; x; xd, the differenced series; diffInfo (struct d, D, s, seeds); method (char); converged, fminsearch exit flag 1; obs (n,1) logical, exact method only. No standard errors.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit. The sigtools HANDOFF (section 3) records that the expanded-ARMA Kalman filter reproduces the direct multivariate-normal concentrated log-likelihood to about 1e-14, both for a complete series and with missing samples (gap filter against the density of the observed subset: exact to 0). The optimum is only as good as fminsearch from NStart starts (TolX 1e-8).</p>
+<p>sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the reparametrisation, the CSS conditioning sample), which TestSigtoolsEquivalence lists as departures. The sigtools HANDOFF (section 3) records that the expanded-ARMA Kalman filter reproduces the direct multivariate-normal concentrated log-likelihood to about 1e-14, both for a complete series and with missing samples (gap filter against the density of the observed subset: exact to 0). The optimum is only as good as fminsearch from NStart starts (TolX 1e-8).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -60,7 +61,8 @@ model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 1], [1 1 0], 12, Meth
 <tr><td><code>timeSeriesPreparation:tsFitSarima:tooShort</code></td><td>Input</td><td>fewer than p + q + s (P + Q) + 3 observed samples after differencing.</td></tr>
 <tr><td><code>timeSeriesPreparation:tsFitSarima:gapsNeedExact</code></td><td>Gaps</td><td>x has NaN gaps and Method is not &quot;exact&quot;.</td></tr>
 <tr><td><code>timeSeriesPreparation:tsFitSarima:gapsWithDiff</code></td><td>Gaps</td><td>x has NaN gaps and d &gt; 0 or D &gt; 0.</td></tr>
-<tr><td><code>timeSeriesPreparation:tsFitSarima:badOption</code></td><td>Options</td><td>Method is not &quot;css&quot; or &quot;exact&quot; (case-insensitive). A non-numeric or complex x, an order that is not three nonnegative integers, or a seasonal s that is not an integer &gt;= 2 is refused by validateattributes, and another option outside its domain by the arguments block, with a MATLAB: identifier.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsFitSarima:badOption</code></td><td>Options</td><td>Method is not &quot;css&quot; or &quot;exact&quot; (case-insensitive).</td></tr>
+<tr><td><code>timeSeriesPreparation:tsFitSarima:badCondition</code></td><td>Options</td><td>Condition outside [max(p+sP, q+sQ), n-2]. A non-numeric or complex x, an order that is not three nonnegative integers, or a seasonal s that is not an integer &gt;= 2 is refused by validateattributes, and another option outside its domain by the arguments block, with a MATLAB: identifier.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A seasonal AR(1) with period 12 and PHI = 0.5, fitted by CSS.</p>

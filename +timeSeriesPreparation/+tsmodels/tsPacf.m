@@ -124,7 +124,8 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
              'interpret with caution or fill gaps before identification.']);
     end
     lags = (1:maxLag)';
-    conf = 1.96 / sqrt(max(min(nPairs(2:end)), 1));
+    np = nPairs(2:end); if isempty(np), np = nPairs(1); end   % R-010: maxLag 0
+    conf = 1.96 / sqrt(max(min(np), 1));
 end
 
 % ======================================================================
