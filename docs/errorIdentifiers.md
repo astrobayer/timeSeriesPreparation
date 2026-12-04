@@ -48,7 +48,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:correlate:epochMismatch` | `+timeSeriesPreparation/correlate.m` | Input | drv is not drivers' output on arc.t. |
 | `timeSeriesPreparation:correlate:irregularGrid` | `+timeSeriesPreparation/correlate.m` | Input | the epochs are not uniformly spaced. |
 | `timeSeriesPreparation:correlate:modelMismatch` | `+timeSeriesPreparation/correlate.m` | Input | model lacks a, b or mu, or its rows differ from the arc's axes, or a(:,1) or b(:,1) is not 1. |
-| `timeSeriesPreparation:correlate:nEffInvalid` | `+timeSeriesPreparation/correlate.m` | Numerical | the Bartlett effective sample size is not in (3, n]; the Fisher-z interval is NaN where nEff <= 3. |
+| `timeSeriesPreparation:correlate:nEffInvalid` | `+timeSeriesPreparation/correlate.m` | Numerical | the Bartlett effective sample size is not a finite number above 3 (its sum is <= -1/2, or n is small); the Fisher-z interval is NaN. An nEff somewhat above n (negatively correlated ACFs) is valid. |
 | `timeSeriesPreparation:correlate:tooFewPairs` | `+timeSeriesPreparation/correlate.m` | Input | an axis and a driver share fewer than 10 whitened samples at lag 0. |
 | `timeSeriesPreparation:crnApply:badKernel` | `+timeSeriesPreparation/crnApply.m` | Kernel | kernel lacks a field of crnKernel's output, or its taps are not Nf x 1. |
 | `timeSeriesPreparation:crnApply:emptyArc` | `+timeSeriesPreparation/crnApply.m` | Input | the arc holds no samples. An OutputEpochs that is not int64 is refused by the arguments block with a MATLAB: identifier. |
@@ -69,7 +69,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:detectJumps:dataEmpty` | `+timeSeriesPreparation/+qc/detectJumps.m` | Data | a channel has fewer than 2 MinSegment finite samples. |
 | `timeSeriesPreparation:detectJumps:inputEpoch` | `+timeSeriesPreparation/+qc/detectJumps.m` | Input | Epoch is missing, not a datetime, or not UTC. |
 | `timeSeriesPreparation:detectJumps:inputPriors` | `+timeSeriesPreparation/+qc/detectJumps.m` | Input | Priors is not a qc.eventTable. |
-| `timeSeriesPreparation:detectJumps:inputRange` | `+timeSeriesPreparation/+qc/detectJumps.m` | Input | Penalty is not positive, MinSegment is below 2 (3 for slope) or not an integer, or PriorWindow_s is not positive. |
+| `timeSeriesPreparation:detectJumps:inputRange` | `+timeSeriesPreparation/+qc/detectJumps.m` | Input | Penalty is not positive, MinSegment is below 2 (3 for slope) or not an integer, MaxSegment is below 2 MinSegment or not an integer or Inf, or PriorWindow_s is not positive. |
 | `timeSeriesPreparation:detectJumps:inputShape` | `+timeSeriesPreparation/+qc/detectJumps.m` | Input | r is not Kx1 or Kx3, or Epoch is not Kx1. |
 | `timeSeriesPreparation:detectTemplates:inputEpoch` | `+timeSeriesPreparation/+qc/detectTemplates.m` | Input | Epoch is missing, not a datetime or not UTC. |
 | `timeSeriesPreparation:detectTemplates:inputPriors` | `+timeSeriesPreparation/+qc/detectTemplates.m` | Input | Priors is not a qc.eventTable. |

@@ -39,6 +39,7 @@ th { background: #f0f0f0; }
 <tr><td><code>Model</code></td><td>1,1</td><td><code>string</code></td><td>&quot;level&quot;</td><td>&quot;level&quot; or &quot;slope&quot;.</td></tr>
 <tr><td><code>Penalty</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>Per change point; [] = BIC.</td></tr>
 <tr><td><code>MinSegment</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>Shortest segment in samples; [] = 2 (level) or 3 (slope).</td></tr>
+<tr><td><code>MaxSegment</code></td><td>1,1</td><td><code>double</code></td><td>Inf</td><td>Longest segment in samples, &gt;= 2 MinSegment; Inf = exact (2.2.0, P-002).</td></tr>
 <tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>qc.eventTable rows to assign.</td></tr>
 <tr><td><code>PriorWindow_s</code></td><td>1,1</td><td><code>double</code></td><td>60</td><td>Assignment window, s.</td></tr>
 </table>
@@ -49,13 +50,13 @@ th { background: #f0f0f0; }
 <tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: changePoints (1,M cell, first sample of each new segment); penalty, sigma, cost (1,M); segments (1,M cell of [first last level|intercept slope]); model; provenance.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Exact optimisation for the stated cost and penalty; the ported tests hold it to the exhaustive optimum of an independent Python oracle, bitwise in the indices. A step h in white noise sigma is found when h^2 n1 n2/(n1 + n2) &gt; beta. Coloured noise without whitening gives spurious level changes: whiten first.</p>
+<p>Exact optimisation for the stated cost and penalty (with the default MaxSegment Inf); the ported tests hold it to the exhaustive optimum of an independent Python oracle, bitwise in the indices. A step h in white noise sigma is found when h^2 n1 n2/(n1 + n2) &gt; beta. Coloured noise without whitening gives spurious level changes: whiten first.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:detectJumps:inputShape</code></td><td>Input</td><td>r is not Kx1 or Kx3, or Epoch is not Kx1.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectJumps:inputEpoch</code></td><td>Input</td><td>Epoch is missing, not a datetime, or not UTC.</td></tr>
-<tr><td><code>timeSeriesPreparation:detectJumps:inputRange</code></td><td>Input</td><td>Penalty is not positive, MinSegment is below 2 (3 for slope) or not an integer, or PriorWindow_s is not positive.</td></tr>
+<tr><td><code>timeSeriesPreparation:detectJumps:inputRange</code></td><td>Input</td><td>Penalty is not positive, MinSegment is below 2 (3 for slope) or not an integer, MaxSegment is below 2 MinSegment or not an integer or Inf, or PriorWindow_s is not positive.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectJumps:inputPriors</code></td><td>Input</td><td>Priors is not a qc.eventTable.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectJumps:dataEmpty</code></td><td>Data</td><td>a channel has fewer than 2 MinSegment finite samples.</td></tr>
 </table>
@@ -65,7 +66,7 @@ th { background: #f0f0f0; }
 t = datetime(2020, 1, 1, &quot;TimeZone&quot;, &quot;UTC&quot;) + seconds((0:999)&#x27;);
 [events, info] = timeSeriesPreparation.qc.detectJumps(x, Epoch = t);</code></pre>
 <h2>Limitations</h2>
-<p>Quadratic when pruning keeps many candidates, which happens on a long series with few jumps (about 3 min for one day of three axes at 1 Hz with the port). Each step is vectorised over the candidates, whose cumulative sums and F(tau) are cached beside them (X-16).</p>
+<p>Quadratic when pruning keeps many candidates, which happens on a long series with few jumps (about 3 min for one day of three axes at 1 Hz with the port, 36 s in 2.1.0). Each step is vectorised over the candidates, whose cumulative sums and F(tau) are cached beside them (X-16). A finite MaxSegment bounds the candidates and makes it linear, at the price of a change point at least every MaxSegment samples: the optimum is then the constrained one (numerics review of 2.1.0, P-002; the default stays exact).</p>
 <h2>References</h2>
 <p>Killick, R., Fearnhead, P., Eckley, I. A. (2012). Optimal detection of changepoints with a linear computational cost. J. Am. Stat. Assoc. 107, 1590-1598. Schwarz, G. (1978). Estimating the dimension of a model. Ann. Stat. 6, 461-464.</p>
 <h2>See also</h2>

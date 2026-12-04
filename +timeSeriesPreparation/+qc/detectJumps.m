@@ -43,6 +43,10 @@ function [events, info] = detectJumps(r, options)
 %     MinSegment     (1,1) double     []         Shortest segment in
 %                                                samples; [] = 2 (level)
 %                                                or 3 (slope).
+%     MaxSegment     (1,1) double     [Inf]      Longest segment in
+%                                                samples, >= 2
+%                                                MinSegment; Inf = exact
+%                                                (2.2.0, P-002).
 %     Priors         (N,8) table      []         qc.eventTable rows to
 %                                                assign.
 %     PriorWindow_s  (1,1) double     [60]       Assignment window, s.
@@ -57,7 +61,8 @@ function [events, info] = detectJumps(r, options)
 %                                model; provenance.
 %
 %   ACCURACY
-%     Exact optimisation for the stated cost and penalty; the ported
+%     Exact optimisation for the stated cost and penalty (with the
+%     default MaxSegment Inf); the ported
 %     tests hold it to the exhaustive optimum of an independent Python
 %     oracle, bitwise in the indices. A step h in white noise sigma is
 %     found when h^2 n1 n2/(n1 + n2) > beta. Coloured noise without
@@ -71,7 +76,8 @@ function [events, info] = detectJumps(r, options)
 %           not a datetime, or not UTC.
 %       timeSeriesPreparation:detectJumps:inputRange - Penalty is not
 %           positive, MinSegment is below 2 (3 for slope) or not an
-%           integer, or PriorWindow_s is not positive.
+%           integer, MaxSegment is below 2 MinSegment or not an integer
+%           or Inf, or PriorWindow_s is not positive.
 %       timeSeriesPreparation:detectJumps:inputPriors - Priors is not a
 %           qc.eventTable.
 %     Data:
@@ -87,8 +93,12 @@ function [events, info] = detectJumps(r, options)
 %   LIMITATIONS
 %     Quadratic when pruning keeps many candidates, which happens on a
 %     long series with few jumps (about 3 min for one day of three axes
-%     at 1 Hz with the port). Each step is vectorised over the candidates,
-%     whose cumulative sums and F(tau) are cached beside them (X-16).
+%     at 1 Hz with the port, 36 s in 2.1.0). Each step is vectorised over
+%     the candidates, whose cumulative sums and F(tau) are cached beside
+%     them (X-16). A finite MaxSegment bounds the candidates and makes it
+%     linear, at the price of a change point at least every MaxSegment
+%     samples: the optimum is then the constrained one (numerics review
+%     of 2.1.0, P-002; the default stays exact).
 %
 %   REFERENCES
 %     Killick, R., Fearnhead, P., Eckley, I. A. (2012). Optimal detection
@@ -107,6 +117,7 @@ arguments
     options.Model (1,1) string {mustBeMember(options.Model, ["level","slope"])} = "level"
     options.Penalty double = []
     options.MinSegment double = []
+    options.MaxSegment (1,1) double = Inf
     options.Priors = []
     options.PriorWindow_s (1,1) double = 60
 end
@@ -130,6 +141,10 @@ minSeg = options.MinSegment;
 if isempty(minSeg), minSeg = 2 + slope; end
 if ~isscalar(minSeg) || minSeg < 2 + slope || minSeg ~= fix(minSeg)
     error("timeSeriesPreparation:detectJumps:inputRange", "MinSegment must be an integer >= %d for %s -> got %s", 2 + slope, options.Model, mat2str(minSeg));
+end
+maxSeg = options.MaxSegment;
+if ~(maxSeg >= 2 * minSeg) || (isfinite(maxSeg) && maxSeg ~= fix(maxSeg))
+    error("timeSeriesPreparation:detectJumps:inputRange", "MaxSegment must be an integer >= 2 MinSegment = %d, or Inf -> got %g", 2 * minSeg, maxSeg);
 end
 if ~isempty(options.Penalty) && ~(isscalar(options.Penalty) && options.Penalty > 0)
     error("timeSeriesPreparation:detectJumps:inputRange", "Penalty must be a positive scalar -> got %s", mat2str(options.Penalty));
@@ -163,7 +178,7 @@ for m = 1:M
         beta = options.Penalty;
     end
     pen(m) = beta;
-    [cp, Fopt, seg] = localPelt(x, beta, minSeg, slope);
+    [cp, Fopt, seg] = localPelt(x, beta, minSeg, slope, maxSeg);
     cost(m) = Fopt;
     cps{m} = idx(cp)';                              % first sample (original index) of each new segment
     segs{m} = [idx(seg(:, 1)) idx(seg(:, 2)) seg(:, 3:end)];
@@ -203,10 +218,12 @@ info.sigma = sig;
 info.cost = cost;
 info.segments = segs;
 info.model = options.Model;
-info.provenance = timeSeriesPreparation.internal.provenance("qc.detectJumps", 'Options', struct('Model', options.Model, 'Penalty', options.Penalty, 'MinSegment', minSeg, 'PriorWindow_s', options.PriorWindow_s, 'priors', height(priors)));
+provOpt = struct('Model', options.Model, 'Penalty', options.Penalty, 'MinSegment', minSeg, 'PriorWindow_s', options.PriorWindow_s, 'priors', height(priors));
+if isfinite(maxSeg), provOpt.MaxSegment = maxSeg; end   % the default (exact) leaves the record as in 2.1.0
+info.provenance = timeSeriesPreparation.internal.provenance("qc.detectJumps", 'Options', provOpt);
 end
 
-function [cp, Fopt, seg] = localPelt(x, beta, minSeg, slope)
+function [cp, Fopt, seg] = localPelt(x, beta, minSeg, slope, maxSeg)
 %LOCALPELT Exact penalised segmentation (Killick 2012): F(t) = min_tau F(tau) + C(tau+1..t) + beta.
 n = numel(x);
 tt = (1:n)';
@@ -234,7 +251,7 @@ for t = minSeg:n
             At(end + 1, 1) = St(tau + 1); Att(end + 1, 1) = Stt(tau + 1); Axt(end + 1, 1) = Sxt(tau + 1); %#ok<AGROW>
         end
     end
-    drop = DA <= t;                                  % pruned minSeg steps ago
+    drop = DA <= t | t - R > maxSeg;                 % pruned minSeg steps ago, or too long (P-002)
     if any(drop)
         keep = ~drop;
         R = R(keep); A1 = A1(keep); A2 = A2(keep); FA = FA(keep); DA = DA(keep);
