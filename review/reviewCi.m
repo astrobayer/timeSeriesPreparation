@@ -237,7 +237,9 @@ function faults(root, mutFile)
                     tf = dir(fullfile(work, "tests", "**", tests(j) + ".m"));
                     if isempty(tf), fprintf("FI %s | test %s not found\n", m.id, tests(j)); continue; end
                     sj = matlab.unittest.TestSuite.fromFile(fullfile(tf(1).folder, tf(1).name));
-                    slow = arrayfun(@(x) any(ismember(x.Tags, ["speed" "extended" "realdata"])), sj);
+                    excl = ["speed" "extended" "realdata"];
+                    if isfield(m, "includeExtended") && m.includeExtended, excl = "realdata"; end
+                    slow = arrayfun(@(x) any(ismember(x.Tags, excl)), sj);
                     s = [s, sj(~slow)]; %#ok<AGROW>
                 end
             end

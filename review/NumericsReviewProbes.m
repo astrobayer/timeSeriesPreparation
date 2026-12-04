@@ -80,8 +80,8 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             ts = double(0:N - 1)' / 10;
             s = 1e3 * sin(2 * pi * ts / 5640);
             c = 2.2e5;
-            a = timeSeriesPreparation.crnApply(A_arc(t, c + s, "KBR1A", "m"), k, Derivative = 2);
-            b = timeSeriesPreparation.crnApply(A_arc(t, s, "KBR1A", "m"), k, Derivative = 2);
+            a = timeSeriesPreparation.crnApply(tc.A_arc(t, c + s, "KBR1A", "m"), k, Derivative = 2);
+            b = timeSeriesPreparation.crnApply(tc.A_arc(t, s, "KBR1A", "m"), k, Derivative = 2);
             in = ~isnan(a.obs);
             d = max(abs(a.obs(in) - b.obs(in)));
             bound = 300 * eps * max(abs(k.ddF)) * c;
@@ -110,7 +110,7 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             L = 30;
             model = struct("acv", [phi(1).^(0:L)' / (1 - phi(1)^2), phi(2).^(0:L)' / (1 - phi(2)^2)], ...
                 "dt", 1, "mu", [0 0]);
-            arc = A_arc(int64(0:299)' * int64(1e9), X, "ACT1B", "m/s2");
+            arc = tc.A_arc(int64(0:299)' * int64(1e9), X, "ACT1B", "m/s2");
             once = timeSeriesPreparation.fill(arc, Method = "collocation", Model = model, MaxGap = 10);
             twice = timeSeriesPreparation.fill(once, Method = "collocation", Model = model, MaxGap = 10);
             [~, infoNone] = timeSeriesPreparation.fill(once);
@@ -146,7 +146,7 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             x = x(1:N);
             x(300:304) = NaN;
             model = struct("acv", acv, "dt", 1, "mu", 0);
-            arc = A_arc(int64(0:N - 1)' * int64(1e9), x, "ACT1B", "m/s2");
+            arc = tc.A_arc(int64(0:N - 1)' * int64(1e9), x, "ACT1B", "m/s2");
             id = "";
             try
                 out = timeSeriesPreparation.fill(arc, Method = "collocation", Model = model, MaxGap = 10);
@@ -168,18 +168,18 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
         % ~any(isnan(a),2)), so a NaN stretch in column 2 removes those rows from
         % column 1 too. ORACLE (vectorisation invariant). FAILS now.
             t = 0:7199;
-            g = A_signal(t');
+            g = tc.A_signal(t');
             x2 = g;  % column 2 gets a hole
-            gl = A_signal(t' - 7);
+            gl = tc.A_signal(t' - 7);
             obsX = [gl gl];
             obsX(1000:1999, 2) = NaN;
             tn = int64(t') * int64(1e9);
             w = warning("off", "all");
             restore = onCleanup(@() warning(w));
-            both = timeSeriesPreparation.checkAlignment(A_arc(tn, obsX, "ACT1B", "m/s2"), ...
-                A_arc(tn, [g x2], "MOD1B", "m/s2"));
-            one = timeSeriesPreparation.checkAlignment(A_arc(tn, gl, "ACT1B", "m/s2"), ...
-                A_arc(tn, g, "MOD1B", "m/s2"));
+            both = timeSeriesPreparation.checkAlignment(tc.A_arc(tn, obsX, "ACT1B", "m/s2"), ...
+                tc.A_arc(tn, [g x2], "MOD1B", "m/s2"));
+            one = timeSeriesPreparation.checkAlignment(tc.A_arc(tn, gl, "ACT1B", "m/s2"), ...
+                tc.A_arc(tn, g, "MOD1B", "m/s2"));
             d = max(abs(both.corr(:, 1) - one.corr));
             fprintf('PROBE %s | %s\n', 'A_checkAlignmentColumnNaN', sprintf( ...
                 'batched lag(1)=%.12g single lag=%.12g max|corr diff|=%.3g', both.lag(1), one.lag, d));
@@ -196,8 +196,8 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             tn = int64(t') * int64(1e9);
             w = warning("off", "all");
             restore = onCleanup(@() warning(w));
-            rep = timeSeriesPreparation.checkAlignment(A_arc(tn, A_signal(t' - 7.3), "ACT1B", "m/s2"), ...
-                A_arc(tn, A_signal(t'), "MOD1B", "m/s2"));
+            rep = timeSeriesPreparation.checkAlignment(tc.A_arc(tn, tc.A_signal(t' - 7.3), "ACT1B", "m/s2"), ...
+                tc.A_arc(tn, tc.A_signal(t'), "MOD1B", "m/s2"));
             fprintf('PROBE %s | %s\n', 'A_checkAlignmentSubSample', sprintf( ...
                 'lag=%.9g s err=%.3g s peak=%.9g', rep.lag, rep.lag - 7.3, rep.peak));
             tc.verifyEqual(rep.lag, 7.3, "AbsTol", 2e-3);
@@ -214,8 +214,8 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             tr = (0:5:86400)';
             to = 0.5 + (0:86399)';
             t0 = int64(631152000) * int64(1e9);
-            obs = A_arc(t0 + int64(round(to * 1e9)), zeros(numel(to), 1), "ACT1B", "m/s2");
-            ref = A_arc(t0 + int64(round(tr * 1e9)), f(tr), "MOD1B", "m/s2");
+            obs = tc.A_arc(t0 + int64(round(to * 1e9)), zeros(numel(to), 1), "ACT1B", "m/s2");
+            ref = tc.A_arc(t0 + int64(round(tr * 1e9)), f(tr), "MOD1B", "m/s2");
             out = timeSeriesPreparation.align(obs, ref);
             errP = max(abs(out.obs - f(to)));
             outL = timeSeriesPreparation.align(obs, ref, Method = "linear");
@@ -240,7 +240,7 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             x(1500) = NaN;
             model = struct("acv", phi .^ (0:50)' / (1 - phi^2), "dt", 0.1, "mu", 0);
             t = int64(0:N - 1)' * int64(1e8);
-            filled = timeSeriesPreparation.fill(A_arc(t, x, "ACT1A", "m/s2"), Method = "collocation", ...
+            filled = timeSeriesPreparation.fill(tc.A_arc(t, x, "ACT1A", "m/s2"), Method = "collocation", ...
                 Model = model, MaxGap = 1);
             out = timeSeriesPreparation.crnApply(filled, timeSeriesPreparation.crnKernel("ACC"));
             rows = (1500 - 703):(1500 + 703);
@@ -262,17 +262,17 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
             model = struct("acv", 0.5 .^ (0:20)' / 0.75, "dt", 1, "mu", 0);
             for c = 1:numel(labels)
                 label = labels(c);
-                mk = @(tf) A_case(label, tf);
-                A_report("crnApply", label, @() timeSeriesPreparation.crnApply(mk(t10), k));
-                A_report("fill", label, @() timeSeriesPreparation.fill(mk(t1), Method = "collocation", ...
+                mk = @(tf) tc.A_case(label, tf);
+                tc.A_report("crnApply", label, @() timeSeriesPreparation.crnApply(mk(t10), k));
+                tc.A_report("fill", label, @() timeSeriesPreparation.fill(mk(t1), Method = "collocation", ...
                     Model = model, MaxGap = 20));
-                A_report("checkAlignment", label, @() timeSeriesPreparation.checkAlignment(mk(t1), mk(t1)));
-                A_report("align", label, @() timeSeriesPreparation.align(mk(t1), mk(t1)));
-                A_report("mask", label, @() timeSeriesPreparation.mask(mk(t1)));
+                tc.A_report("checkAlignment", label, @() timeSeriesPreparation.checkAlignment(mk(t1), mk(t1)));
+                tc.A_report("align", label, @() timeSeriesPreparation.align(mk(t1), mk(t1)));
+                tc.A_report("mask", label, @() timeSeriesPreparation.mask(mk(t1)));
             end
             % Inf and single are refused by the Arc constructor itself.
-            A_report("Arc", "Inf", @() A_arc(t1(3), [1; Inf; 2], "ACT1B", "m/s2"));
-            A_report("Arc", "single", @() A_arc(t1(3), single([1; 2; 3]), "ACT1B", "m/s2"));
+            tc.A_report("Arc", "Inf", @() tc.A_arc(t1(3), [1; Inf; 2], "ACT1B", "m/s2"));
+            tc.A_report("Arc", "single", @() tc.A_arc(t1(3), single([1; 2; 3]), "ACT1B", "m/s2"));
             tc.verifyTrue(true);
         end
 
@@ -1636,21 +1636,21 @@ classdef NumericsReviewProbes < matlab.unittest.TestCase
         % Edge-input arcs for the sweep; tf(n) gives n epochs on the grid.
             switch label
                 case "empty"
-                    arc = A_arc(tf(0), zeros(0, 1), "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tf(0), zeros(0, 1), "ACT1B", "m/s2");
                 case "scalar"
-                    arc = A_arc(tf(1), 1, "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tf(1), 1, "ACT1B", "m/s2");
                 case "2 samples"
-                    arc = A_arc(tf(2), [1; 2], "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tf(2), [1; 2], "ACT1B", "m/s2");
                 case "constant"
-                    arc = A_arc(tf(2000), 3 * ones(2000, 1), "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tf(2000), 3 * ones(2000, 1), "ACT1B", "m/s2");
                 case "all NaN"
-                    arc = A_arc(tf(2000), NaN(2000, 1), "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tf(2000), NaN(2000, 1), "ACT1B", "m/s2");
                 case "some NaN"
-                    arc = A_arc(tf(2000), [ones(1000, 1); NaN(10, 1); ones(990, 1)], "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tf(2000), [ones(1000, 1); NaN(10, 1); ones(990, 1)], "ACT1B", "m/s2");
                 otherwise  % "irregular": second half shifted by 30 ms, off any grid
                     tt = tf(2000);
                     tt(1001:end) = tt(1001:end) + int64(3e7);
-                    arc = A_arc(tt, ones(2000, 1), "ACT1B", "m/s2");
+                    arc = NumericsReviewProbes.A_arc(tt, ones(2000, 1), "ACT1B", "m/s2");
             end
         end
 
