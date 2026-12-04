@@ -32,7 +32,10 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:binnedMap:sizeMismatch` | `+timeSeriesPreparation/binnedMap.m` | Input | value, a and b are not vectors of one length. |
 | `timeSeriesPreparation:blockLength:tooShort` | `+timeSeriesPreparation/+internal/blockLength.m` | Input | fewer than 2 (m_max + 1) samples, so step 1 has too few pairs. |
 | `timeSeriesPreparation:blockLength:tooShort` | `+timeSeriesPreparation/bootstrap.m` | Input | automatic block length on too few rows. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:blockLength:tooShort` | `+timeSeriesPreparation/correlate.m` | Input | BlockLength = [] (automatic, Politis-White) on too few whitened pairs: about 2 sqrt(n) + 12, e.g. 30 whitened pairs at n = 30; raised by bootstrap. Pass BlockLength for a short series. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
 | `timeSeriesPreparation:blockLength:tooShort` | `+timeSeriesPreparation/crossval.m` | Input | automatic Gap on too few rows. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:blockLength:tooShort` | `+timeSeriesPreparation/partialCorrelation.m` | Input | BlockLength = [] (automatic, Politis-White) on too few rows: about 2 sqrt(n) + 12, e.g. 30 rows at n = 30; raised by bootstrap. Pass BlockLength for a short series. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:blockLength:tooShort` | `+timeSeriesPreparation/regressDrivers.m` | Input | BlockLength = [] (automatic, Politis-White) on too few rows: about 2 sqrt(n) + 12, e.g. 30 rows at n = 30; raised by bootstrap. Pass BlockLength for a short series. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
 | `timeSeriesPreparation:bootstrap:badStatistic` | `+timeSeriesPreparation/bootstrap.m` | Input | statFcn does not return a 1 x K double row of the same K for every replicate. |
 | `timeSeriesPreparation:bootstrap:blockTooLong` | `+timeSeriesPreparation/bootstrap.m` | Input | BlockLength exceeds the number of rows. |
 | `timeSeriesPreparation:checkAlignment:badGrid` | `+timeSeriesPreparation/checkAlignment.m` | Input | Step is not a whole number of nanoseconds, or MaxLag is not a whole multiple of Step. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
@@ -45,7 +48,8 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:correlate:epochMismatch` | `+timeSeriesPreparation/correlate.m` | Input | drv is not drivers' output on arc.t. |
 | `timeSeriesPreparation:correlate:irregularGrid` | `+timeSeriesPreparation/correlate.m` | Input | the epochs are not uniformly spaced. |
 | `timeSeriesPreparation:correlate:modelMismatch` | `+timeSeriesPreparation/correlate.m` | Input | model lacks a, b or mu, or its rows differ from the arc's axes, or a(:,1) or b(:,1) is not 1. |
-| `timeSeriesPreparation:correlate:tooFewPairs` | `+timeSeriesPreparation/correlate.m` | Input | an axis and a driver share fewer than 10 whitened samples at lag 0. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:correlate:nEffInvalid` | `+timeSeriesPreparation/correlate.m` | Numerical | the Bartlett effective sample size is not in (3, n]; the Fisher-z interval is NaN where nEff <= 3. |
+| `timeSeriesPreparation:correlate:tooFewPairs` | `+timeSeriesPreparation/correlate.m` | Input | an axis and a driver share fewer than 10 whitened samples at lag 0. |
 | `timeSeriesPreparation:crnApply:badKernel` | `+timeSeriesPreparation/crnApply.m` | Kernel | kernel lacks a field of crnKernel's output, or its taps are not Nf x 1. |
 | `timeSeriesPreparation:crnApply:emptyArc` | `+timeSeriesPreparation/crnApply.m` | Input | the arc holds no samples. An OutputEpochs that is not int64 is refused by the arguments block with a MATLAB: identifier. |
 | `timeSeriesPreparation:crnApply:epochNotOnGrid` | `+timeSeriesPreparation/crnApply.m` | Grid | an output epoch is not on the input grid, or OutputEpochs is not strictly increasing. |
@@ -72,6 +76,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:detectTemplates:inputRange` | `+timeSeriesPreparation/+qc/detectTemplates.m` | Input | Threshold or PriorWindow_s is not positive. |
 | `timeSeriesPreparation:detectTemplates:inputShape` | `+timeSeriesPreparation/+qc/detectTemplates.m` | Input | r is not K x 3, or Epoch is not K x 1. |
 | `timeSeriesPreparation:detectTemplates:unknownSatellite` | `+timeSeriesPreparation/+qc/detectTemplates.m` | Input | the bank has no template for Satellite. |
+| `timeSeriesPreparation:dlyap:unstable` | `+timeSeriesPreparation/+internal/dlyap.m` | Numerical | T has an eigenvalue on or outside the unit circle. |
 | `timeSeriesPreparation:drivers:badSeries` | `+timeSeriesPreparation/drivers.m` | Input | series lacks a field, or a driver's name is not a field name, its t is not an int64 strictly increasing column, or its value is not a real double column of t's size without Inf. |
 | `timeSeriesPreparation:drivers:duplicateName` | `+timeSeriesPreparation/drivers.m` | Input | two drivers share a name. |
 | `timeSeriesPreparation:drivers:unitUnknown` | `+timeSeriesPreparation/drivers.m` | Input | a driver states no unit. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
@@ -90,8 +95,10 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:fill:maxGapMissing` | `+timeSeriesPreparation/fill.m` | Input | "collocation" without MaxGap (it has no default, Q3). |
 | `timeSeriesPreparation:fill:modelMismatch` | `+timeSeriesPreparation/fill.m` | Input | Model lacks acv, dt or mu, or its columns or dt differ from the arc's. |
 | `timeSeriesPreparation:fill:modelMissing` | `+timeSeriesPreparation/fill.m` | Input | "collocation" without Model. |
-| `timeSeriesPreparation:fill:notPositiveDefinite` | `+timeSeriesPreparation/fill.m` | Numerical | C_oo is not positive definite: Model.acv is not an autocovariance. |
+| `timeSeriesPreparation:fill:notPositiveDefinite` | `+timeSeriesPreparation/fill.m` | Numerical | C_oo is indefinite: Model.acv is not an autocovariance. |
 | `timeSeriesPreparation:fill:referenceDeferred` | `+timeSeriesPreparation/fill.m` | Input | Method "reference", which follows the drivers (X-09). Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:fill:singularCovariance` | `+timeSeriesPreparation/fill.m` | Numerical | C_oo is positive semidefinite but numerically singular (a band-limited model without a white floor); the message gives its condition. |
+| `timeSeriesPreparation:fill:tooShort` | `+timeSeriesPreparation/fill.m` | Input | the arc has fewer than 2 epochs. |
 | `timeSeriesPreparation:hampel:inputShape` | `+timeSeriesPreparation/+qc/hampel.m` | Input | x is not a real 2-D array. |
 | `timeSeriesPreparation:hampel:inputWindow` | `+timeSeriesPreparation/+qc/hampel.m` | Input | Window is even, below 3 or not an integer. |
 | `timeSeriesPreparation:make_excerpts:differs` | `tests/data/make_excerpts.m` | Check | an excerpt differs from its cut. |
@@ -100,6 +107,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:mask:badEclipse` | `+timeSeriesPreparation/mask.m` | Inputs | Eclipse lacks t or value, t is not an increasing int64 column, or value is outside [0, 1]. |
 | `timeSeriesPreparation:mask:badEvents` | `+timeSeriesPreparation/mask.m` | Inputs | Events or Soe lacks a variable, or a window ends before it starts. |
 | `timeSeriesPreparation:mask:badThrusters` | `+timeSeriesPreparation/mask.m` | Inputs | Thrusters has no on_time_* column or its unit is not milliseconds. |
+| `timeSeriesPreparation:mask:emptyArc` | `+timeSeriesPreparation/mask.m` | Inputs | the arc has no epochs. |
 | `timeSeriesPreparation:mask:marginMissing` | `+timeSeriesPreparation/mask.m` | Inputs | a margin is needed but the product has no CRN preset to derive it from; give it. QualFlags without gracefoReading on the path is refused by internal.requirePackage on mask's behalf (depMissing). A layer name that already exists (mask run twice on one arc) is |
 | `timeSeriesPreparation:mask:sizeMismatch` | `+timeSeriesPreparation/mask.m` | Inputs | QualFlags or User does not have one row per epoch of arc. |
 | `timeSeriesPreparation:noise:gapsInPsd` | `+timeSeriesPreparation/noise.m` | Input | Method "psd" on an axis with missing rows. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
@@ -111,7 +119,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:observability:noThreshold` | `+timeSeriesPreparation/observability.m` | Input | no MinWeightFraction given and none in the product's preset. |
 | `timeSeriesPreparation:observability:sizeMismatch` | `+timeSeriesPreparation/observability.m` | Input | X does not have one row per epoch of arc, or Names not one name per column. |
 | `timeSeriesPreparation:partialCorrelation:collinear` | `+timeSeriesPreparation/partialCorrelation.m` | Numerical | the correlation matrix is singular (reciprocal condition below 1e-12: a column constant or a combination of the others). |
-| `timeSeriesPreparation:partialCorrelation:tooFewRows` | `+timeSeriesPreparation/partialCorrelation.m` | Input | fewer than V + 2 complete rows. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:partialCorrelation:tooFewRows` | `+timeSeriesPreparation/partialCorrelation.m` | Input | fewer than V + 2 complete rows. |
 | `timeSeriesPreparation:partialCorrelation:tooFewVariables` | `+timeSeriesPreparation/partialCorrelation.m` | Input | X has fewer than two columns, or Names the wrong length. |
 | `timeSeriesPreparation:plotAllanVariance:sizeMismatch` | `+timeSeriesPreparation/+spectral/plotAllanVariance.m` | Input | adev, info.adevLow or info.adevHigh is not numel(tau) x P. Inputs outside their domain are refused by the arguments block with a MATLAB: identifier. |
 | `timeSeriesPreparation:plotPowerSpectrum:badOption` | `+timeSeriesPreparation/+spectral/plotPowerSpectrum.m` | Options | XScale or YScale is neither "log" nor "linear" (case-insensitive). Other options outside their domain are refused by the arguments block with a MATLAB: identifier. |
@@ -120,6 +128,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:plotResiduals:badInput` | `+timeSeriesPreparation/+tsmodels/plotResiduals.m` | Input | out lacks a field of tsCheckResiduals' output. |
 | `timeSeriesPreparation:powerSpectrum:badOption` | `+timeSeriesPreparation/+spectral/powerSpectrum.m` | Options | a text option is not one of its values (case-insensitive), or Frequencies is not a vector of positive values. Other options outside their domain are refused by the arguments block with a MATLAB: identifier. |
 | `timeSeriesPreparation:powerSpectrum:badRate` | `+timeSeriesPreparation/+spectral/powerSpectrum.m` | Input | a scalar t is not a positive sampling rate. |
+| `timeSeriesPreparation:powerSpectrum:duplicateTime` | `+timeSeriesPreparation/+spectral/powerSpectrum.m` | Input | two valid samples share a time stamp. |
 | `timeSeriesPreparation:powerSpectrum:emptyGrid` | `+timeSeriesPreparation/+spectral/powerSpectrum.m` | Input | the Lomb-Scargle frequency grid is empty (MaxFreq below the first bin). |
 | `timeSeriesPreparation:powerSpectrum:fapResolution` | `+timeSeriesPreparation/+spectral/powerSpectrum.m` | Significance | FAP*NBootstrap < 10: the bootstrap level is noisy. |
 | `timeSeriesPreparation:powerSpectrum:sizeMismatch` | `+timeSeriesPreparation/+spectral/powerSpectrum.m` | Input | t is neither a scalar nor as long as x. |
@@ -137,7 +146,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:readNetcdf:schemaVersion` | `+timeSeriesPreparation/readNetcdf.m` | Input | the file's schema_version is not "1", or it has none (not written by exportNetcdf). |
 | `timeSeriesPreparation:regressDrivers:collinear` | `+timeSeriesPreparation/regressDrivers.m` | Numerical | a driver's VIF exceeds MaxVif, or the drivers are linearly dependent. |
 | `timeSeriesPreparation:regressDrivers:sizeMismatch` | `+timeSeriesPreparation/regressDrivers.m` | Input | P and Z have different rows, or Names or DriverNames the wrong length. |
-| `timeSeriesPreparation:regressDrivers:tooFewRows` | `+timeSeriesPreparation/regressDrivers.m` | Input | fewer than K + 2 complete rows for a parameter. Options outside their domain are refused by the arguments block with a MATLAB: identifier. |
+| `timeSeriesPreparation:regressDrivers:tooFewRows` | `+timeSeriesPreparation/regressDrivers.m` | Input | fewer than K + 2 complete rows for a parameter. |
 | `timeSeriesPreparation:report:exportToRequired` | `+timeSeriesPreparation/report.m` | Input | a campaign result without ExportTo. |
 | `timeSeriesPreparation:report:inputResult` | `+timeSeriesPreparation/report.m` | Input | res is neither a run result nor a campaign result. |
 | `timeSeriesPreparation:residuals:inputShape` | `+timeSeriesPreparation/+qc/residuals.m` | Input | y_meas and y_model are not KxM of one size, or Bias or Scale has the wrong size. |
@@ -179,14 +188,17 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:tsDiff:negativeOrder` | `+timeSeriesPreparation/+tsmodels/tsDiff.m` | Order | d < 0. |
 | `timeSeriesPreparation:tsDiff:nonfiniteWithDiff` | `+timeSeriesPreparation/+tsmodels/tsDiff.m` | Gaps | d > 0 and x holds NaN or Inf. |
 | `timeSeriesPreparation:tsDiff:tooShort` | `+timeSeriesPreparation/+tsmodels/tsDiff.m` | Order | d >= numel(x). |
+| `timeSeriesPreparation:tsFitArima:badCondition` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Method | Condition outside [max(p,q), n-2]. |
 | `timeSeriesPreparation:tsFitArima:badData` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Input | an observed sample is Inf. |
+| `timeSeriesPreparation:tsFitArima:constantData` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Input | the differenced series is constant. |
 | `timeSeriesPreparation:tsFitArima:gapsNeedExact` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Gaps | x has NaN gaps and Method is not "exact". |
 | `timeSeriesPreparation:tsFitArima:gapsWithDiff` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Gaps | x has NaN gaps and d > 0. |
 | `timeSeriesPreparation:tsFitArima:method` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Method | Method is not "exact", "css" or "yw". A non-numeric or complex x (validateattributes), or an order or option outside its domain (arguments block), is refused with a MATLAB: identifier. |
 | `timeSeriesPreparation:tsFitArima:tooShort` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Input | fewer than p + q + 2 observed samples. |
 | `timeSeriesPreparation:tsFitArima:ywMA` | `+timeSeriesPreparation/+tsmodels/tsFitArima.m` | Method | Method "yw" with q > 0. |
+| `timeSeriesPreparation:tsFitSarima:badCondition` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Options | Condition outside [max(p+sP, q+sQ), n-2]. A non-numeric or complex x, an order that is not three nonnegative integers, or a seasonal s that is not an integer >= 2 is refused by validateattributes, and another option outside its domain by the arguments block, with a MATLAB: identifier. |
 | `timeSeriesPreparation:tsFitSarima:badData` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Input | an observed sample of a gapped series is Inf. |
-| `timeSeriesPreparation:tsFitSarima:badOption` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Options | Method is not "css" or "exact" (case-insensitive). A non-numeric or complex x, an order that is not three nonnegative integers, or a seasonal s that is not an integer >= 2 is refused by validateattributes, and another option outside its domain by the arguments block, with a MATLAB: identifier. |
+| `timeSeriesPreparation:tsFitSarima:badOption` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Options | Method is not "css" or "exact" (case-insensitive). |
 | `timeSeriesPreparation:tsFitSarima:gapsNeedExact` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Gaps | x has NaN gaps and Method is not "exact". |
 | `timeSeriesPreparation:tsFitSarima:gapsWithDiff` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Gaps | x has NaN gaps and d > 0 or D > 0. |
 | `timeSeriesPreparation:tsFitSarima:tooShort` | `+timeSeriesPreparation/+tsmodels/tsFitSarima.m` | Input | fewer than p + q + s (P + Q) + 3 observed samples after differencing. |
@@ -194,4 +206,4 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:tsPacf:nonPD` | `+timeSeriesPreparation/+tsmodels/tsPacf.m` | Gaps | \|PACF\| > 1 at some lag: the pairwise ACF is not positive-definite. |
 | `timeSeriesPreparation:tsPacf:unobservableLag` | `+timeSeriesPreparation/+tsmodels/tsPacf.m` | Gaps | a lag up to maxLag has no complete pair. |
 
-187 identifier(s).
+199 identifier(s).

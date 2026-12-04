@@ -20,9 +20,11 @@ function out = crnApply(arc, kernel, options)
 %
 %     The arc must lie on the kernel's grid: every epoch t0 + j/fs with j an
 %     integer (missing epochs are gaps, not an error). An output sample is NaN
-%     unless all Nf samples of its window exist, are not NaN and are not
-%     removed by a layer of the input: edges, gaps and masked samples never
-%     leak into a filtered value. Those samples form the layer "crnWindow" of
+%     unless all Nf samples of its window exist, are not NaN, are not
+%     removed by a layer of the input and were not filled (2.2.0): edges,
+%     gaps, masked and filled samples never leak into a filtered value. The
+%     derivatives sum the window minus its centre value (their kernels sum
+%     to 0), which keeps the absolute precision of a large offset. Those samples form the layer "crnWindow" of
 %     the result, so a fit weights them zero. The result keeps names, mission,
 %     product, release and provenance (Arc.derive); units gain "/s" or "/s^2"
 %     for the derivatives.
@@ -137,14 +139,20 @@ function out = crnApply(arc, kernel, options)
     x = NaN(L, size(arc.obs, 2));
     x(double(j / step) + 1, :) = arc.obs;
     x(double(j(arc.weights == 0) / step) + 1, :) = NaN;
+    x(double(j(arc.filled) / step) + 1, :) = NaN;   % L-005: a filled row is no measurement (CONCEPT 5.2)
 
     % Only output epochs whose whole window lies on the grid are summed.
     i = double(jOut / step) + 1;
     inside = i - Nh >= 1 & i + Nh <= L;
     iv = i(inside);
     y = zeros(numel(iv), size(x, 2));
+    % S-005: a derivative kernel sums to 0, so the window's centre value can
+    % be subtracted first; a large offset (an LRI range) then keeps its
+    % absolute precision. The filter (Derivative 0) sums to dcGain.
+    xc = zeros(numel(iv), size(x, 2));
+    if options.Derivative > 0, xc = x(iv, :); end
     for n = -Nh:Nh
-        y = y + K(n + Nh + 1) * x(iv - n, :);
+        y = y + K(n + Nh + 1) * (x(iv - n, :) - xc);
     end
     obs = NaN(numel(tOut), size(x, 2));
     obs(inside, :) = y;

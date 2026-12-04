@@ -59,6 +59,7 @@ th { background: #f0f0f0; }
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:mask:emptyArc</code></td><td>Inputs</td><td>the arc has no epochs.</td></tr>
 <tr><td><code>timeSeriesPreparation:mask:sizeMismatch</code></td><td>Inputs</td><td>QualFlags or User does not have one row per epoch of arc.</td></tr>
 <tr><td><code>timeSeriesPreparation:mask:badThrusters</code></td><td>Inputs</td><td>Thrusters has no on_time_* column or its unit is not milliseconds.</td></tr>
 <tr><td><code>timeSeriesPreparation:mask:badEclipse</code></td><td>Inputs</td><td>Eclipse lacks t or value, t is not an increasing int64 column, or value is outside [0, 1].</td></tr>

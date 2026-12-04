@@ -76,7 +76,10 @@ function report = checkAlignment(obs, ref, options)
 %     the 7.0 s case to 0.05 s and the 7.3 s case to 0.01 s. Each
 %     correlation is a sum over one lag's valid pairs, and each column is
 %     summed on its own, so a batched call equals the per-column calls bit
-%     for bit.
+%     for bit when the columns share their NaN rows. With NaN in some
+%     columns only, the batched call uses the rows valid in all columns
+%     and differs from per-column calls (numerics review of 2.1.0: lag
+%     6.999858 against 6.999860 s, correlation by up to 0.017).
 %
 %   ERRORS
 %     Input:

@@ -47,7 +47,8 @@ function res = correlate(arc, drv, model, maxLag, options)
 %                                            nEff = n.
 %     BootLags     (1,:) double   [0]        Lags bootstrapped, |l| <=
 %                                            maxLag; [] = none.
-%     NBoot        (1,1) double   [1000]     Bootstrap replicates.
+%     NBoot        (1,1) double   [1000]     Bootstrap replicates,
+%                                            integer >= 2.
 %     BlockLength  (1,1) double   [auto]     Block length in rows; [] =
 %                                            Politis-White.
 %     Seed         (1,1) double   [0]        Caller's seed, integer >= 0.
@@ -84,8 +85,18 @@ function res = correlate(arc, drv, model, maxLag, options)
 %           exceeds maxLag.
 %       timeSeriesPreparation:correlate:tooFewPairs - an axis and a driver
 %           share fewer than 10 whitened samples at lag 0.
+%       timeSeriesPreparation:blockLength:tooShort - BlockLength = []
+%           (automatic, Politis-White) on too few whitened pairs: about 2 sqrt(n) +
+%           12, e.g. 30 whitened pairs at n = 30; raised by bootstrap. Pass
+%           BlockLength for a short series.
 %       Options outside their domain are refused by the arguments block
 %           with a MATLAB: identifier.
+%
+%   WARNINGS
+%     Numerical:
+%       timeSeriesPreparation:correlate:nEffInvalid - the Bartlett
+%           effective sample size is not in (3, n]; the Fisher-z interval
+%           is NaN where nEff <= 3.
 %
 %   EXAMPLE
 %     % A driver acting 5 s late on a white residual: the peak sits at +5.
@@ -125,7 +136,7 @@ function res = correlate(arc, drv, model, maxLag, options)
         maxLag (1,1) double {mustBeInteger, mustBeNonnegative}
         options.AcfLags double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
         options.BootLags double {mustBeInteger} = 0
-        options.NBoot (1,1) double {mustBeInteger, mustBePositive} = 1000
+        options.NBoot (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
         options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "correlate"
@@ -197,7 +208,15 @@ function res = correlate(arc, drv, model, maxLag, options)
             end
             rhoD = acfOf(dw, acfLags);
             res.nEff(m, k) = n0 / (1 + 2 * sum(rhoX(2:end) .* rhoD(2:end), "omitnan"));
-            half = z / sqrt(max(res.nEff(m, k) - 3, 0));
+            if ~(res.nEff(m, k) > 3 && res.nEff(m, k) <= n0)
+                % R-012: a Bartlett sum <= -1/2 (or nEff <= 3) gives no
+                % Fisher-z interval; NaN, not a silent [-1, 1].
+                warning("timeSeriesPreparation:correlate:nEffInvalid", ...
+                    "Axis %s, driver %s: effective sample size %.3g outside (3, %d]; the Fisher-z interval is NaN.", ...
+                    arc.names(m), drv.names(k), res.nEff(m, k), n0);
+            end
+            half = z / sqrt(res.nEff(m, k) - 3);
+            if ~(res.nEff(m, k) > 3), half = NaN; end
             zr = atanh(res.r(:, m, k));
             res.ci(:, :, m, k) = tanh([zr - half, zr + half]');
             for j = 1:B

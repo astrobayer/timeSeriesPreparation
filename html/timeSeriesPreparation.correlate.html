@@ -40,7 +40,7 @@ res = timeSeriesPreparation.correlate(arc, drv, model, maxLag, AcfLags = [], Boo
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>AcfLags</code></td><td>1,1</td><td><code>double</code></td><td>maxLag</td><td>Lags of the nEff sum; 0 = nEff = n.</td></tr>
 <tr><td><code>BootLags</code></td><td>1,:</td><td><code>double</code></td><td>0</td><td>Lags bootstrapped, |l| &lt;= maxLag; [] = none.</td></tr>
-<tr><td><code>NBoot</code></td><td>1,1</td><td><code>double</code></td><td>1000</td><td>Bootstrap replicates.</td></tr>
+<tr><td><code>NBoot</code></td><td>1,1</td><td><code>double</code></td><td>1000</td><td>Bootstrap replicates, integer &gt;= 2.</td></tr>
 <tr><td><code>BlockLength</code></td><td>1,1</td><td><code>double</code></td><td>auto</td><td>Block length in rows; [] = Politis-White.</td></tr>
 <tr><td><code>Seed</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Caller&#x27;s seed, integer &gt;= 0.</td></tr>
 <tr><td><code>Stage</code></td><td>1,1</td><td><code>string</code></td><td>&quot;correlate&quot;</td><td>Stage name of the seed.</td></tr>
@@ -60,7 +60,13 @@ res = timeSeriesPreparation.correlate(arc, drv, model, maxLag, AcfLags = [], Boo
 <tr><td><code>timeSeriesPreparation:correlate:epochMismatch</code></td><td>Input</td><td>drv is not drivers&#x27; output on arc.t.</td></tr>
 <tr><td><code>timeSeriesPreparation:correlate:modelMismatch</code></td><td>Input</td><td>model lacks a, b or mu, or its rows differ from the arc&#x27;s axes, or a(:,1) or b(:,1) is not 1.</td></tr>
 <tr><td><code>timeSeriesPreparation:correlate:badBootLag</code></td><td>Input</td><td>a BootLags entry exceeds maxLag.</td></tr>
-<tr><td><code>timeSeriesPreparation:correlate:tooFewPairs</code></td><td>Input</td><td>an axis and a driver share fewer than 10 whitened samples at lag 0. Options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
+<tr><td><code>timeSeriesPreparation:correlate:tooFewPairs</code></td><td>Input</td><td>an axis and a driver share fewer than 10 whitened samples at lag 0.</td></tr>
+<tr><td><code>timeSeriesPreparation:blockLength:tooShort</code></td><td>Input</td><td>BlockLength = [] (automatic, Politis-White) on too few whitened pairs: about 2 sqrt(n) + 12, e.g. 30 whitened pairs at n = 30; raised by bootstrap. Pass BlockLength for a short series. Options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
+</table>
+<h2>Warnings</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:correlate:nEffInvalid</code></td><td>Numerical</td><td>the Bartlett effective sample size is not in (3, n]; the Fisher-z interval is NaN where nEff &lt;= 3.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A driver acting 5 s late on a white residual: the peak sits at +5.</p>

@@ -66,8 +66,12 @@ function kernel = crnKernel(preset, options)
 %     (tests/oracles/crn_atbd_asprinted.py, ORC-1) to 1e-12 of the largest
 %     tap: each tap is a sum of Nf terms rounded differently in the two
 %     programs, worst case Nf*eps = 3.1e-13 of it. gainAtF0 is 1 to rounding
-%     (2e-16 measured in the oracle). In the passband the derivative kernels
-%     reproduce i*2*pi*f and (i*2*pi*f)^2 times the filter response to 1e-12.
+%     (2e-16 measured in the oracle). In the passband, for f >= 1e-3 Hz,
+%     the derivative kernels reproduce i*2*pi*f and (i*2*pi*f)^2 times the
+%     filter response to 1e-12 relative. Below, the error of ddF is an
+%     absolute one of the order of the rounding of the tap sum (about
+%     1e-17 1/s^2), which is 1e-10 relative at 1e-4 Hz; ddF has its mean
+%     removed so that its DC response is 0 (2.2.0).
 %
 %   ERRORS
 %     Preset:
@@ -161,6 +165,7 @@ function kernel = crnKernel(preset, options)
     kernel.F = G / FNorm;
     kernel.dF = (sin(A) * (-w .* H)) / FNorm;
     kernel.ddF = (cos(A) * (-(w .^ 2) .* H)) / FNorm;
+    kernel.ddF = kernel.ddF - mean(kernel.ddF);     % N-012: zero DC response; the tap sum was about 2e-17, not 0
     kernel.FNorm = FNorm;
     kernel.dcGain = sum(kernel.F);
     kernel.gainAtF0 = sum(kernel.F .* cos(2 * pi * f0 * k / fs));

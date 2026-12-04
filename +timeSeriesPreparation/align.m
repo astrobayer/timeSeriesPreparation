@@ -17,7 +17,7 @@ function out = align(obs, ref, options)
 %     observation epochs directly avoids interpolation altogether.
 %
 %     Interpolation never bridges a hole. The usable reference samples
-%     (finite in every column, weight > 0) split into stretches at every
+%     (finite in every column, weight > 0, not filled; 2.2.0) split into stretches at every
 %     unusable sample and wherever two usable samples lie more than MaxGap
 %     apart. Each stretch is interpolated on its own, and nothing is
 %     extrapolated. An observation epoch that no stretch covers gets NaN in
@@ -107,7 +107,7 @@ function out = align(obs, ref, options)
     end
 
     checkUnits(obs, ref);
-    valid = all(isfinite(ref.obs), 2) & ref.weights > 0;
+    valid = all(isfinite(ref.obs), 2) & ref.weights > 0 & ~ref.filled;   % L-005: filled rows are no support
     [y, info] = timeSeriesPreparation.internal.resampleOnto(ref.t, ref.obs, ...
         valid, obs.t, options.Method, options.MaxGap);
     gap = any(isnan(y), 2);
