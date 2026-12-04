@@ -160,6 +160,22 @@ function d = departure(name)
             d = mk("N-008 CSS condition (field added)", 0, "condition", strings(0));
         case "tsLjungBox"
             d = mk("S-001 upper-tail p-value", 1e-10, strings(0), strings(0));
+        case "arma2psd_options"
+            d = mk("N-014 info.variance one-sided with Sided two", 0, strings(0), "variance");
+        case "synthTimeSeries_psd"
+            % The DC and Nyquist bins change every sample: structure only.
+            d = mk("N-015 DC and Nyquist bin amplitude", Inf, strings(0), strings(0));
+        case "allanVariance_default"
+            % N - 2m + 1 terms: up to 1/9 relative at the largest m (N/2).
+            d = mk("S-006 Riley term count, R-007 mean removed", Inf, strings(0), strings(0));
+        case "allanVariance_mCi"
+            % m <= 16 of N = 5000: about 1/(N - 2m) relative.
+            d = mk("S-006 Riley term count, R-007 mean removed", 1e-3, strings(0), strings(0));
+        case "powerSpectrum_welch"
+            d = mk("N-013 Welch EDOF with overlap", 0, strings(0), "dof");
+        case "powerSpectrum_lombBootstrap"
+            % Linear detrend on t - t(1): rounding only.
+            d = mk("R-014 centred detrend", 1e-8, strings(0), strings(0));
         otherwise
             d = [];
     end
