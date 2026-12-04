@@ -14,7 +14,7 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %
 %     The default method is exact. The ARMA(p,q) is written in companion
 %     state-space form, T = [phi, I; 0] (r x r, r = max(p, q+1)), with
-%     noise loading R = [1; theta_1..theta_q; 0]. The stationary state
+%     noise loading R = [b_0; b_1..b_q; 0] (b after normalisation by a(1)). The stationary state
 %     covariance solves the discrete Lyapunov equation
 %     P = T P T' + sigma_w^2 R R' (doubling iteration, tolerance 1e-15, 80
 %     steps, Kronecker fallback; timeSeriesPreparation.internal.dlyap),
@@ -137,7 +137,7 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 
     p = numel(a) - 1;  q = numel(b) - 1;
     ar = -a(2:end);                     % x_t = sum ar_i x_{t-i} + ...
-    ma =  b(2:end);
+    ma =  b;                            % full numerator, b(1) kept (N-001)
     s2 = o.NoiseVariance;
 
     if strcmpi(o.Method, 'psi')
@@ -188,10 +188,11 @@ end
 function R = local_acvLyapunov(ar, ma, s2, maxLag)
 %   Exact ARMA autocovariance via the state covariance P of the companion
 %   state-space form and the propagation gamma(k) = e1' T^k P e1.
-    p = numel(ar);  q = numel(ma);
+%   ma is the full numerator b (b(1) need not be 1).
+    p = numel(ar);  q = numel(ma) - 1;
     r = max(p, q+1);
     phi = zeros(r,1); phi(1:p) = ar;
-    Rv  = zeros(r,1); Rv(1) = 1; Rv(2:1+q) = ma;
+    Rv  = zeros(r,1); Rv(1:q+1) = ma;
     T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
     QQ = s2 * (Rv*Rv');
 
@@ -225,12 +226,12 @@ function [R, nPsi] = local_acvPsi(ar, ma, s2, maxLag, poles, nPsiReq)
     end
     nPsi = max(nPsi, maxLag + 1);
 
-    p = numel(ar);  q = numel(ma);
-    psi = zeros(nPsi, 1);  psi(1) = 1;
+    p = numel(ar);  q = numel(ma) - 1;     % ma is the full numerator b
+    psi = zeros(nPsi, 1);  psi(1) = ma(1);
     for k = 1:nPsi-1
         v = 0;
         for i = 1:min(p,k), v = v + ar(i)*psi(k-i+1); end
-        if k <= q, v = v + ma(k); end
+        if k <= q, v = v + ma(k+1); end
         psi(k+1) = v;
     end
 
