@@ -57,7 +57,7 @@ function c = dataCatalogue()
 %   See also setupTimeSeriesPreparation, timeSeriesPreparation.internal.dataPool.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.1 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     rows = [
         "GRACE-FO Level-1B RL04, daily archives", "GRACEFO/L1B/RL04/<yyyy>/", ...

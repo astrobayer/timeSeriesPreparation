@@ -34,7 +34,7 @@ classdef TestPoolDayFile < matlab.unittest.TestCase
 %                   file lookup, no number.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.0 | 2026-12-04 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.1 | 2026-12-04 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         Pool string
