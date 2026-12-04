@@ -61,8 +61,12 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     hi    (h,1) double   -   Upper bound of the (1 - alpha) interval.
 %
 %   ACCURACY
-%     Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit
-%     for bit. The sigtools HANDOFF (section 3) records: the seasonal path
+%     sigtools v1.3.1 but for 2.2.0's fixes: an exact-ML model is
+%     forecast from its Kalman state (the exact conditional mean; v1.3.1
+%     fed its scaled standardised innovations into the MA recursion, off
+%     by 0.15 % at theta = 0.99 and n = 100), and the bootstrap pool of a
+%     CSS model leaves out the residuals CSS fixes at zero.
+%     TestSigtoolsEquivalence lists these as departures. The sigtools HANDOFF (section 3) records: the seasonal path
 %     against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and
 %     (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se
 %     within about 0.3 % and the one-step se exactly; the bootstrap
@@ -104,7 +108,7 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsIntegrate, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
@@ -138,7 +142,7 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
         end
         [yhat, se, Psi, s2] = local_forecastSarima(model, h);
         if doBoot
-            [lo, hi] = local_bootInterval(yhat, Psi, model.resid, alpha, nBoot, seed);
+            [lo, hi] = local_bootInterval(yhat, Psi, local_pool(model), alpha, nBoot, seed);
         else
             z  = local_norminv(1 - alpha/2);
             lo = yhat - z.*se;  hi = yhat + z.*se;
@@ -180,6 +184,9 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
         eext(t) = 0;
         fw(s)   = pr + mu;
     end
+    if isExactModel(model)            % S-004: the Kalman state, not the scaled standardised innovations
+        fw = local_kfPoint(ar, ma, y, h) + mu;
+    end
 
     % ---- MA(inf) psi-weights and working-scale error variance ----------
     psi  = local_psiWeights(ar, ma, h-1);      % psi(1)=1,...
@@ -199,7 +206,7 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 
     se = sqrt(varO);
     if doBoot
-        [lo, hi] = local_bootInterval(yhat, Psi, model.resid, alpha, nBoot, seed);
+        [lo, hi] = local_bootInterval(yhat, Psi, local_pool(model), alpha, nBoot, seed);
     else
         z  = local_norminv(1 - alpha/2);
         lo = yhat - z.*se;
@@ -248,6 +255,9 @@ function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
         eext(t) = 0;
         fw(st)  = pr + mu;            % working-scale forecast (mean restored)
     end
+    if isExactModel(model)            % S-004: the Kalman state of the expanded ARMA
+        fw = local_kfPoint(arc, mac, w, h) + mu;
+    end
 
     % ---- combined differencing operator Delta(B) ----------------------
     d = model.diffInfo.d; D = model.diffInfo.D; s = model.diffInfo.s;
@@ -288,6 +298,60 @@ function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
 end
 
 % ======================================================================
+function tf = isExactModel(model)
+%   True for an exact-ML fit, whose resid are scaled standardised
+%   innovations v_t sqrt(s2/F_t) and not the e_t of the MA recursion.
+    tf = isfield(model, 'method') && strcmpi(model.method, 'exact');
+end
+
+function f = local_kfPoint(ar, ma, y, h)
+%   Point forecasts of the zero-mean ARMA(ar, ma) from the Kalman state after
+%   filtering the complete working series y (S-004): the exact conditional
+%   mean given the finite history.
+    ar = ar(:); ma = ma(:);
+    p = numel(ar); q = numel(ma); r = max(p, q+1);
+    phi = zeros(r,1); phi(1:p) = ar;
+    R   = zeros(r,1); R(1) = 1; R(2:1+q) = ma;
+    T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
+    RR = R*R';
+    P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);
+    a = zeros(r,1);
+    for t = 1:numel(y)
+        F = P(1,1);
+        v = y(t) - a(1);
+        K = (T*P(:,1)) / F;
+        a = T*a + K*v;
+        P = T*P*T' + RR - (K*F)*K';
+        P = 0.5*(P + P');
+    end
+    f = zeros(h,1);
+    for s = 1:h
+        f(s) = a(1);
+        a = T*a;
+    end
+end
+
+function r = local_pool(model)
+%   Residuals for the bootstrap pool: the leading residuals that CSS sets to
+%   zero by construction are no innovations and are left out (N-016).
+    r = model.resid(:);
+    c = local_condition(model);
+    r(1:min(c, numel(r))) = NaN;
+end
+
+function c = local_condition(model)
+%   Leading CSS residuals fixed at zero; 0 for exact ML.
+    c = 0;
+    if ~isfield(model, 'method') || ~strcmpi(model.method, 'css'), return; end
+    if isfield(model, 'condition')
+        c = model.condition;
+    elseif isfield(model, 'arExpanded')
+        c = max(numel(model.arExpanded), numel(model.maExpanded)) - 1;
+    else
+        c = max(model.p, model.q);
+    end
+end
+
 function [lo, hi] = local_bootInterval(yhat, Psi, resid, alpha, nBoot, seed)
 %   Residual-bootstrap prediction interval. The h-step forecast error is the
 %   MA(inf) combination  err_k = sum_{j=0}^{k-1} Psi_{j+1} * e*_{k-j}, where

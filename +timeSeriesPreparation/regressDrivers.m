@@ -29,13 +29,15 @@ function res = regressDrivers(P, Z, options)
 %
 %   INPUTS
 %     P  (R,J) double   -   Per-revolution parameters; NaN = gated out.
-%     Z  (R,K) double   -   Drivers per revolution; NaN = missing.
+%     Z  (R,K) double   -   Drivers per revolution; NaN or Inf =
+%                           missing (the row is dropped).
 %
 %   OPTIONS
 %     Names        (1,J) string   ["p1".."pJ"]   Parameter names.
 %     DriverNames  (1,K) string   ["z1".."zK"]   Driver names.
 %     MaxVif       (1,1) double   [10]           VIF gate, >= 1.
-%     NBoot        (1,1) double   [1000]         Bootstrap replicates.
+%     NBoot        (1,1) double   [1000]         Bootstrap replicates,
+%                                                integer >= 2.
 %     BlockLength  (1,1) double   [auto]         Block length in rows.
 %     Seed         (1,1) double   [0]            Caller's seed.
 %     Stage        (1,1) string   ["regressDrivers"]  Stage of the seed.
@@ -62,6 +64,10 @@ function res = regressDrivers(P, Z, options)
 %           different rows, or Names or DriverNames the wrong length.
 %       timeSeriesPreparation:regressDrivers:tooFewRows - fewer than K + 2
 %           complete rows for a parameter.
+%       timeSeriesPreparation:blockLength:tooShort - BlockLength = []
+%           (automatic, Politis-White) on too few rows: about 2 sqrt(n) +
+%           12, e.g. 30 rows at n = 30; raised by bootstrap. Pass
+%           BlockLength for a short series.
 %       Options outside their domain are refused by the arguments block
 %           with a MATLAB: identifier.
 %     Numerical:
@@ -89,7 +95,7 @@ function res = regressDrivers(P, Z, options)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.observability, timeSeriesPreparation.partialCorrelation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-24 11:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-24 11:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         P (:,:) double
@@ -97,7 +103,7 @@ function res = regressDrivers(P, Z, options)
         options.Names (1,:) string = strings(1, 0)
         options.DriverNames (1,:) string = strings(1, 0)
         options.MaxVif (1,1) double {mustBeGreaterThanOrEqual(options.MaxVif, 1)} = 10
-        options.NBoot (1,1) double {mustBeInteger, mustBePositive} = 1000
+        options.NBoot (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
         options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "regressDrivers"

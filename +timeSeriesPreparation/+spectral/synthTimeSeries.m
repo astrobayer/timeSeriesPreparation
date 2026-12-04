@@ -16,8 +16,9 @@ function [x, t, info] = synthTimeSeries(mode, p1, p2, Fs, N, options)
 %     f_k = k Fs/N (log-log if the grid is log-spaced and mostly positive,
 %     else linear; zero outside [min f, max f]). Each bin gets a complex
 %     Gaussian amplitude with E|X_k|^2 = S_k Fs N/2, DC and Nyquist are
-%     real with the full power S_k Fs N, and the half-spectrum is inverted
-%     with Hermitian symmetry.
+%     real with the same E X_k^2 = S_k Fs N/2 (that of a sampled
+%     stationary process; 2.1.0 gave them twice that), and the
+%     half-spectrum is inverted with Hermitian symmetry.
 %
 %     Mode "arma" runs x[n] = filter(b, a, w[n]), w white with variance
 %     NoiseVariance, in Harvey's companion state-space form. The initial
@@ -113,7 +114,7 @@ function [x, t, info] = synthTimeSeries(mode, p1, p2, Fs, N, options)
 %   See also timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.sfreqz.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         mode
@@ -202,10 +203,12 @@ function [x, info] = local_synthFromPSD(f, S, Fs, N, C, info)
     for c = 1:C
         re = randn(Nf,1);  im = randn(Nf,1);
         X  = sigmaK .* (re + 1i*im) / sqrt(2); % E|X|^2 = sigmaK^2
-        % DC and Nyquist must be real; give them the full (two-sided) power
-        X(1) = randn * sqrt(Sk(1) * Fs * N);
+        % DC and Nyquist must be real. A sampled stationary process has
+        % E X_0^2 = S(0) Fs N / 2 at DC (one-sided S), like the interior bins'
+        % E|X_k|^2; N-015: 2.1.0 gave them twice that.
+        X(1) = randn * sqrt(Sk(1) * Fs * N / 2);
         if mod(N,2) == 0
-            X(Nf) = randn * sqrt(Sk(Nf) * Fs * N);
+            X(Nf) = randn * sqrt(Sk(Nf) * Fs * N / 2);
         end
         x(:,c) = irfftLocal(X, N);
     end
@@ -250,11 +253,11 @@ function [x, info] = local_synthFromARMA(b, a, s2, N, C, info)
 % ARMA synthesis with a stationary initial state (Harvey state space).
 % Draw alpha_0 ~ N(0, s2*P) with P the discrete-Lyapunov covariance, then
 % run the state recursion. No warmup transient, no burn-in discard.
-    a = a / a(1);  b = b / a(1);
+    b = b / a(1);  a = a / a(1);       % b first: a(1) is still the divisor (N-002)
     p = numel(a) - 1;  q = numel(b) - 1;  r = max(p, q+1);
 
     phi = zeros(r,1);  phi(1:p) = -a(2:p+1).';
-    R   = zeros(r,1);  R(1) = 1;  if q > 0, R(2:1+q) = b(2:1+q).'; end
+    R   = zeros(r,1);  R(1:q+1) = b(:);
     T = zeros(r);  T(:,1) = phi;  T(1:r-1, 2:r) = eye(r-1);
     RR = R*R';
 

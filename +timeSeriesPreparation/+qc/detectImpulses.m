@@ -9,7 +9,8 @@ function [events, info] = detectImpulses(r, options)
 %     Each channel is correlated with the zero-mean, unit-norm template
 %     hz = (h - mean h)/|h - mean h| (L samples, the pulse starting at its
 %     first sample): c(t) = sum_i r(t+i-1) hz(i), score = c/sigma_c, with
-%     sigma_c the robust (1.4826 MAD) scale of c. The zero-mean template is
+%     sigma_c the robust (1.4826 MAD) scale of c over its evaluable
+%     samples (2.2.0: no longer over the L-1 forced zeros at the end). The zero-mean template is
 %     blind to an offset or a level jump inside the window; only a step's
 %     edge can register, once at most. The last L-1 samples are not
 %     evaluable. Local maxima of |score| above Threshold, at least L
@@ -17,8 +18,9 @@ function [events, info] = detectImpulses(r, options)
 %     a = c/(hz.h), sigma_a = sigma_c/(hz.h), tStart at the peak and tEnd
 %     L-1 samples later. A pulse within PriorWindow_s of a prior row (e.g.
 %     THR1B firings) takes the prior's source and confidence 1; the others
-%     are "unassigned" with confidence erf(|score|/sqrt(2)). NaN samples
-%     count as zero in the correlation and are reported. Ported from
+%     are "unassigned" with confidence erf(|score|/sqrt(2)). NaN and Inf
+%     samples count as zero in the correlation and are reported in
+%     nanCount. Ported from
 %     NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b, X-16).
 %
 %   INPUTS
@@ -83,7 +85,7 @@ function [events, info] = detectImpulses(r, options)
 %   See also timeSeriesPreparation.qc.residuals, timeSeriesPreparation.qc.eventTable, timeSeriesPreparation.qc.screen, timeSeriesPreparation.crnKernel.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-26 07:45 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-26 07:45 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     r double
@@ -128,13 +130,14 @@ axes = "all"; if M == 3, axes = ["x","y","z"]; end
 score = zeros(K, M); amp = zeros(K, M); sigC = nan(1, M); nanCount = zeros(1, M);
 tS = datetime.empty(0, 1); tS.TimeZone = 'UTC'; tE = tS; ax = string.empty(0, 1); am = zeros(0, 1); sg = zeros(0, 1); sc = zeros(0, 1);
 for m = 1:M
-    x = r(:, m); bad = isnan(x); nanCount(m) = nnz(bad); x(bad) = 0;
+    x = r(:, m); bad = ~isfinite(x); nanCount(m) = nnz(bad); x(bad) = 0;   % R-005: Inf as NaN
     c = zeros(K, 1);
     for i = 1:L                                     % c(t) = sum_i x(t+i-1) hz(i), zero beyond the end
         c(1:K - i + 1) = c(1:K - i + 1) + hn(i) * x(i:K);
     end
     c(K - L + 2:K) = 0;                             % a window running past the end sees the zero padding as a step: not evaluable
-    fin = c(~bad);
+    ok = ~bad; ok(K - L + 2:K) = false;             % N-018: the L-1 forced zeros are no correlations
+    fin = c(ok);
     s = 1.4826 * median(abs(fin - median(fin)));
     if ~(s > 0), s = NaN; end
     sigC(m) = s;

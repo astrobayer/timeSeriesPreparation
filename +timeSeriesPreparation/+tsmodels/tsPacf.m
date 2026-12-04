@@ -77,7 +77,7 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
 %   See also timeSeriesPreparation.tsmodels.tsAcf, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
@@ -124,7 +124,8 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
              'interpret with caution or fill gaps before identification.']);
     end
     lags = (1:maxLag)';
-    conf = 1.96 / sqrt(max(min(nPairs(2:end)), 1));
+    np = nPairs(2:end); if isempty(np), np = nPairs(1); end   % R-010: maxLag 0
+    conf = 1.96 / sqrt(max(min(np), 1));
 end
 
 % ======================================================================

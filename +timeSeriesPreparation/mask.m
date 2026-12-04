@@ -96,6 +96,7 @@ function [arc, info] = mask(arc, options)
 %
 %   ERRORS
 %     Inputs:
+%       timeSeriesPreparation:mask:emptyArc - the arc has no epochs.
 %       timeSeriesPreparation:mask:sizeMismatch - QualFlags or User does not
 %           have one row per epoch of arc.
 %       timeSeriesPreparation:mask:badThrusters - Thrusters has no
@@ -136,7 +137,7 @@ function [arc, info] = mask(arc, options)
 %   See also timeSeriesPreparation.Arc, timeSeriesPreparation.Config, timeSeriesPreparation.qc.screen, gracefoReading.decodeQualFlags, gracefoReading.readEventList.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
@@ -155,6 +156,9 @@ function [arc, info] = mask(arc, options)
 
     cfg = timeSeriesPreparation.Config(arc).mask;
     N = numel(arc.t);
+    if N == 0                               % R-009: nothing to mask, and arc.t(1) below needs a sample
+        error("timeSeriesPreparation:mask:emptyArc", "The arc has no epochs; there is nothing to mask.");
+    end
     used = struct();
     layerNames = strings(0, 1); removed = zeros(0, 1); sources = strings(0, 1);
     info = struct("layers", [], "qualflg", table(), "snr", table(), ...

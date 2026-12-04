@@ -7,8 +7,10 @@ function [arc, info] = fill(arc, options)
 %
 %   DESCRIPTION
 %     The gap stage (CONCEPT 6.1 row 8, 6.5). A sample is missing on an axis
-%     when it is NaN, has weight 0 or was filled before; each axis has its
-%     own gaps, a gap being a run of missing samples on the uniform grid.
+%     when it is NaN or has weight 0; a sample filled before counts as
+%     present (2.2.0: before, a refill of a multi-axis arc overwrote real
+%     samples of the other axes of a filled row). Each axis has its own
+%     gaps, a gap being a run of missing samples on the uniform grid.
 %       - Method "none" (the default, Q3): nothing changes; info.gaps
 %         reports every gap. Splitting the arc there is the caller's.
 %       - Method "collocation": each interior gap of at most MaxGap
@@ -44,8 +46,8 @@ function [arc, info] = fill(arc, options)
 %     here).
 %
 %   INPUTS
-%     arc  (1,1) Arc   -   Series on a uniform grid; missing samples are
-%                          NaN, weight 0 or filled.
+%     arc  (1,1) Arc   -   Series on a uniform grid, >= 2 epochs; missing
+%                          samples are NaN or weight 0.
 %
 %   OPTIONS
 %     Method  (1,1) string        ["none"]  "none", "collocation" or
@@ -85,6 +87,8 @@ function [arc, info] = fill(arc, options)
 %
 %   ERRORS
 %     Input:
+%       timeSeriesPreparation:fill:tooShort - the arc has fewer than 2
+%           epochs.
 %       timeSeriesPreparation:fill:irregularGrid - the epochs are not
 %           uniformly spaced; resample first (align).
 %       timeSeriesPreparation:fill:maxGapMissing - "collocation" without
@@ -98,8 +102,11 @@ function [arc, info] = fill(arc, options)
 %       Options outside their domain are refused by the arguments block
 %           with a MATLAB: identifier.
 %     Numerical:
-%       timeSeriesPreparation:fill:notPositiveDefinite - C_oo is not
-%           positive definite: Model.acv is not an autocovariance.
+%       timeSeriesPreparation:fill:notPositiveDefinite - C_oo is
+%           indefinite: Model.acv is not an autocovariance.
+%       timeSeriesPreparation:fill:singularCovariance - C_oo is positive
+%           semidefinite but numerically singular (a band-limited model
+%           without a white floor); the message gives its condition.
 %
 %   EXAMPLE
 %     % An AR(1) at 1 Hz with a 5 s gap, modelled and filled.
@@ -127,7 +134,7 @@ function [arc, info] = fill(arc, options)
 %   See also timeSeriesPreparation.noise, timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-24 08:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-24 08:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
@@ -143,14 +150,22 @@ function [arc, info] = fill(arc, options)
     end
     N = numel(arc.t);
     M = size(arc.obs, 2);
+    if N < 2
+        error("timeSeriesPreparation:fill:tooShort", ...
+            "fill needs at least 2 epochs to define the grid; the arc has %d.", N);
+    end
     step = diff(arc.t);
-    if N < 2 || any(step ~= step(1))
+    if any(step ~= step(1))
         error("timeSeriesPreparation:fill:irregularGrid", ...
             "fill needs uniformly spaced epochs; resample with align and mark missing rows NaN.");
     end
     dt = double(step(1)) / 1e9;
 
-    missing = isnan(arc.obs) | arc.weights == 0 | arc.filled;
+    % R-001: arc.filled is one flag per row; counting it as missing on every
+    % axis made a second fill overwrite real samples of the other axes. A
+    % filled sample counts as present, so a refill leaves NaN gaps filled
+    % before as they are and never touches a real sample.
+    missing = isnan(arc.obs) | arc.weights == 0;
     gaps = findGapRuns(missing, arc.names, dt);
     info = struct("method", options.Method, "maxGap", options.MaxGap, ...
         "window", options.Window, "gaps", gaps, "sigma", NaN(N, M), ...
@@ -194,10 +209,20 @@ function [arc, info] = fill(arc, options)
             Cgo = toeplitzAt(acv, gi, o);
             [R, flag] = chol(Coo);
             if flag ~= 0
+                % R-002: tell an indefinite matrix (not an autocovariance)
+                % from a valid but numerically singular one (band-limited
+                % model without a white floor).
+                ev = eig((Coo + Coo') / 2);
+                if min(ev) >= -1e-10 * max(abs(ev))
+                    error("timeSeriesPreparation:fill:singularCovariance", ...
+                        "The covariance of axis %s over the window of the gap at sample %d is " + ...
+                        "numerically singular (condition %.3g); add a white-noise floor to Model.acv(1, :) " + ...
+                        "or lower Window.", arc.names(m), i1, max(ev) / max(min(ev), realmin));
+                end
                 error("timeSeriesPreparation:fill:notPositiveDefinite", ...
                     "The covariance of axis %s is not positive definite over the " + ...
-                    "window of the gap at sample %d; Model.acv is not an autocovariance.", ...
-                    arc.names(m), i1);
+                    "window of the gap at sample %d (smallest eigenvalue %.3g); Model.acv " + ...
+                    "is not an autocovariance.", arc.names(m), i1, min(ev));
             end
             mu = model.mu(m);
             values(gi, m) = mu + Cgo * (R \ (R' \ (arc.obs(o, m) - mu)));

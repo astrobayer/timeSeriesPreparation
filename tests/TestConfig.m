@@ -40,7 +40,7 @@ classdef TestConfig < matlab.unittest.TestCase
 %                      stores settings and computes nothing.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function nineSectionsAllDefined(testCase)
@@ -154,7 +154,7 @@ classdef TestConfig < matlab.unittest.TestCase
         function qcNoiseRunDefaultsAndSet(testCase)
             cfg = timeSeriesPreparation.Config();
             testCase.verifyEqual(cfg.qc, struct("whitening", "none", "window", [], ...
-                "hampelWindow", 61, "hampelThreshold", 4, "impulseThreshold", 5, ...
+                "hampelWindow", 61, "hampelThreshold", 4, "hampelMinSigma", 0, "impulseThreshold", 5, ...
                 "jumpModel", "level", "jumpPenalty", [], "jumpMinSegment", 30, "templates", false));
             testCase.verifyEqual(cfg.noise, struct("order", [], "method", "exact", ...
                 "maxLag", 100, "lags", 20, "welchAverages", 32));

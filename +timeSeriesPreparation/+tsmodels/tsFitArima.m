@@ -22,7 +22,8 @@ function model = tsFitArima(x, p, d, q, options)
 %                dlyap, tolerance 1e-14, 60 doublings, Kronecker fallback),
 %                with sigma^2 concentrated out.
 %       "css"    conditional sum of squares, the first max(p,q) residuals
-%                set to zero.
+%                (or Condition) set to zero; nObs is the number of the
+%                remaining terms.
 %       "yw"     Yule-Walker, pure AR only: a closed-form fast path, the
 %                mean is the sample mean, no optimiser, no standard errors.
 %
@@ -36,9 +37,12 @@ function model = tsFitArima(x, p, d, q, options)
 %     perturbed by 0.3 randn; the lowest negative log-likelihood wins.
 %     Standard errors come from the observed-information Hessian of the
 %     penalty-free objective in the natural parameters: central
-%     differences at steps h = 1e-3 max(|theta|, 1) and h/2, combined by
-%     Richardson extrapolation, with an eigenvalue repair when the inverse
-%     is not positive definite. AIC = 2 nll + 2 k and BIC = 2 nll + k
+%     differences at steps h and h/2, combined by Richardson extrapolation,
+%     with an eigenvalue repair when the inverse is not positive definite.
+%     h = 1e-3 sigma for mu and 1e-3 max(|theta|, 1) for a coefficient,
+%     halved until no stencil point moves a root modulus r of the AR or MA
+%     polynomial past max(r + 0.1 (1 - r), 0.5), so the stencil stays
+%     stationary and invertible near a unit root. AIC = 2 nll + 2 k and BIC = 2 nll + k
 %     log(nObs), with k the number of coefficients plus one for sigma^2.
 %
 %     Gaps: NaN marks a missing sample on a regular time grid. With the
@@ -63,6 +67,12 @@ function model = tsFitArima(x, p, d, q, options)
 %                                         "iter", "final" or "notify".
 %     MaxIter   (1,1) double   [2000]     fminsearch iteration cap per
 %                                         start, > 0.
+%     Condition (1,1) double   [[]]       "css" only: number of leading
+%                                         residuals set to zero, in
+%                                         [max(p,q), n-2]; [] = max(p,q).
+%                                         tsAutoArima passes max(maxP,
+%                                         maxQ) so that all orders share
+%                                         one likelihood sample.
 %
 %   OUTPUTS
 %     model  (1,1) struct   -   Fields: type (char, e.g. 'ARMA(2,1)'); p,
@@ -70,7 +80,11 @@ function model = tsFitArima(x, p, d, q, options)
 %                               sigma2; resid (N-d,1), NaN at gaps; stdErr
 %                               (1,k-1), standard errors of [mu ar ma];
 %                               logL; n, the length of the differenced
-%                               series; nObs, the observed samples; obs
+%                               series; nObs, the likelihood terms (the
+%                               observed samples of the differenced
+%                               series, or n - condition for "css");
+%                               condition ("css" only), the leading
+%                               residuals set to zero; obs
 %                               (N,1) logical, true = observed; k; aic;
 %                               bic; x, xd (differenced), x0 (tsDiff
 %                               seeds); method (char); converged,
@@ -78,14 +92,20 @@ function model = tsFitArima(x, p, d, q, options)
 %                               no nObs and obs, stdErr is [] and k = p+2.
 %
 %   ACCURACY
-%     Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit
-%     for bit. The sigtools HANDOFF (section 3) records independent NumPy
+%     sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the
+%     reparametrisation, standard-error steps, nObs and the CSS
+%     conditioning sample), which TestSigtoolsEquivalence lists as
+%     departures. The sigtools HANDOFF (section 3) records independent NumPy
 %     re-derivations: the exact AR(1) log-likelihood matches the closed-form
 %     Gaussian density to about 1e-12; the Richardson-Hessian standard
 %     error of an AR(1) matches sqrt((1 - phi^2)/n) to a ratio of 1.000;
 %     the PACF <-> coefficient round trip is exact; the doubling Lyapunov
 %     solve matches the Kronecker solve to about 1e-15. The optimum itself
-%     is only as good as fminsearch from four starts (TolX 1e-8).
+%     is only as good as fminsearch from four starts (TolX 1e-8). The
+%     Kalman filter of "exact" switches to its steady gain once the state
+%     covariance changes by less than 1e-14 relative between two observed
+%     steps (2.2.0, for speed); the likelihood then differs from the full
+%     recursion by rounding.
 %
 %   ERRORS
 %     Input:
@@ -93,6 +113,8 @@ function model = tsFitArima(x, p, d, q, options)
 %           Inf.
 %       timeSeriesPreparation:tsFitArima:tooShort - fewer than p + q + 2
 %           observed samples.
+%       timeSeriesPreparation:tsFitArima:constantData - the differenced
+%           series is constant.
 %     Gaps:
 %       timeSeriesPreparation:tsFitArima:gapsWithDiff - x has NaN gaps
 %           and d > 0.
@@ -100,6 +122,8 @@ function model = tsFitArima(x, p, d, q, options)
 %           and Method is not "exact".
 %     Method:
 %       timeSeriesPreparation:tsFitArima:ywMA - Method "yw" with q > 0.
+%       timeSeriesPreparation:tsFitArima:badCondition - Condition outside
+%           [max(p,q), n-2].
 %       timeSeriesPreparation:tsFitArima:method - Method is not "exact",
 %           "css" or "yw".
 %     A non-numeric or complex x (validateattributes), or an order or
@@ -135,7 +159,7 @@ function model = tsFitArima(x, p, d, q, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitAR, timeSeriesPreparation.tsmodels.tsFitMA, timeSeriesPreparation.tsmodels.tsFitARMA, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
@@ -146,6 +170,7 @@ function model = tsFitArima(x, p, d, q, options)
         options.Method {mustBeTextScalar} = 'exact'
         options.Display {mustBeTextScalar} = 'off'
         options.MaxIter (1,1) {mustBePositive} = 2000
+        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, mustBeNonnegative} = []
     end
     opt = options;
     method   = lower(char(opt.Method));
@@ -153,6 +178,7 @@ function model = tsFitArima(x, p, d, q, options)
 
     x = x(:);
     validateattributes(x, {'numeric'}, {'vector','real'});
+    x = double(x);                         % S-008: integer classes saturate in the CSS sums
     [p,d,q] = deal(round(p), round(d), round(q));
 
     obs = ~isnan(x);                       % observed-sample mask
@@ -179,6 +205,11 @@ function model = tsFitArima(x, p, d, q, options)
     if sum(obs) < p + q + 2
         error('timeSeriesPreparation:tsFitArima:tooShort', 'Too few observed samples for the requested order.');
     end
+    wObs = w(obs(end-n+1:end));
+    if all(wObs == wObs(1))                % R-008: no likelihood to maximise
+        error('timeSeriesPreparation:tsFitArima:constantData', ...
+            'The (differenced) series is constant; there is nothing to fit.');
+    end
 
     % ---- Yule-Walker fast path (pure AR, no constant) -------------------
     if strcmp(method,'yw')
@@ -192,13 +223,25 @@ function model = tsFitArima(x, p, d, q, options)
     % objRaw  : penalty-free (used for the observed-information Hessian so the
     %           standard errors are not corrupted by the barrier term when the
     %           finite-difference stencil steps near the stationarity boundary)
+    obsW = obs(end-numel(w)+1:end);   % mask aligned to differenced w (all-true if d>0; N-007)
+    % CSS conditioning sample (N-008): the first cond residuals are set to
+    % zero; a common cond makes the CSS likelihoods of different orders
+    % comparable.
+    cond = max(p, q);
+    if ~isempty(opt.Condition)
+        if opt.Condition < cond || opt.Condition > n - 2
+            error('timeSeriesPreparation:tsFitArima:badCondition', ...
+                'Condition must lie in [max(p,q), n-2] = [%d, %d] -> got %d.', cond, n - 2, opt.Condition);
+        end
+        cond = opt.Condition;
+    end
     switch method
         case 'exact'
-            objNat = @(th) local_negLL_exact(th, w, p, q, hasConst, obs, true);
-            objRaw = @(th) local_negLL_exact(th, w, p, q, hasConst, obs, false);
+            objNat = @(th) local_negLL_exact(th, w, p, q, hasConst, obsW, true);
+            objRaw = @(th) local_negLL_exact(th, w, p, q, hasConst, obsW, false);
         case 'css'
-            objNat = @(th) local_negLL_css(th, w, p, q, hasConst, true);
-            objRaw = @(th) local_negLL_css(th, w, p, q, hasConst, false);
+            objNat = @(th) local_negLL_css(th, w, p, q, hasConst, true, cond);
+            objRaw = @(th) local_negLL_css(th, w, p, q, hasConst, false, cond);
         otherwise, error('timeSeriesPreparation:tsFitArima:method','Unknown Method "%s".', method);
     end
 
@@ -213,7 +256,6 @@ function model = tsFitArima(x, p, d, q, options)
     o = optimset('Display', char(opt.Display), 'MaxIter', opt.MaxIter, ...
                  'MaxFunEvals', 2000*(p+q+2), 'TolX', 1e-8, 'TolFun', 1e-8);
 
-    obsW = obs(end-numel(w)+1:end);   % mask aligned to differenced w (all-true if d>0)
     starts = local_startSet(w, obsW, p, q, hasConst);   % cell of psi vectors
     bestNLL = inf; psiHat = starts{1}; flag = 0;
     for si = 1:numel(starts)
@@ -230,8 +272,12 @@ function model = tsFitArima(x, p, d, q, options)
     k = numel(thHat) + 1;                 % +1 for sigma^2
     % Standard errors on the NATURAL parameters via the observed-information
     % Hessian of the penalty-free objective (Richardson-extrapolated).
-    se = local_stdErr(objRaw, thHat);
-    nObs = sum(obs);
+    se = local_stdErr(objRaw, thHat, p, q, hasConst, s2);
+    if strcmp(method, 'exact')
+        nObs = sum(obsW);                 % likelihood terms (S-002: N-d, not N)
+    else
+        nObs = numel(w) - cond;           % CSS terms
+    end
 
     model = struct();
     model.type   = local_typeName(p,d,q);
@@ -253,6 +299,7 @@ function model = tsFitArima(x, p, d, q, options)
     model.x  = x; model.xd = w; model.x0 = x0;
     model.method    = method;
     model.converged = flag == 1;
+    if strcmp(method, 'css'), model.condition = cond; end   % leading zero residuals
 end
 
 % ======================================================================
@@ -283,7 +330,9 @@ function th = local_reparam(psi, p, q, hasConst)
     end
     if q > 0
         rMA = local_clampPacf(tanh(psi(i:i+q-1)));
-        th((1:q) + hasConst + p) = local_pacf2coef(rMA);
+        % Durbin-Levinson gives c with 1 - c1 z - ... invertible; the MA
+        % polynomial is 1 + ma1 z + ..., so ma = -c (N-003).
+        th((1:q) + hasConst + p) = -local_pacf2coef(rMA);
     end
 end
 
@@ -358,10 +407,11 @@ end
 % ======================================================================
 % Conditional sum of squares (concentrated Gaussian log-likelihood)
 % ======================================================================
-function [nll, e, s2] = local_negLL_css(th, w, p, q, hasConst, usePenalty)
+function [nll, e, s2] = local_negLL_css(th, w, p, q, hasConst, usePenalty, m)
     if nargin < 6 || isempty(usePenalty), usePenalty = true; end
+    if nargin < 7 || isempty(m), m = max(p, q); end
     [mu, ar, ma] = local_unpack(th, p, q, hasConst);
-    n = numel(w); m = max(p, q);
+    n = numel(w);
     y = w - mu;
     e = zeros(n,1);
     for t = m+1:n
@@ -375,7 +425,7 @@ function [nll, e, s2] = local_negLL_css(th, w, p, q, hasConst, usePenalty)
     if ~(s2 > 0) || ~isfinite(s2), nll = 1e12; return; end
     nll = 0.5*nEff*(log(2*pi) + log(s2) + 1);
     if usePenalty
-        nll = nll + local_penalty(ar) + local_penalty(ma);
+        nll = nll + local_penalty(ar) + local_penalty(-ma);
     end
 end
 
@@ -391,7 +441,7 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
     if nargin < 6 || isempty(obs), obs = true(n,1); end
     if nargin < 7 || isempty(usePenalty), usePenalty = true; end
     [mu, ar, ma] = local_unpack(th, p, q, hasConst);
-    if usePenalty && (local_penalty(ar) > 0 || local_penalty(ma) > 0)
+    if usePenalty && (local_penalty(ar) > 0 || local_penalty(-ma) > 0)
         % Optimiser guard: keep trial roots inside the unit circle.
         nll = 1e12; e = nan(n,1); s2 = var(w(obs),1); return;
     end
@@ -411,9 +461,17 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
     P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);
     a = zeros(r,1);
 
-    e = nan(n,1); S = 0; logF = 0; nObs = 0; ok = true;
+    % P-001: once P stops changing (relative 1e-14 between two observed
+    % steps) the gain is steady; the observed steps then skip the r x r
+    % covariance update until a missing sample perturbs P again.
+    e = nan(n,1); S = 0; logF = 0; nObs = 0; ok = true; steady = false;
     for t = 1:n
-        if obs(t)                              % ----- observed: full KF step
+        if obs(t) && steady                    % ----- observed, steady gain
+            v = y(t) - a(1);
+            e(t) = v / sqF;
+            S = S + v*v/F; logF = logF + logFs; nObs = nObs + 1;
+            a = T*a + K*v;
+        elseif obs(t)                          % ----- observed: full KF step
             F = P(1,1);
             if ~(F > 0) || ~isfinite(F), ok = false; break; end
             v = y(t) - a(1);
@@ -421,12 +479,19 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
             S = S + v*v/F; logF = logF + log(F); nObs = nObs + 1;
             K = (T*P(:,1)) / F;
             a = T*a + K*v;
-            P = T*P*T' + RR - (K*F)*K';
+            Pn = T*P*T' + RR - (K*F)*K';
+            Pn = 0.5*(Pn + Pn');               % keep symmetric
+            steady = max(abs(Pn(:) - P(:))) <= 1e-14 * max(abs(Pn(:)));
+            P = Pn;
+            if steady
+                F = P(1,1); sqF = sqrt(F); logFs = log(F); K = (T*P(:,1)) / F;
+            end
         else                                   % ----- missing: predict only
             a = T*a;
             P = T*P*T' + RR;
+            P = 0.5*(P + P');
+            steady = false;
         end
-        P = 0.5*(P + P');                      % keep symmetric
     end
     if ~ok || nObs == 0, nll = 1e12; s2 = var(w(obs),1); e = nan(n,1); return; end
     s2 = S / nObs;
@@ -446,7 +511,8 @@ end
 function pen = local_penalty(c)
     pen = 0;
     if isempty(c), return; end
-    mr = max(abs(roots([1; -c(:)])));       % roots of 1 - c1 z - ... (companion)
+    mr = max(abs(roots([1; -c(:)])));       % roots of 1 - c1 z - ... (companion);
+                                            % MA callers pass -ma (1 + ma1 z + ...)
     if mr > 0.999
         pen = 1e3*(mr - 0.999) + 1e4*(mr - 0.999)^2;
     end
@@ -458,9 +524,27 @@ end
 % in the step size, and a symmetric-eigenvalue fallback if the raw inverse
 % is not positive definite.
 % ======================================================================
-function se = local_stdErr(obj, th)
+function se = local_stdErr(obj, th, p, q, hasConst, s2)
     k = numel(th);
     h0 = 1e-3*max(abs(th), 1);          % base step
+    th = th(:); h0 = h0(:);
+    % N-005: the mean's step scales with the data, not with |mu| or 1.
+    if hasConst && s2 > 0 && isfinite(s2)
+        h0(1) = 1e-3*sqrt(s2);
+    end
+    % N-006: near a unit root the stencil th +/- h e_i +/- h e_j must stay
+    % inside the admissible set. Shrink the coefficient steps until no
+    % stencil point moves a root modulus past max(r0 + 0.1 (1 - r0), 0.5),
+    % r0 that of the estimate (AR and MA polynomials separately).
+    ic = (hasConst+1):k;
+    if ~isempty(ic)
+        r0 = local_rootMod(th, p, q, hasConst);
+        lim = max(r0 + 0.1*(1 - r0), 0.5);   % no shrink far from the circle
+        for it = 1:40
+            if local_stencilInside(th, h0, p, q, hasConst, lim), break; end
+            h0(ic) = h0(ic)/2;
+        end
+    end
     H1 = local_hessian(obj, th, h0);        % step h0
     H2 = local_hessian(obj, th, h0/2);      % step h0/2
     % Richardson extrapolation for a central 2nd difference (O(h^2) -> O(h^4))
@@ -487,6 +571,31 @@ function se = local_stdErr(obj, th)
     end
     warning(warn);
     se = se(:);
+end
+
+function r = local_rootMod(th, p, q, hasConst)
+% Largest root modulus of the AR polynomial and of the MA polynomial, [rAR rMA],
+% in the reciprocal (companion) form: < 1 means stationary / invertible.
+    [~, ar, ma] = local_unpack(th, p, q, hasConst);
+    r = [0 0];
+    if ~isempty(ar), r(1) = max(abs(roots([1; -ar(:)]))); end
+    if ~isempty(ma), r(2) = max(abs(roots([1;  ma(:)]))); end
+end
+
+function ok = local_stencilInside(th, h, p, q, hasConst, lim)
+% True when every point th +/- h(i) e_i +/- h(j) e_j of the Hessian stencil
+% keeps both root moduli at or below lim.
+    k = numel(th); ok = true;
+    for i = 1:k
+        for j = i:k
+            for si = [-1 1]
+                for sj = [-1 1]
+                    t = th; t(i) = t(i) + si*h(i); t(j) = t(j) + sj*h(j);
+                    if any(local_rootMod(t, p, q, hasConst) > lim + eps), ok = false; return; end
+                end
+            end
+        end
+    end
 end
 
 function H = local_hessian(obj, th, h)

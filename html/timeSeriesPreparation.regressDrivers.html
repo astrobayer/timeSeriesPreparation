@@ -31,7 +31,7 @@ res = timeSeriesPreparation.regressDrivers(P, Z, Names = [], DriverNames = [], M
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>P</code></td><td>R,J</td><td><code>double</code></td><td>&mdash;</td><td>- Per-revolution parameters; NaN = gated out.</td></tr>
-<tr><td><code>Z</code></td><td>R,K</td><td><code>double</code></td><td>&mdash;</td><td>- Drivers per revolution; NaN = missing.</td></tr>
+<tr><td><code>Z</code></td><td>R,K</td><td><code>double</code></td><td>&mdash;</td><td>- Drivers per revolution; NaN or Inf = missing (the row is dropped).</td></tr>
 </table>
 <h2>Options</h2>
 <table>
@@ -39,7 +39,7 @@ res = timeSeriesPreparation.regressDrivers(P, Z, Names = [], DriverNames = [], M
 <tr><td><code>Names</code></td><td>1,J</td><td><code>string</code></td><td>&quot;p1&quot;..&quot;pJ&quot;</td><td>Parameter names.</td></tr>
 <tr><td><code>DriverNames</code></td><td>1,K</td><td><code>string</code></td><td>&quot;z1&quot;..&quot;zK&quot;</td><td>Driver names.</td></tr>
 <tr><td><code>MaxVif</code></td><td>1,1</td><td><code>double</code></td><td>10</td><td>VIF gate, &gt;= 1.</td></tr>
-<tr><td><code>NBoot</code></td><td>1,1</td><td><code>double</code></td><td>1000</td><td>Bootstrap replicates.</td></tr>
+<tr><td><code>NBoot</code></td><td>1,1</td><td><code>double</code></td><td>1000</td><td>Bootstrap replicates, integer &gt;= 2.</td></tr>
 <tr><td><code>BlockLength</code></td><td>1,1</td><td><code>double</code></td><td>auto</td><td>Block length in rows.</td></tr>
 <tr><td><code>Seed</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Caller&#x27;s seed.</td></tr>
 <tr><td><code>Stage</code></td><td>1,1</td><td><code>string</code></td><td>&quot;regressDrivers&quot;</td><td>Stage of the seed.</td></tr>
@@ -56,7 +56,8 @@ res = timeSeriesPreparation.regressDrivers(P, Z, Names = [], DriverNames = [], M
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:regressDrivers:sizeMismatch</code></td><td>Input</td><td>P and Z have different rows, or Names or DriverNames the wrong length.</td></tr>
-<tr><td><code>timeSeriesPreparation:regressDrivers:tooFewRows</code></td><td>Input</td><td>fewer than K + 2 complete rows for a parameter. Options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
+<tr><td><code>timeSeriesPreparation:regressDrivers:tooFewRows</code></td><td>Input</td><td>fewer than K + 2 complete rows for a parameter.</td></tr>
+<tr><td><code>timeSeriesPreparation:blockLength:tooShort</code></td><td>Input</td><td>BlockLength = [] (automatic, Politis-White) on too few rows: about 2 sqrt(n) + 12, e.g. 30 rows at n = 30; raised by bootstrap. Pass BlockLength for a short series. Options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
 <tr><td><code>timeSeriesPreparation:regressDrivers:collinear</code></td><td>Numerical</td><td>a driver&#x27;s VIF exceeds MaxVif, or the drivers are linearly dependent.</td></tr>
 </table>
 <h2>Example</h2>
@@ -71,6 +72,6 @@ res = timeSeriesPreparation.regressDrivers(P, Z, DriverNames = [&quot;betaPrime&
 <p>Kutner, M. H., Nachtsheim, C. J., Neter, J., Li, W. (2005). Applied Linear Statistical Models, 5th ed. McGraw-Hill, sect. 10.5 (VIF). Kuensch, H. R. (1989). Ann. Statist. 17, 1217-1241 (block bootstrap). docs/CONCEPT.md sections 7 and 8.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.bootstrap</code>, <code>timeSeriesPreparation.observability</code>, <code>timeSeriesPreparation.partialCorrelation</code></p>
-<p class="footer">timeSeriesPreparation v2.1.0 - generated from the help block of +timeSeriesPreparation/regressDrivers.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.2.0 - generated from the help block of +timeSeriesPreparation/regressDrivers.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

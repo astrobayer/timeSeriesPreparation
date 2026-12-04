@@ -23,7 +23,8 @@ function res = partialCorrelation(X, options)
 %
 %   OPTIONS
 %     Names        (1,V) string   ["x1".."xV"]   Column names.
-%     NBoot        (1,1) double   [1000]         Bootstrap replicates.
+%     NBoot        (1,1) double   [1000]         Bootstrap replicates,
+%                                                integer >= 2.
 %     BlockLength  (1,1) double   [auto]         Block length in rows.
 %     Seed         (1,1) double   [0]            Caller's seed.
 %     Stage        (1,1) string   ["partialCorrelation"]  Stage of the seed.
@@ -47,6 +48,10 @@ function res = partialCorrelation(X, options)
 %           fewer than two columns, or Names the wrong length.
 %       timeSeriesPreparation:partialCorrelation:tooFewRows - fewer than
 %           V + 2 complete rows.
+%       timeSeriesPreparation:blockLength:tooShort - BlockLength = []
+%           (automatic, Politis-White) on too few rows: about 2 sqrt(n) +
+%           12, e.g. 30 rows at n = 30; raised by bootstrap. Pass
+%           BlockLength for a short series.
 %       Options outside their domain are refused by the arguments block
 %           with a MATLAB: identifier.
 %     Numerical:
@@ -74,12 +79,12 @@ function res = partialCorrelation(X, options)
 %   See also timeSeriesPreparation.regressDrivers, timeSeriesPreparation.correlate, timeSeriesPreparation.bootstrap.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-24 11:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-24 11:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         X (:,:) double
         options.Names (1,:) string = strings(1, 0)
-        options.NBoot (1,1) double {mustBeInteger, mustBePositive} = 1000
+        options.NBoot (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
         options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "partialCorrelation"

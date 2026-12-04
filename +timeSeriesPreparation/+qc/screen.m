@@ -7,7 +7,8 @@ function [mask, events, info] = screen(y_meas, y_model, epoch, options)
 %
 %   DESCRIPTION
 %     1. r = qc.residuals(y_meas, y_model, Bias, Scale, Whitening, Window).
-%     2. Outliers: qc.hampel(r, HampelWindow, HampelThreshold).
+%     2. Outliers: qc.hampel(r, HampelWindow, HampelThreshold,
+%        HampelMinSigma).
 %     3. Impulses, skipped (and said so in info) without a Response, since
 %        no pulse shape is assumed: qc.detectImpulses on the residual with
 %        only the isolated outliers (runs of at most 2 samples) replaced by
@@ -36,6 +37,10 @@ function [mask, events, info] = screen(y_meas, y_model, epoch, options)
 %     Window            (1,1) double   []         As qc.residuals.
 %     HampelWindow      (1,1) double   [61]       Samples.
 %     HampelThreshold   (1,1) double   [4]        Sigma.
+%     HampelMinSigma    (1,1) double   [0]        Floor on hampel's robust
+%                                                 sigma, units of the
+%                                                 residuals (quantised
+%                                                 data).
 %     Response          (L,1) double   []         Pulse template; [] skips
 %                                                 the impulse step.
 %     Thrusters         (N,8) table    []         Impulse priors
@@ -92,7 +97,7 @@ function [mask, events, info] = screen(y_meas, y_model, epoch, options)
 %   See also timeSeriesPreparation.qc.residuals, timeSeriesPreparation.qc.hampel, timeSeriesPreparation.qc.detectImpulses, timeSeriesPreparation.qc.detectJumps, timeSeriesPreparation.qc.eventTable, timeSeriesPreparation.mask.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-26 07:45 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-26 07:45 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     y_meas double
@@ -104,6 +109,7 @@ arguments
     options.Window double = []
     options.HampelWindow (1,1) double = 61
     options.HampelThreshold (1,1) double = 4
+    options.HampelMinSigma (1,1) double {mustBeNonnegative} = 0
     options.Response double = []
     options.Thrusters = []
     options.ImpulseThreshold (1,1) double = 5
@@ -123,7 +129,7 @@ if isempty(epoch.TimeZone) || ~strcmp(epoch.TimeZone, 'UTC')
     error("timeSeriesPreparation:screen:inputEpoch", "epoch must carry TimeZone UTC -> set epoch.TimeZone = 'UTC'");
 end
 [r, rinfo] = timeSeriesPreparation.qc.residuals(y_meas, y_model, 'Bias', options.Bias, 'Scale', options.Scale, 'Whitening', options.Whitening, 'Window', options.Window);
-[outl, hinfo] = timeSeriesPreparation.qc.hampel(r, 'Window', options.HampelWindow, 'Threshold', options.HampelThreshold);
+[outl, hinfo] = timeSeriesPreparation.qc.hampel(r, 'Window', options.HampelWindow, 'Threshold', options.HampelThreshold, 'MinSigma', options.HampelMinSigma);
 % isolated outliers: flagged runs of at most 2 samples (a spike); longer runs may be the peaks of a pulse
 isolated = false(K, M);
 for m = 1:M
@@ -169,5 +175,5 @@ info.residualClean = rc;
 info.residualInfo = rinfo;
 info.outliers = outl;
 info.counts = struct('outlier', height(evO), 'impulse', height(evI), 'jump', height(evJ));
-info.provenance = timeSeriesPreparation.internal.provenance("qc.screen", 'Options', struct('Whitening', options.Whitening, 'Window', options.Window, 'HampelWindow', options.HampelWindow, 'HampelThreshold', options.HampelThreshold, 'ImpulseThreshold', options.ImpulseThreshold, 'JumpModel', options.JumpModel, 'JumpMinSegment', options.JumpMinSegment, 'responseGiven', ~isempty(options.Response)));
+info.provenance = timeSeriesPreparation.internal.provenance("qc.screen", 'Options', struct('Whitening', options.Whitening, 'Window', options.Window, 'HampelWindow', options.HampelWindow, 'HampelThreshold', options.HampelThreshold, 'HampelMinSigma', options.HampelMinSigma, 'ImpulseThreshold', options.ImpulseThreshold, 'JumpModel', options.JumpModel, 'JumpMinSegment', options.JumpMinSegment, 'responseGiven', ~isempty(options.Response)));
 end

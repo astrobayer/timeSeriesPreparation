@@ -26,13 +26,13 @@ th { background: #f0f0f0; }
 <pre><code>[arc, info] = timeSeriesPreparation.fill(arc)
 [arc, info] = timeSeriesPreparation.fill(arc, Method = &quot;collocation&quot;, Model = nm, MaxGap = 10, Window = [])</code></pre>
 <h2>Description</h2>
-<p>The gap stage (CONCEPT 6.1 row 8, 6.5). A sample is missing on an axis when it is NaN, has weight 0 or was filled before; each axis has its own gaps, a gap being a run of missing samples on the uniform grid. - Method &quot;none&quot; (the default, Q3): nothing changes; info.gaps reports every gap. Splitting the arc there is the caller&#x27;s. - Method &quot;collocation&quot;: each interior gap of at most MaxGap seconds is replaced by the optimal (least-squares) prediction under the covariance model, x_g = mu + C_go C_oo^-1 (x_o - mu), with the prediction variance diag(C_gg - C_go C_oo^-1 C_og). The conditioning samples x_o are the observed samples within W samples either side of the gap. The covariances are the Toeplitz entries Model.acv(|i - j| + 1), never extrapolated: W is at most floor((L - k + 1) / 2) for a gap of k samples and a model to lag L, so that every pair in the window has a lag &lt;= L and the matrix used is the model&#x27;s own. Window lowers W further. For an AR(p) model with W &gt;= p the result equals the prediction from the whole record (the AR precision matrix is banded); for ARMA it converges as W grows (ACCURACY). - Method &quot;reference&quot; (a calibrated reference plus the collocated residual, CONCEPT 6.5) is deferred until the drivers exist (X-09) and refuses. Not filled, and reported with the reason: gaps touching the first or last sample (&quot;edge&quot;, which would be extrapolation), gaps longer than MaxGap (&quot;tooLong&quot;), and gaps the model is too short to bridge (&quot;beyondModel&quot;, W &lt; 1).</p>
+<p>The gap stage (CONCEPT 6.1 row 8, 6.5). A sample is missing on an axis when it is NaN or has weight 0; a sample filled before counts as present (2.2.0: before, a refill of a multi-axis arc overwrote real samples of the other axes of a filled row). Each axis has its own gaps, a gap being a run of missing samples on the uniform grid. - Method &quot;none&quot; (the default, Q3): nothing changes; info.gaps reports every gap. Splitting the arc there is the caller&#x27;s. - Method &quot;collocation&quot;: each interior gap of at most MaxGap seconds is replaced by the optimal (least-squares) prediction under the covariance model, x_g = mu + C_go C_oo^-1 (x_o - mu), with the prediction variance diag(C_gg - C_go C_oo^-1 C_og). The conditioning samples x_o are the observed samples within W samples either side of the gap. The covariances are the Toeplitz entries Model.acv(|i - j| + 1), never extrapolated: W is at most floor((L - k + 1) / 2) for a gap of k samples and a model to lag L, so that every pair in the window has a lag &lt;= L and the matrix used is the model&#x27;s own. Window lowers W further. For an AR(p) model with W &gt;= p the result equals the prediction from the whole record (the AR precision matrix is banded); for ARMA it converges as W grows (ACCURACY). - Method &quot;reference&quot; (a calibrated reference plus the collocated residual, CONCEPT 6.5) is deferred until the drivers exist (X-09) and refuses. Not filled, and reported with the reason: gaps touching the first or last sample (&quot;edge&quot;, which would be extrapolation), gaps longer than MaxGap (&quot;tooLong&quot;), and gaps the model is too short to bridge (&quot;beyondModel&quot;, W &lt; 1).</p>
 <p>The epochs stay. Filled values enter arc.obs, the row is flagged in arc.filled, and a &quot;fill&quot; entry is appended to the provenance (Arc.fillSamples). Every fit weighs filled rows 0 (CONCEPT 5). With Method &quot;none&quot; the arc is returned unchanged.</p>
 <p>The model is noise&#x27;s output or, e.g. from lsqvce, any struct with acv (L+1, M) in unit^2 at lags 0..L samples, dt (s) and mu (1, M) (CONCEPT 3.2: fill takes a covariance model; there is no estimator here).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>arc</code></td><td>1,1</td><td><code>Arc</code></td><td>&mdash;</td><td>- Series on a uniform grid; missing samples are NaN, weight 0 or filled.</td></tr>
+<tr><td><code>arc</code></td><td>1,1</td><td><code>Arc</code></td><td>&mdash;</td><td>- Series on a uniform grid, &gt;= 2 epochs; missing samples are NaN or weight 0.</td></tr>
 </table>
 <h2>Options</h2>
 <table>
@@ -53,12 +53,14 @@ th { background: #f0f0f0; }
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:fill:tooShort</code></td><td>Input</td><td>the arc has fewer than 2 epochs.</td></tr>
 <tr><td><code>timeSeriesPreparation:fill:irregularGrid</code></td><td>Input</td><td>the epochs are not uniformly spaced; resample first (align).</td></tr>
 <tr><td><code>timeSeriesPreparation:fill:maxGapMissing</code></td><td>Input</td><td>&quot;collocation&quot; without MaxGap (it has no default, Q3).</td></tr>
 <tr><td><code>timeSeriesPreparation:fill:modelMissing</code></td><td>Input</td><td>&quot;collocation&quot; without Model.</td></tr>
 <tr><td><code>timeSeriesPreparation:fill:modelMismatch</code></td><td>Input</td><td>Model lacks acv, dt or mu, or its columns or dt differ from the arc&#x27;s.</td></tr>
 <tr><td><code>timeSeriesPreparation:fill:referenceDeferred</code></td><td>Input</td><td>Method &quot;reference&quot;, which follows the drivers (X-09). Options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
-<tr><td><code>timeSeriesPreparation:fill:notPositiveDefinite</code></td><td>Numerical</td><td>C_oo is not positive definite: Model.acv is not an autocovariance.</td></tr>
+<tr><td><code>timeSeriesPreparation:fill:notPositiveDefinite</code></td><td>Numerical</td><td>C_oo is indefinite: Model.acv is not an autocovariance.</td></tr>
+<tr><td><code>timeSeriesPreparation:fill:singularCovariance</code></td><td>Numerical</td><td>C_oo is positive semidefinite but numerically singular (a band-limited model without a white floor); the message gives its condition.</td></tr>
 </table>
 <h2>Example</h2>
 <p>An AR(1) at 1 Hz with a 5 s gap, modelled and filled.</p>
@@ -74,6 +76,6 @@ nm = timeSeriesPreparation.noise(arc, [1 0], MaxLag = 50);
 <p>Moritz, H. (1980). Advanced Physical Geodesy. Wichmann, Karlsruhe, part B (least-squares collocation). Brockwell, P. J., Davis, R. A. (1991). Time Series: Theory and Methods, 2nd ed. Springer, sect. 5.1 (best linear prediction). docs/CONCEPT.md sections 3.2, 5, 6.5 and V-7 (answered 2026-09-24: the sigtools Kalman filter only predicts).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.noise</code>, <code>timeSeriesPreparation.spectral.arma2acv</code>, <code>timeSeriesPreparation.Arc</code></p>
-<p class="footer">timeSeriesPreparation v2.1.0 - generated from the help block of +timeSeriesPreparation/fill.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.2.0 - generated from the help block of +timeSeriesPreparation/fill.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

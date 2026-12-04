@@ -26,7 +26,7 @@ th { background: #f0f0f0; }
 <pre><code>[events, info] = timeSeriesPreparation.qc.detectImpulses(r, Epoch = t, Response = h)
 [events, info] = timeSeriesPreparation.qc.detectImpulses(r, Epoch = t, Response = h, Priors = thr, Threshold = 5, PriorWindow_s = 5)</code></pre>
 <h2>Description</h2>
-<p>Each channel is correlated with the zero-mean, unit-norm template hz = (h - mean h)/|h - mean h| (L samples, the pulse starting at its first sample): c(t) = sum_i r(t+i-1) hz(i), score = c/sigma_c, with sigma_c the robust (1.4826 MAD) scale of c. The zero-mean template is blind to an offset or a level jump inside the window; only a step&#x27;s edge can register, once at most. The last L-1 samples are not evaluable. Local maxima of |score| above Threshold, at least L samples apart (the strongest wins), are pulses with amplitude a = c/(hz.h), sigma_a = sigma_c/(hz.h), tStart at the peak and tEnd L-1 samples later. A pulse within PriorWindow_s of a prior row (e.g. THR1B firings) takes the prior&#x27;s source and confidence 1; the others are &quot;unassigned&quot; with confidence erf(|score|/sqrt(2)). NaN samples count as zero in the correlation and are reported. Ported from NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b, X-16).</p>
+<p>Each channel is correlated with the zero-mean, unit-norm template hz = (h - mean h)/|h - mean h| (L samples, the pulse starting at its first sample): c(t) = sum_i r(t+i-1) hz(i), score = c/sigma_c, with sigma_c the robust (1.4826 MAD) scale of c over its evaluable samples (2.2.0: no longer over the L-1 forced zeros at the end). The zero-mean template is blind to an offset or a level jump inside the window; only a step&#x27;s edge can register, once at most. The last L-1 samples are not evaluable. Local maxima of |score| above Threshold, at least L samples apart (the strongest wins), are pulses with amplitude a = c/(hz.h), sigma_a = sigma_c/(hz.h), tStart at the peak and tEnd L-1 samples later. A pulse within PriorWindow_s of a prior row (e.g. THR1B firings) takes the prior&#x27;s source and confidence 1; the others are &quot;unassigned&quot; with confidence erf(|score|/sqrt(2)). NaN and Inf samples count as zero in the correlation and are reported in nanCount. Ported from NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b, X-16).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -70,6 +70,6 @@ events = timeSeriesPreparation.qc.detectImpulses(x, Epoch = t, Response = h);</c
 <p>Turin, G. L. (1960). An introduction to matched filters. IRE Trans. Inf. Theory 6, 311-329. Bandikova, T. et al. (2019) and Meyer, U. et al. (2012), cited as the port cites them, not re-read.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.qc.residuals</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.qc.screen</code>, <code>timeSeriesPreparation.crnKernel</code></p>
-<p class="footer">timeSeriesPreparation v2.1.0 - generated from the help block of +timeSeriesPreparation/+qc/detectImpulses.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.2.0 - generated from the help block of +timeSeriesPreparation/+qc/detectImpulses.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

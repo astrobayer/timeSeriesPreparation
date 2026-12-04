@@ -18,7 +18,9 @@ function out = tsCheckResiduals(model, lags)
 %     from this output (owner decision 2026-09-23, clean break). The numbers
 %     are v1.3.1's; the output lost the field figure and gained the Q-Q
 %     data qqSample and qqTheoretical, which v1.3.1 computed only for the
-%     plot. Base MATLAB only.
+%     plot. With a CSS model the leading residuals that CSS fixes at zero
+%     (the model's condition, else max(p,q) or the expanded orders) count
+%     as missing in every statistic (2.2.0). Base MATLAB only.
 %
 %   INPUTS
 %     model  (1,1) struct   -   From tsFitArima, tsFitAR, tsFitMA, tsFitARMA
@@ -38,11 +40,12 @@ function out = tsCheckResiduals(model, lags)
 %                             (k - 0.5)/nObs.
 %
 %   ACCURACY
-%     The chi-square CDF comes from a series and continued-fraction
-%     incomplete gamma, converged to 1e-14 relative. The normal quantiles
+%     The Ljung-Box p-values are tsLjungBox's upper tails; the
+%     Jarque-Bera p-value is the exact chi2(2) tail exp(-jbStat/2). The
+%     normal quantiles
 %     use the Acklam rational approximation, whose relative error is below
-%     1.15e-9. The numbers are unchanged from v1.3.1, and
-%     TestSigtoolsEquivalence holds them bit for bit.
+%     1.15e-9. The numbers are v1.3.1's for an exact-ML model;
+%     TestSigtoolsEquivalence holds that case bit for bit.
 %
 %   ERRORS
 %     (none)
@@ -68,7 +71,7 @@ function out = tsCheckResiduals(model, lags)
 %   See also timeSeriesPreparation.tsmodels.plotResiduals, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsAcf, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
@@ -78,10 +81,12 @@ function out = tsCheckResiduals(model, lags)
     e = model.resid(:);
     obs = true(size(e));
     if isfield(model, 'obs') && ~isempty(model.obs), obs = model.obs(:); end
+    % S-003: the leading residuals CSS fixes at zero are no innovations;
+    % they are treated as missing in every statistic below.
+    e(1:min(local_condition(model), numel(e))) = NaN;
 
     % Standardize the observed residuals (zero-mean, unit-variance view)
     eObs = e(obs & isfinite(e));
-    eObs = eObs(eObs ~= 0 | true);            % keep all finite observed
     mu = mean(eObs); sd = std(eObs);
     if ~(sd > 0), sd = 1; end
     z = (e - mu) / sd;                        % standardized (NaN stays NaN)
@@ -114,7 +119,7 @@ function out = tsCheckResiduals(model, lags)
     skew = mean(zc.^3);
     kurt = mean(zc.^4);
     jbStat = nObs/6 * (skew^2 + (kurt - 3)^2/4);
-    jbP    = 1 - local_chi2cdf(jbStat, 2);
+    jbP    = exp(-jbStat/2);                  % chi2(2) upper tail, exact (S-001)
 
     out = struct();
     out.resid   = z;
@@ -143,34 +148,6 @@ function k = local_paramCount(model)
 end
 
 % ----------------------------------------------------------------------
-function p = local_chi2cdf(x, k)
-    if x <= 0, p = 0; return; end
-    p = local_gammainc(x/2, k/2);
-end
-
-function g = local_gammainc(x, a)
-    if x < a + 1
-        ap = a; s = 1/a; del = s;
-        for n = 1:1000
-            ap = ap + 1; del = del * x/ap; s = s + del;
-            if abs(del) < abs(s)*1e-14, break; end
-        end
-        g = s * exp(-x + a*log(x) - gammaln(a));
-    else
-        tiny = 1e-300;
-        b = x + 1 - a; c = 1/tiny; d = 1/b; h = d;
-        for i = 1:1000
-            an = -i*(i - a); b = b + 2;
-            d = an*d + b; if abs(d) < tiny, d = tiny; end
-            c = b + an/c; if abs(c) < tiny, c = tiny; end
-            d = 1/d; del = d*c; h = h*del;
-            if abs(del - 1) < 1e-14, break; end
-        end
-        g = 1 - exp(-x + a*log(x) - gammaln(a)) * h;
-    end
-    g = min(max(g, 0), 1);
-end
-
 % ----------------------------------------------------------------------
 function z = local_norminv(pp)
 % Standard-normal quantile (Acklam rational approximation), vectorised.
@@ -194,4 +171,18 @@ function z = local_norminv(pp)
     r = sqrt(-2*log(1-pp(hi)));
     z(hi) = -(((((c(1)*r+c(2)).*r+c(3)).*r+c(4)).*r+c(5)).*r+c(6)) ./ ...
              ((((dd(1)*r+dd(2)).*r+dd(3)).*r+dd(4)).*r+1);
+end
+
+% ======================================================================
+function c = local_condition(model)
+% Leading CSS residuals fixed at zero; 0 for exact ML.
+    c = 0;
+    if ~isfield(model, 'method') || ~strcmpi(model.method, 'css'), return; end
+    if isfield(model, 'condition')
+        c = model.condition;
+    elseif isfield(model, 'arExpanded')
+        c = max(numel(model.arExpanded), numel(model.maExpanded)) - 1;
+    else
+        c = max(model.p, model.q);
+    end
 end

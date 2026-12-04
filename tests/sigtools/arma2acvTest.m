@@ -15,7 +15,8 @@ classdef arma2acvTest < matlab.unittest.TestCase
 %     methods by tag are new.
 %
 %   COVERAGE
-%     reference    - AR(1) and MA(2) closed forms; Lyapunov equals psi;
+%     reference    - AR(1) and MA(2) closed forms; a leading MA or AR
+%                    coefficient other than 1 (N-001); Lyapunov equals psi;
 %                    AR(1) integral time; spectral route spec2acv(arma2psd)
 %                    (5e-4); multi-seed sample ACF (5 % of R(0)).
 %     contract     - output sizes, class and stability flag; acf =
@@ -26,7 +27,7 @@ classdef arma2acvTest < matlab.unittest.TestCase
 %     robustness   - a unit-root or explosive AR polynomial is refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
 
@@ -49,6 +50,27 @@ classdef arma2acvTest < matlab.unittest.TestCase
         tc.verifyEqual(R(2), s2*(th1 + th1*th2),  'RelTol', 1e-12);
         tc.verifyEqual(R(3), s2*th2,              'RelTol', 1e-12);
         tc.verifyEqual(R(4:end), zeros(4,1),      'AbsTol', 1e-12);
+    end
+
+    function leadingMaCoefficient(tc)
+        % N-001 (numerics review of 2.1.0): b(1) ~= 1 and a(1) ~= 1 must
+        % enter the result. Exact oracles of x = filter(b, a, w), s2 = 1:
+        %   b = 2, a = [1 -0.5]:       gamma(k) = 4*0.5^k/0.75;
+        %   b = [0.5 0.3], a = [1 -0.6]: [0.8125 0.6375 0.3825]
+        %                              (statsmodels arma_acovf);
+        %   b = 1, a = [2 -1]:         gamma(k) = 0.25*0.5^k/0.75.
+        cases = {2, [1 -0.5], 4*0.5.^(0:2)'/0.75; ...
+                 [0.5 0.3], [1 -0.6], [0.8125; 0.6375; 0.3825]; ...
+                 1, [2 -1], 0.25*0.5.^(0:2)'/0.75};
+        meths = ["lyapunov" "psi"];
+        tols = [1e-12 1e-9];
+        for i = 1:size(cases, 1)
+            for j = 1:2
+                R = timeSeriesPreparation.spectral.arma2acv(cases{i, 1}, cases{i, 2}, 2, Method = meths(j));
+                tc.verifyEqual(R, cases{i, 3}, 'AbsTol', tols(j)*cases{i, 3}(1), ...
+                    sprintf('case %d, %s', i, meths(j)));
+            end
+        end
     end
 
     function lyapunovMatchesPsi(tc)

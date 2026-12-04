@@ -28,7 +28,7 @@ th { background: #f0f0f0; }
 best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Method = &quot;exact&quot;, Constant = false)</code></pre>
 <h2>Description</h2>
 <p>Chooses the orders of a multiplicative SARIMA(p,d,q)(P,D,Q)_s model when they are not known. Every model of the rectangular grid 0 &lt;= p &lt;= maxp, ..., 0 &lt;= Q &lt;= maxQ except the all-zero one is fitted with tsFitSarima; a fit that fails (too short, not estimable) or has a non-finite criterion is skipped. best is the fit with the smallest criterion, tbl lists all successful fits sorted by it.</p>
-<p>The differencing orders d and D are searched too, although the likelihoods of models with different differencing are not strictly comparable: each fit&#x27;s own AIC/BIC, based on its own nObs, is used as returned by tsFitSarima. For a clean comparison fix d and D (maxd = maxD = 0 on a pre-differenced series). Every option other than Criterion is passed to each tsFitSarima call only when given, so tsFitSarima&#x27;s own defaults (listed under OPTIONS) apply otherwise. Base MATLAB only.</p>
+<p>The differencing orders d and D are searched too. With Method &quot;css&quot; (the default) every candidate is conditioned (tsFitSarima&#x27;s Condition) so that its residuals cover the same samples x(c+1:end), c = maxd + s maxD + max(maxp + s maxP, maxq + s maxQ), and the criteria compare. With &quot;exact&quot; each fit&#x27;s own AIC/BIC, on its own nObs, is used; fix d and D there for a clean comparison. Every option other than Criterion is passed to each tsFitSarima call only when given, so tsFitSarima&#x27;s own defaults (listed under OPTIONS) apply otherwise. Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -71,6 +71,6 @@ best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Metho
 <p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/inputs), sections 3 and 6.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsFitSarima</code>, <code>timeSeriesPreparation.tsmodels.tsAutoArima</code>, <code>timeSeriesPreparation.tsmodels.tsForecast</code>, <code>timeSeriesPreparation.tsmodels.tsModelDisp</code></p>
-<p class="footer">timeSeriesPreparation v2.1.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAutoSarima.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.2.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAutoSarima.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

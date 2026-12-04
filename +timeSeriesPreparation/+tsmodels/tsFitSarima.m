@@ -56,6 +56,11 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %     MaxIter   (1,1) double   [3000]   fminsearch iteration cap per start,
 %                                       > 0.
 %     NStart    (1,1) double   [3]      Number of starts, >= 1; rounded.
+%     Condition (1,1) double   [[]]     "css" only: leading residuals set
+%                                       to zero, in [max(p+sP, q+sQ),
+%                                       n-2]; [] = max(p+sP, q+sQ).
+%                                       tsAutoSarima passes one value for
+%                                       the whole grid.
 %
 %   OUTPUTS
 %     model  (1,1) struct   -   Fields: type (char, e.g.
@@ -66,7 +71,8 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %                               polynomials 1 - ... and 1 + ... in B;
 %                               sigma2; resid (n,1); logL; n, the length
 %                               of the differenced series; nObs, the
-%                               samples in the likelihood; k; aic; bic; x;
+%                               samples in the likelihood; condition
+%                               ("css" only); k; aic; bic; x;
 %                               xd, the differenced series; diffInfo
 %                               (struct d, D, s, seeds); method (char);
 %                               converged, fminsearch exit flag 1; obs
@@ -74,8 +80,9 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %                               standard errors.
 %
 %   ACCURACY
-%     Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit
-%     for bit. The sigtools HANDOFF (section 3) records that the
+%     sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the
+%     reparametrisation, the CSS conditioning sample), which
+%     TestSigtoolsEquivalence lists as departures. The sigtools HANDOFF (section 3) records that the
 %     expanded-ARMA Kalman filter reproduces the direct multivariate-normal
 %     concentrated log-likelihood to about 1e-14, both for a complete
 %     series and with missing samples (gap filter against the density of
@@ -96,6 +103,8 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %     Options:
 %       timeSeriesPreparation:tsFitSarima:badOption - Method is not "css"
 %           or "exact" (case-insensitive).
+%       timeSeriesPreparation:tsFitSarima:badCondition - Condition outside
+%           [max(p+sP, q+sQ), n-2].
 %     A non-numeric or complex x, an order that is not three nonnegative
 %     integers, or a seasonal s that is not an integer >= 2 is refused by
 %     validateattributes, and another option outside its domain by the
@@ -128,7 +137,7 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
@@ -140,10 +149,12 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         options.Display {mustBeTextScalar} = 'off'
         options.MaxIter (1,1) {mustBePositive} = 3000
         options.NStart (1,1) {mustBeGreaterThanOrEqual(options.NStart, 1)} = 3
+        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, mustBeNonnegative} = []
     end
 
     x = x(:);
     validateattributes(x, {'numeric'}, {'vector','real'}, mfilename, 'x');
+    x = double(x);                         % S-008: integer classes saturate in the CSS sums
     validateattributes(order,    {'numeric'}, {'numel',3,'nonnegative','integer'}, mfilename, 'order');
     validateattributes(seasonal, {'numeric'}, {'numel',3,'nonnegative','integer'}, mfilename, 'seasonal');
 
@@ -197,12 +208,22 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         error('timeSeriesPreparation:tsFitSarima:tooShort', 'Too few samples after differencing for the requested orders.');
     end
 
+    % ---- CSS conditioning sample (N-008) -------------------------------
+    cond = max(p + s*P, q + s*Q);
+    if ~isempty(o.Condition)
+        if o.Condition < cond || o.Condition > n - 2
+            error('timeSeriesPreparation:tsFitSarima:badCondition', ...
+                'Condition must lie in [max(p+sP, q+sQ), n-2] = [%d, %d] -> got %d.', cond, n - 2, o.Condition);
+        end
+        cond = o.Condition;
+    end
+
     % ---- objective: CSS or exact Gaussian ML ----------------------------
     switch method
         case 'exact'
             obj = @(psi) local_exactSarima(psi, w, p, q, P, Q, s, hasConst, obsW);
         otherwise
-            obj = @(psi) local_cssSarima(psi, w, p, q, P, Q, s, hasConst);
+            obj = @(psi) local_cssSarima(psi, w, p, q, P, Q, s, hasConst, cond);
     end
 
     % ---- unconstrained multi-start --------------------------------------
@@ -230,9 +251,8 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         [negLL, e, s2, coef] = local_exactSarima(psiHat, w, p, q, P, Q, s, hasConst, obsW);
         nObs = nEffObs;
     else
-        [negLL, e, s2, coef] = local_cssSarima(psiHat, w, p, q, P, Q, s, hasConst);
-        nObs = numel(e) - max(numel(coef.arExp)-1, numel(coef.maExp)-1);
-        nObs = max(nObs, 1);
+        [negLL, e, s2, coef] = local_cssSarima(psiHat, w, p, q, P, Q, s, hasConst, cond);
+        nObs = max(numel(e) - cond, 1);
     end
 
     k = kPar + 1;                                  % +1 for sigma^2
@@ -259,11 +279,11 @@ function model = tsFitSarima(x, order, seasonal, s, options)
     model.diffInfo = diffInfo;
     model.method = method;
     model.converged = flag == 1;
-    if strcmp(method, 'exact'), model.obs = obsW; end
+    if strcmp(method, 'exact'), model.obs = obsW; else, model.condition = cond; end
 end
 
 % ======================================================================
-function [nll, e, s2, coef] = local_cssSarima(psi, w, p, q, P, Q, s, hasConst)
+function [nll, e, s2, coef] = local_cssSarima(psi, w, p, q, P, Q, s, hasConst, m)
 % Conditional sum of squares for a multiplicative seasonal ARMA on the
 % (already differenced) series w. psi is unconstrained; AR/MA blocks map
 % through tanh + Durbin-Levinson to stationary/invertible coefficients.
@@ -271,9 +291,9 @@ function [nll, e, s2, coef] = local_cssSarima(psi, w, p, q, P, Q, s, hasConst)
     if hasConst, mu = psi(1); i = 2; else, mu = 0; end
     cl  = @(r) min(max(r, -0.999), 0.999);          % strict (-1,1) clamp
     ar  = local_pacf2coef(cl(tanh(psi(i:i+p-1))));  i = i + p;
-    ma  = local_pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;
+    ma  = -local_pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;   % 1 + ma B: sign flip (N-003)
     sar = local_pacf2coef(cl(tanh(psi(i:i+P-1))));  i = i + P;
-    sma = local_pacf2coef(cl(tanh(psi(i:i+Q-1))));
+    sma = -local_pacf2coef(cl(tanh(psi(i:i+Q-1))));   % 1 + sma B^s: sign flip (N-003)
 
     arExp = local_expandAR(ar, sar, s);             % 1 - ... in B
     maExp = local_expandMA(ma, sma, s);             % 1 + ... in B
@@ -281,7 +301,8 @@ function [nll, e, s2, coef] = local_cssSarima(psi, w, p, q, P, Q, s, hasConst)
     mac =  maExp(2:end);
 
     y = w - mu; n = numel(y);
-    Pd = numel(arc); Qd = numel(mac); m = max(Pd, Qd);
+    Pd = numel(arc); Qd = numel(mac);
+    if nargin < 9 || isempty(m), m = max(Pd, Qd); end
     e = zeros(n,1);
     for t = m+1:n
         pr = 0;
@@ -314,9 +335,9 @@ function [nll, e, s2, coef] = local_exactSarima(psi, w, p, q, P, Q, s, hasConst,
     if hasConst, mu = psi(1); i = 2; else, mu = 0; end
     cl  = @(r) min(max(r, -0.999), 0.999);
     ar  = local_pacf2coef(cl(tanh(psi(i:i+p-1))));  i = i + p;
-    ma  = local_pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;
+    ma  = -local_pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;   % 1 + ma B: sign flip (N-003)
     sar = local_pacf2coef(cl(tanh(psi(i:i+P-1))));  i = i + P;
-    sma = local_pacf2coef(cl(tanh(psi(i:i+Q-1))));
+    sma = -local_pacf2coef(cl(tanh(psi(i:i+Q-1))));   % 1 + sma B^s: sign flip (N-003)
 
     arExp = local_expandAR(ar, sar, s);
     maExp = local_expandMA(ma, sma, s);
