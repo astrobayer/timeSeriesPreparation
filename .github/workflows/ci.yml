@@ -102,7 +102,7 @@ jobs:
         % REVIEW BRANCH ONLY: the numerics review harness instead of the gate.
         setenv("DATAPOOL", "");
         addpath(fullfile(pwd, "review"));
-        reviewCi(Steps = ["baseline" "lint" "speed"]);
+        reviewCi(Steps = ["probes" "faults"]);
       artifact-name: testresults-self-hosted-windows
       artifacts: artifacts/
     secrets:
