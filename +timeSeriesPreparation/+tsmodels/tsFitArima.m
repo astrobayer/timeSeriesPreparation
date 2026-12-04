@@ -101,7 +101,11 @@ function model = tsFitArima(x, p, d, q, options)
 %     error of an AR(1) matches sqrt((1 - phi^2)/n) to a ratio of 1.000;
 %     the PACF <-> coefficient round trip is exact; the doubling Lyapunov
 %     solve matches the Kronecker solve to about 1e-15. The optimum itself
-%     is only as good as fminsearch from four starts (TolX 1e-8).
+%     is only as good as fminsearch from four starts (TolX 1e-8). The
+%     Kalman filter of "exact" switches to its steady gain once the state
+%     covariance changes by less than 1e-14 relative between two observed
+%     steps (2.2.0, for speed); the likelihood then differs from the full
+%     recursion by rounding.
 %
 %   ERRORS
 %     Input:
@@ -457,9 +461,17 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
     P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);
     a = zeros(r,1);
 
-    e = nan(n,1); S = 0; logF = 0; nObs = 0; ok = true;
+    % P-001: once P stops changing (relative 1e-14 between two observed
+    % steps) the gain is steady; the observed steps then skip the r x r
+    % covariance update until a missing sample perturbs P again.
+    e = nan(n,1); S = 0; logF = 0; nObs = 0; ok = true; steady = false;
     for t = 1:n
-        if obs(t)                              % ----- observed: full KF step
+        if obs(t) && steady                    % ----- observed, steady gain
+            v = y(t) - a(1);
+            e(t) = v / sqF;
+            S = S + v*v/F; logF = logF + logFs; nObs = nObs + 1;
+            a = T*a + K*v;
+        elseif obs(t)                          % ----- observed: full KF step
             F = P(1,1);
             if ~(F > 0) || ~isfinite(F), ok = false; break; end
             v = y(t) - a(1);
@@ -467,12 +479,19 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
             S = S + v*v/F; logF = logF + log(F); nObs = nObs + 1;
             K = (T*P(:,1)) / F;
             a = T*a + K*v;
-            P = T*P*T' + RR - (K*F)*K';
+            Pn = T*P*T' + RR - (K*F)*K';
+            Pn = 0.5*(Pn + Pn');               % keep symmetric
+            steady = max(abs(Pn(:) - P(:))) <= 1e-14 * max(abs(Pn(:)));
+            P = Pn;
+            if steady
+                F = P(1,1); sqF = sqrt(F); logFs = log(F); K = (T*P(:,1)) / F;
+            end
         else                                   % ----- missing: predict only
             a = T*a;
             P = T*P*T' + RR;
+            P = 0.5*(P + P');
+            steady = false;
         end
-        P = 0.5*(P + P');                      % keep symmetric
     end
     if ~ok || nObs == 0, nll = 1e12; s2 = var(w(obs),1); e = nan(n,1); return; end
     s2 = S / nObs;
