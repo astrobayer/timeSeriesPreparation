@@ -92,7 +92,7 @@ function lint(root)
         info = checkcode(f, "-cyc", "-struct");
         cyc = 0; other = strings(0, 1);
         for j = 1:numel(info)
-            tok = regexp(info(j).message, "cyclomatic complexity of (\d+)", "tokens", "once");
+            tok = regexp(info(j).message, "complexity of .* is (\d+)", "tokens", "once");
             if ~isempty(tok)
                 cyc = max(cyc, str2double(tok{1}));
             else
@@ -129,7 +129,7 @@ function speed()
     [arc, ref, cfg, ~, bb, ss] = reviewSyntheticDay(86400);
     f = @() timeSeriesPreparation.run(arc, Reference = ref, Config = cfg, Bias = bb, Scale = ss);
     f(); % warm-up
-    profile("clear"); profile("on", "-memory");
+    profile("clear"); profile("on");
     f();
     profile("off");
     p = profile("info");
