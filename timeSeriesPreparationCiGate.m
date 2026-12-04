@@ -17,7 +17,11 @@ function results = timeSeriesPreparationCiGate(options)
 %     measured run can be compared with the prediction in the PR body (GUIDE
 %     step 6). A failed test raises an error, which makes "matlab -batch" exit
 %     non-zero and the CI job red. An empty suite is refused: a gate that ran
-%     nothing has not passed. The fast tier never reads the pool (plan D5),
+%     nothing has not passed. A test file that MATLAB excludes while building
+%     the suite (a syntax error, a class that does not load) is refused
+%     before any test runs (2.2.1): TestSuite.fromFolder only warns, and a
+%     run without that class looked complete (run 47436128938: 687 tests
+%     counted, 737 predicted). The fast tier never reads the pool (plan D5),
 %     so for Suite "unit" the gate unsets the environment variable DATAPOOL
 %     for its run and restores it afterwards (2.0.1; only DATAPOOL since
 %     2.0.2, the one variable the toolbox reads): setup then reports the
@@ -73,6 +77,9 @@ function results = timeSeriesPreparationCiGate(options)
 %           one test failed.
 %       timeSeriesPreparation:timeSeriesPreparationCiGate:empty - the tests
 %           folder yields no test, or the chosen Suite selects none.
+%       timeSeriesPreparation:timeSeriesPreparationCiGate:excluded - a file
+%           in the tests folder was excluded from the suite; the message
+%           names each file and MATLAB's reason.
 %     Removed option value:
 %       Suite = "extended" (before 2.0.0) is refused by the arguments block
 %           with a MATLAB: identifier; it is Suite = "speed" now.
@@ -111,7 +118,6 @@ function results = timeSeriesPreparationCiGate(options)
     end
 
     import matlab.unittest.TestRunner
-    import matlab.unittest.TestSuite
     import matlab.unittest.plugins.XMLPlugin
     import matlab.unittest.plugins.CodeCoveragePlugin
     import matlab.unittest.plugins.codecoverage.CoberturaFormat
@@ -142,7 +148,19 @@ function results = timeSeriesPreparationCiGate(options)
     if outDir == "", outDir = fullfile(root, "artifacts"); end
     if ~isfolder(outDir), mkdir(outDir); end
 
-    suite = TestSuite.fromFolder(char(testsFolder), "IncludingSubfolders", true);
+    % fromFolder excludes a file it cannot load with a warning only; the
+    % warnings are captured and an exclusion refuses the gate (2.2.1).
+    lastwarn("", "");
+    suite = []; %#ok<NASGU> assigned by the evalc below
+    report = evalc("suite = matlab.unittest.TestSuite.fromFolder(char(testsFolder), ""IncludingSubfolders"", true);");
+    fprintf("%s", report);
+    [~, warnId] = lastwarn;
+    excluded = regexp(report, "[^""\n]*\.m(?="" was excluded)", "match");
+    if ~isempty(excluded) || contains(warnId, "xclude", "IgnoreCase", true)
+        error("timeSeriesPreparation:timeSeriesPreparationCiGate:excluded", ...
+            "MATLAB excluded test file(s) from the suite (%s): %s", warnId, ...
+            strjoin(string(excluded), ", "));
+    end
     % The pull-request gate runs the fast tier; the full-data tests
     % ('realdata') and benchmarks and slow studies ('speed', 'extended') run
     % when started by hand. A test with both kinds of tag is realdata.
