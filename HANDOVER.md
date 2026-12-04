@@ -1,12 +1,28 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.54 · 2026-12-04 · convention amendment (ACX2, gracefoReading's download functions) and the renamed missing-archive id; no release**
+**Revision 0.55 · 2026-12-04 · numerics review fixes (N-001..N-019, R-001..R-015, L-001..L-007, P-001/P-002, S-001..S-009), release 2.1.1**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Numerics review fixes, release 2.1.1 — 2026-12-04; scope frozen 2026-12-04
+
+**Owner, 2026-12-04:** "Fix the four Critical findings first and then all
+other findings" of the numerics review of 2.1.0 (report delivered in the
+session; findings N-001..N-019, R-001..R-015, L-001..L-007, P-001, P-002,
+S-001..S-009).
+
+**Scope (frozen):** the Critical findings N-001 (`arma2acv` MA normalisation),
+N-002 (`synthTimeSeries` ARMA normalisation), N-003 (MA sign of the starting
+values in `tsFitArima`/`tsFitSarima`) and N-004 (PELT pruning under
+`MinSegment` in `detectJumps`) first, each with a regression test; then the
+High, Medium and Low findings and the suspected items, each fixed or recorded
+here as not changed with the reason. PATCH release 2.1.1.
 
 ---
 
