@@ -236,7 +236,6 @@ classdef TestNumericsReview < matlab.unittest.TestCase
             tc.verifyGreaterThan(std(am) / mean(sg), 0.8);
             tc.verifyLessThan(std(am) / mean(sg), 1.25);
         end
-    end
 
         function p002MaxSegmentConstrainedOptimum(tc)
             % P-002: with a finite MaxSegment the result is the exhaustive

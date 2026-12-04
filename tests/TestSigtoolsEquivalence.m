@@ -227,7 +227,7 @@ function [ok, msg] = agree(old, new, dep, where)
         scale = max(abs(a(fin)), [], "all");
         if isempty(scale) || scale == 0, scale = 1; end
         dev = max(abs(a(fin) - b(fin)), [], "all") / scale;
-        if ~isequal(a(~fin), b(~fin)) || dev > dep.tol
+        if ~isequaln(a(~fin), b(~fin)) || dev > dep.tol
             ok = false; msg = where + ": relative deviation " + dev + " > " + dep.tol; return
         end
     elseif ~isequal(old, new)
