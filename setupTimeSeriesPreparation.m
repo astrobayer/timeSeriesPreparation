@@ -97,7 +97,7 @@ function info = setupTimeSeriesPreparation(options)
 %   See also timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport, timeSeriesPreparationCiGate.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.GracefoReading (1,1) string = ""
