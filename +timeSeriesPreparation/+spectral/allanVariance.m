@@ -36,7 +36,7 @@ function [tau, avar, adev, info] = allanVariance(x, fs, m, ciLevel)
 %                                 a row vector is one channel.
 %     fs       (1,1) double   Hz  Sampling rate, > 0.
 %     m        (K,1) double   -   Cluster factors, integers; tau = m/fs.
-%                                 Entries with N - 2m < 1 are dropped. [] or
+%                                 Entries with N - 2m < 0 are dropped. [] or
 %                                 omitted: about 100 log-spaced integers from
 %                                 1 to floor((N-8)/2).
 %     ciLevel  (1,1) double   -   Confidence level of the bounds, in (0,1);
@@ -107,7 +107,7 @@ if isempty(ciLevel)
 end
 
 m = m(:);
-m = m(m >= 1 & (N - 2*m) >= 1);
+m = m(m >= 1 & (N - 2*m) >= 0);              % S-006: m = N/2 has one term (Riley)
 tau = m / fs;
 K   = numel(m);
 

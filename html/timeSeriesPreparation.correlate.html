@@ -66,7 +66,7 @@ res = timeSeriesPreparation.correlate(arc, drv, model, maxLag, AcfLags = [], Boo
 <h2>Warnings</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:correlate:nEffInvalid</code></td><td>Numerical</td><td>the Bartlett effective sample size is not in (3, n]; the Fisher-z interval is NaN where nEff &lt;= 3.</td></tr>
+<tr><td><code>timeSeriesPreparation:correlate:nEffInvalid</code></td><td>Numerical</td><td>the Bartlett effective sample size is not a finite number above 3 (its sum is &lt;= -1/2, or n is small); the Fisher-z interval is NaN. An nEff somewhat above n (negatively correlated ACFs) is valid.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A driver acting 5 s late on a white residual: the peak sits at +5.</p>

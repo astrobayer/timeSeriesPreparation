@@ -36,7 +36,7 @@ th { background: #f0f0f0; }
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>x</code></td><td>N,P</td><td><code>double</code></td><td>&mdash;</td><td>- Rate-type series, one column per channel; a row vector is one channel.</td></tr>
 <tr><td><code>fs</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>Hz Sampling rate, &gt; 0.</td></tr>
-<tr><td><code>m</code></td><td>K,1</td><td><code>double</code></td><td>&mdash;</td><td>- Cluster factors, integers; tau = m/fs. Entries with N - 2m &lt; 1 are dropped. [] or omitted: about 100 log-spaced integers from 1 to floor((N-8)/2).</td></tr>
+<tr><td><code>m</code></td><td>K,1</td><td><code>double</code></td><td>&mdash;</td><td>- Cluster factors, integers; tau = m/fs. Entries with N - 2m &lt; 0 are dropped. [] or omitted: about 100 log-spaced integers from 1 to floor((N-8)/2).</td></tr>
 <tr><td><code>ciLevel</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Confidence level of the bounds, in (0,1); [] or omitted: 0.6827 (1 sigma).</td></tr>
 </table>
 <h2>Outputs</h2>

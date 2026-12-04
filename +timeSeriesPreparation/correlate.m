@@ -95,8 +95,9 @@ function res = correlate(arc, drv, model, maxLag, options)
 %   WARNINGS
 %     Numerical:
 %       timeSeriesPreparation:correlate:nEffInvalid - the Bartlett
-%           effective sample size is not in (3, n]; the Fisher-z interval
-%           is NaN where nEff <= 3.
+%           effective sample size is not a finite number above 3 (its
+%           sum is <= -1/2, or n is small); the Fisher-z interval is NaN.
+%           An nEff somewhat above n (negatively correlated ACFs) is valid.
 %
 %   EXAMPLE
 %     % A driver acting 5 s late on a white residual: the peak sits at +5.
@@ -208,15 +209,15 @@ function res = correlate(arc, drv, model, maxLag, options)
             end
             rhoD = acfOf(dw, acfLags);
             res.nEff(m, k) = n0 / (1 + 2 * sum(rhoX(2:end) .* rhoD(2:end), "omitnan"));
-            if ~(res.nEff(m, k) > 3 && res.nEff(m, k) <= n0)
+            if ~(res.nEff(m, k) > 3 && isfinite(res.nEff(m, k)))
                 % R-012: a Bartlett sum <= -1/2 (or nEff <= 3) gives no
                 % Fisher-z interval; NaN, not a silent [-1, 1].
                 warning("timeSeriesPreparation:correlate:nEffInvalid", ...
-                    "Axis %s, driver %s: effective sample size %.3g outside (3, %d]; the Fisher-z interval is NaN.", ...
+                    "Axis %s, driver %s: effective sample size %.6g from %d pairs is not a finite number above 3; the Fisher-z interval is NaN.", ...
                     arc.names(m), drv.names(k), res.nEff(m, k), n0);
             end
             half = z / sqrt(res.nEff(m, k) - 3);
-            if ~(res.nEff(m, k) > 3), half = NaN; end
+            if ~(res.nEff(m, k) > 3 && isfinite(res.nEff(m, k))), half = NaN; end
             zr = atanh(res.r(:, m, k));
             res.ci(:, :, m, k) = tanh([zr - half, zr + half]');
             for j = 1:B
