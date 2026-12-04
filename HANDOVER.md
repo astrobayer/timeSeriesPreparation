@@ -15,16 +15,20 @@ restates:
 **Owner, 2026-12-04:** "Make the gate fail on excluded test classes" (the
 debt named in the 2.2.0 block below).
 
-**Scope (frozen):** `timeSeriesPreparationCiGate` captures what
-`TestSuite.fromFolder` prints and refuses with
+**Scope (frozen):** `timeSeriesPreparationCiGate` refuses with
 `timeSeriesPreparation:timeSeriesPreparationCiGate:excluded`, before any test
-runs, when MATLAB excluded a file of the tests folder (the "... was excluded"
-warning, or a last warning whose identifier names an exclusion). Fault
+runs, when the last warning of `TestSuite.fromFolder` is an exclusion (its
+identifier names it; the printed warnings name each file). Fault
 injection: `TestCiGate/excludedClassIsRefused` plants a passing class beside
 one with an unbalanced block. PATCH 2.2.1: no interface of the package
 changes.
 
 **Predicted fast tier:** 737 + 1 = **738 + 0 + 0**.
+
+**Measured:** CI run 47440015685 on f6ddb75 (R2026a Update 5): **738 + 0 + 0**.
+That run showed that `evalc` does not capture the exclusion warning (it reached
+the log); the identifier check alone refused the planted class. The text
+capture was removed as dead code; the next run checks the simplified gate.
 
 ---
 

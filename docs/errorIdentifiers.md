@@ -178,7 +178,7 @@ this file and the help blocks disagree.
 | `timeSeriesPreparation:synthTimeSeries:mode` | `+timeSeriesPreparation/+spectral/synthTimeSeries.m` | Input | mode is not "psd" or "arma". |
 | `timeSeriesPreparation:synthTimeSeries:sizeMismatch` | `+timeSeriesPreparation/+spectral/synthTimeSeries.m` | Input | f and S differ in length ("psd"). |
 | `timeSeriesPreparation:timeSeriesPreparationCiGate:empty` | `timeSeriesPreparationCiGate.m` | Gate verdict | the tests folder yields no test, or the chosen Suite selects none. |
-| `timeSeriesPreparation:timeSeriesPreparationCiGate:excluded` | `timeSeriesPreparationCiGate.m` | Gate verdict | a file in the tests folder was excluded from the suite; the message names each file and MATLAB's reason. |
+| `timeSeriesPreparation:timeSeriesPreparationCiGate:excluded` | `timeSeriesPreparationCiGate.m` | Gate verdict | a file in the tests folder was excluded from the suite; MATLAB's warnings above it name each file. |
 | `timeSeriesPreparation:timeSeriesPreparationCiGate:failed` | `timeSeriesPreparationCiGate.m` | Gate verdict | at least one test failed. |
 | `timeSeriesPreparation:toolboxVersion:noVersion` | `+timeSeriesPreparation/+internal/toolboxVersion.m` | Version source | Contents.m holds no "% Version x.y.z" line. |
 | `timeSeriesPreparation:tsAcf:badData` | `+timeSeriesPreparation/+tsmodels/tsAcf.m` | Input | an observed sample is Inf. A non-numeric or complex x, or a maxLag that is not a numeric |

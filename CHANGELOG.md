@@ -7,10 +7,10 @@ is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10
 
 PATCH: the gate refuses a test file that MATLAB excludes from the suite.
 
-- **`timeSeriesPreparationCiGate`** captures the output of
-  `TestSuite.fromFolder` and raises
-  `timeSeriesPreparation:timeSeriesPreparationCiGate:excluded`, naming the
-  files, before any test runs. Before, the exclusion was a warning, and run
+- **`timeSeriesPreparationCiGate`** raises
+  `timeSeriesPreparation:timeSeriesPreparationCiGate:excluded` before any test
+  runs when `TestSuite.fromFolder` warned that it excluded a file (the
+  warnings in the log name each file). Before, the exclusion was a warning, and run
   47436128938 counted 687 tests (737 predicted) as a complete run.
 - **Tests:** `TestCiGate/excludedClassIsRefused` (fault injection: a class with
   an unbalanced block beside a passing one). Fast tier 737 -> 738.
