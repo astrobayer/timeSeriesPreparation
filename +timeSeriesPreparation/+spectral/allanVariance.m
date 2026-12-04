@@ -11,7 +11,11 @@ function [tau, avar, adev, info] = allanVariance(x, fs, m, ciLevel)
 %
 %       theta(k) = sum_(j<k) x(j)/fs,   theta(1) = 0
 %       sigma^2(tau) = sum_(i=1..K) (theta(i+2m) - 2 theta(i+m) + theta(i))^2
-%                      / (2 tau^2 K),   K = N - 2m,  tau = m/fs.
+%                      / (2 tau^2 K),   K = N - 2m + 1,  tau = m/fs
+%
+%     (2.2.0: K = N - 2m + 1, all clusters of theta(1..N+1), as Riley
+%     2008; 2.1.0 dropped the last one). The input is accumulated in double
+%     about its mean, so single and integer inputs are exact.
 %
 %     Every cluster start is used, which gives far more confidence per tau
 %     than non-overlapping blocks of the same record. The confidence bounds
@@ -110,11 +114,14 @@ K   = numel(m);
 avar = nan(K, P);
 edf  = nan(K, 1);
 
+% R-007: accumulate in double about the mean (single loses digits, an
+% integer class saturates); the second difference cancels the mean exactly.
+x = double(x); x = x - mean(x, 1);
 theta = [zeros(1, P); cumsum(x, 1)] / fs; % (N+1) x P phase accumulation
 
 for k = 1:K
     mk = m(k);
-    nK = N - 2*mk;
+    nK = N - 2*mk + 1;                       % S-006: every cluster of theta(1..N+1), Riley's N - 2m + 1
     idx = (1:nK)';
     d = theta(idx + 2*mk, :) - 2*theta(idx + mk, :) + theta(idx, :);
     avar(k, :) = sum(d.^2, 1) / (2 * tau(k)^2 * nK);

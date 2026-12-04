@@ -11,8 +11,10 @@ function P = dlyap(T, Q, tol, maxIter)
 %     O(r^3) per step and well behaved for a stable T. It stops when the
 %     Frobenius change falls to tol times max(||P||, 1), and falls back to
 %     the direct Kronecker solve (I - kron(T, T)) \ Q(:) when maxIter steps
-%     do not converge or the iterate is not finite (eigenvalues at the unit
-%     circle). The result is symmetrised.
+%     do not converge or the iterate is not finite. The result is
+%     symmetrised. A T with spectral radius >= 1 has no stationary
+%     covariance and is refused (2.2.0; 2.1.0 returned an indefinite P,
+%     e.g. -4.76 for T = 1.1).
 %
 %     sigtools v1.3.1 carried five copies of this routine, which differed
 %     only in tol and maxIter: arma2acv 1e-15 and 80, synthTimeSeries and
@@ -36,7 +38,9 @@ function P = dlyap(T, Q, tol, maxIter)
 %     TestSigtoolsEquivalence holds every caller's output bit for bit.
 %
 %   ERRORS
-%     (none)
+%     Numerical:
+%       timeSeriesPreparation:dlyap:unstable - T has an eigenvalue on or
+%           outside the unit circle.
 %
 %   EXAMPLE
 %     % AR(1) with phi = 0.9: the stationary variance is 1/(1 - 0.81).
@@ -63,6 +67,11 @@ function P = dlyap(T, Q, tol, maxIter)
     end
 
     r = size(T,1);
+    rho = max(abs(eig(T)));
+    if ~(rho < 1)                          % R-011: no stationary covariance exists
+        error("timeSeriesPreparation:dlyap:unstable", ...
+            "T has spectral radius %.6g >= 1; the process has no stationary covariance.", rho);
+    end
     A = T; P = Q; converged = false;
     for it = 1:maxIter %#ok<NASGU>
         Pnew = P + A*P*A';

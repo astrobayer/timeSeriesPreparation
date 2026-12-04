@@ -28,7 +28,7 @@ th { background: #f0f0f0; }
 <h2>Description</h2>
 <p>Returns the spectral density of the stationary ARMA process x[n] = filter(b, a, w[n]), w white with variance sigma_w^2, sampled at Fs. It is the inverse of psd2arma and uses the same scaling,</p>
 <p>S(f) = (2 sigma_w^2/Fs) |H(f)|^2,   H = B(z)/A(z), z = exp(-2i pi f/Fs),</p>
-<p>so that trapz(f, S) is the process variance sigma_w^2 sum(psi^2). H is evaluated with sfreqz on NFreq+1 points from 0 to Fs/2, or on the given Frequencies. Sided &quot;two&quot; returns the two-sided level (sigma_w^2/Fs)|H|^2; Output &quot;asd&quot; returns sqrt(S). info.variance is always the trapz of the one-sided PSD. The model&#x27;s roots are reported, not checked: an unstable A still gives a spectrum.</p>
+<p>so that trapz(f, S) is the process variance sigma_w^2 sum(psi^2). H is evaluated with sfreqz on NFreq+1 points from 0 to Fs/2, or on the given Frequencies. Sided &quot;two&quot; returns the two-sided level (sigma_w^2/Fs)|H|^2; Output &quot;asd&quot; returns sqrt(S). info.variance is always the trapz of the one-sided PSD, also with Sided &quot;two&quot; (2.2.0; 2.1.0 integrated the two-sided level and gave half the variance). The model&#x27;s roots are reported, not checked: an unstable A still gives a spectrum.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>

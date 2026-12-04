@@ -23,8 +23,12 @@ function [R, lags, info] = spec2acv(f, S, opts)
 %     constant-relative-bandwidth "octave" smoothing for wideband ASDs)
 %     and a spectral taper w(f), w(0) = 1, limit ringing. With DOF (the
 %     chi-square degrees of freedom of the PSD estimate, e.g. about 2 nAvg
-%     for Welch) the 1-sigma uncertainty of R is propagated to info.Rstd,
-%     including the variance reduction of the smoothing. Single and
+%     for Welch) the 1-sigma uncertainty of R is propagated to info.Rstd:
+%     the PSD bins of the input grid are independent with variance
+%     2 S^2/DOF; an input bin that resampling spreads over several output
+%     bins adds coherently, and a fixed-width smoothing kernel scales
+%     Rstd(tau) by its transform |K(tau)| (no change at lag 0); octave
+%     smoothing is not credited (an upper bound beyond lag 0). Single and
 %     gpuArray inputs are preserved.
 %
 %   INPUTS
@@ -267,6 +271,7 @@ if opts.InputType == "asd"
 end
 
 %% ---- Resample onto a uniform, DC-aligned grid --------------------------
+spanIn = [];                                % input bins per output bin (Rstd)
 d      = diff(f);
 dfHat  = median(d);
 isUnif = all(abs(d - dfHat) <= opts.GridTol * dfHat);
@@ -314,6 +319,12 @@ else
     if space == "linear"
         Su(in) = max(interp1(f, S, fu(in), "pchip"), 0);
     end
+    % N-010: one input bin's noise is shared by the Delta f_in / df output
+    % bins it spans; their contributions add coherently, which raises the
+    % variance of R by that factor (never below 1: sampling a finer grid
+    % does not average).
+    dIn = gradient(f);
+    spanIn = max(interp1(f, dIn, fu, "linear", "extrap") / df, 1);
     f = fu;  S = Su;
     info.resampled = true;
     info.resampleSpace = space;
@@ -323,16 +334,23 @@ info.df = df;  info.N = N;
 info.varIn = trapz(f, S);
 
 %% ---- Smooth the spectrum ------------------------------------------------
-dofGain = ones(N, 1, "like", S);           % variance-reduction factor per bin
+% N-010: smoothing is a linear map of the raw bins. A fixed kernel k
+% (convolution) multiplies R(tau) by its transform K(tau) = sum_j k_j
+% cos(2 pi j df tau), so it scales Rstd by |K(tau)| and leaves Rstd(0)
+% unchanged; the old per-bin variance reduction 1/sum(k.^2) treated the
+% smoothed bins as independent and understated Rstd by about sqrt(width).
+% The octave smoother has no single kernel: no reduction is applied (exact
+% at lag 0, an upper bound beyond).
+if isempty(spanIn), spanIn = ones(N, 1); end
+kern = 1;
 switch opts.Smooth
     case "none"
         % nothing
     case "octave"
         w = opts.SmoothWidth; if isinf(w), w = 1/3; end
-        [S, dofGain] = smoothOctave(S, w, N);
+        S = smoothOctave(S, w, N);
     otherwise
-        [S, g] = smoothKernel(S, opts.Smooth, opts.SmoothWidth, df);
-        dofGain(:) = g;
+        [S, kern] = smoothKernel(S, opts.Smooth, opts.SmoothWidth, df);
 end
 
 %% ---- Spectral taper -----------------------------------------------------
@@ -384,13 +402,15 @@ end
 %% ---- Uncertainty propagation (chi-squared PSD model) ---------------------
 info.Rstd = [];
 if ~isnan(opts.DOF)
-    sig2 = 2 * S.^2 ./ (opts.DOF * dofGain);        % var of smoothed+tapered S
+    sig2 = 2 * S.^2 ./ opts.DOF .* spanIn;         % var of S, coherent span of an input bin
     a    = (wTrap.^2) .* sig2;
     % var R(tau) = df^2 * sum a*cos^2 = df^2*(sum(a) + C2(tau))/2,
     % with C2 = sum a*cos(2*pi*(2f)*tau)
     C2 = cosTransform(a, 2*f, lags, 1, useNufft);   % df=1: raw sum
     if ~isempty(C2)
-        info.Rstd = df * sqrt(max((sum(a) + C2)/2, 0));
+        nk = (numel(kern) - 1) / 2;
+        Kt = cos(2*pi*double(lags(:))*((-nk:nk)*df)) * kern(:);   % kernel transform, 1 at lag 0
+        info.Rstd = df * sqrt(max((sum(a) + C2)/2, 0)) .* abs(Kt);
     else
         warning("timeSeriesPreparation:spec2acv:ciSkipped", ...
             "Rstd skipped: transform too large and no NUFFT available.");
@@ -473,9 +493,9 @@ end
 end
 
 % ==========================================================================
-function [S, g] = smoothKernel(S, name, widthHz, df)
+function [S, k] = smoothKernel(S, name, widthHz, df)
 % Fixed-width kernel convolution; edge renormalization preserves power.
-% g = variance-reduction factor of the kernel (per-bin DOF multiplier).
+% k = the normalised kernel (2n+1 taps), for the uncertainty propagation.
 if isinf(widthHz), widthHz = 10*df; end
 n = max(1, round(widthHz/df/2));
 x = (-n:n)'/max(n, 1);
@@ -486,16 +506,14 @@ switch name
     case "gauss",            k = exp(-0.5*(3*x).^2);
 end
 k = k / sum(k);
-g = 1 / sum(k.^2);
 S = conv(S, k, "same") ./ conv(ones(size(S), "like", S), k, "same");
 end
 
 % ==========================================================================
-function [S, g] = smoothOctave(S, wOct, N)
+function S = smoothOctave(S, wOct, N)
 % Constant-relative-bandwidth (boxcar) smoothing: each bin i > 1 is the
 % mean over f in [f_i*2^(-w/2), f_i*2^(w/2)]. O(N) via cumulative sums.
-% The DC bin is left untouched. g = window length in bins.
-g  = ones(N, 1, "like", S);
+% The DC bin is left untouched.
 cs = [zeros(1, "like", S); cumsum(S)];
 i  = (2:N)';                                % bin index, f_i = (i-1)*df
 lo = max(2, ceil((i-1)*2^(-wOct/2)*(1 - 1e-12)) + 1);
@@ -503,5 +521,4 @@ hi = min(N, floor((i-1)*2^( wOct/2)*(1 + 1e-12)) + 1);
 hi = max(hi, lo);
 n  = hi - lo + 1;
 S(i) = (cs(hi+1) - cs(lo)) ./ n;
-g(i) = n;
 end

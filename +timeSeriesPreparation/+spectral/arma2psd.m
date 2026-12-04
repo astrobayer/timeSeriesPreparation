@@ -16,7 +16,8 @@ function [S, f, info] = arma2psd(b, a, Fs, options)
 %     H is evaluated with sfreqz on NFreq+1 points from 0 to Fs/2, or on
 %     the given Frequencies. Sided "two" returns the two-sided level
 %     (sigma_w^2/Fs)|H|^2; Output "asd" returns sqrt(S). info.variance is
-%     always the trapz of the one-sided PSD. The model's roots are
+%     always the trapz of the one-sided PSD, also with Sided "two" (2.2.0;
+%     2.1.0 integrated the two-sided level and gave half the variance). The model's roots are
 %     reported, not checked: an unstable A still gives a spectrum.
 %
 %   INPUTS
@@ -128,7 +129,8 @@ function [S, f, info] = arma2psd(b, a, Fs, options)
     info.Zeros = roots(b);
     info.IsStable = all(abs(info.Poles) < 1);
     if numel(f) > 1
-        info.variance = trapz(f, S);        % process variance (one-sided PSD)
+        % N-014: always the one-sided density, as the help states
+        info.variance = trapz(f, (2*sigma_w2/Fs) * abs(H).^2);
     else
         info.variance = NaN;
     end

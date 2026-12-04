@@ -16,8 +16,9 @@ function [x, t, info] = synthTimeSeries(mode, p1, p2, Fs, N, options)
 %     f_k = k Fs/N (log-log if the grid is log-spaced and mostly positive,
 %     else linear; zero outside [min f, max f]). Each bin gets a complex
 %     Gaussian amplitude with E|X_k|^2 = S_k Fs N/2, DC and Nyquist are
-%     real with the full power S_k Fs N, and the half-spectrum is inverted
-%     with Hermitian symmetry.
+%     real with the same E X_k^2 = S_k Fs N/2 (that of a sampled
+%     stationary process; 2.1.0 gave them twice that), and the
+%     half-spectrum is inverted with Hermitian symmetry.
 %
 %     Mode "arma" runs x[n] = filter(b, a, w[n]), w white with variance
 %     NoiseVariance, in Harvey's companion state-space form. The initial
@@ -202,10 +203,12 @@ function [x, info] = local_synthFromPSD(f, S, Fs, N, C, info)
     for c = 1:C
         re = randn(Nf,1);  im = randn(Nf,1);
         X  = sigmaK .* (re + 1i*im) / sqrt(2); % E|X|^2 = sigmaK^2
-        % DC and Nyquist must be real; give them the full (two-sided) power
-        X(1) = randn * sqrt(Sk(1) * Fs * N);
+        % DC and Nyquist must be real. A sampled stationary process has
+        % E X_0^2 = S(0) Fs N / 2 at DC (one-sided S), like the interior bins'
+        % E|X_k|^2; N-015: 2.1.0 gave them twice that.
+        X(1) = randn * sqrt(Sk(1) * Fs * N / 2);
         if mod(N,2) == 0
-            X(Nf) = randn * sqrt(Sk(Nf) * Fs * N);
+            X(Nf) = randn * sqrt(Sk(Nf) * Fs * N / 2);
         end
         x(:,c) = irfftLocal(X, N);
     end

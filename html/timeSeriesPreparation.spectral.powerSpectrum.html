@@ -65,12 +65,13 @@ spec = [powerSpectrum(t1, x1, Label = &quot;A&quot;), powerSpectrum(t2, x2, Labe
 <tr><td><code>spec</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: label (char); type (&quot;psd&quot; or &quot;amplitude&quot;); frequency (M,1) double, Hz; power (M,1) double, unit^2/Hz; amplitude (M,1) double, unit; method (&#x27;fft&#x27; or &#x27;lomb-scargle&#x27;); fs, Hz; dof and nseg of the estimate; variance of the detrended data; fapLevels (struct fap, method, psd, amp, or []); spectralWindow (M,1) double, |W(f)|^2 normalised to 1 at f = 0, Lomb-Scargle only; peakFrequency (K,1) double, Hz; peakValue (K,1) double, in Type&#x27;s unit.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Unchanged from sigtools v1.3.1. A unit sinusoid is recovered at amplitude 1 within the window&#x27;s scalloping loss (flattop: &lt; 0.01 dB). The Welch dof = 2K is approximate for overlapping segments. The analytic FAP is an approximation (Scargle 1982). The bootstrap level is noisy unless FAP*NBootstrap &gt;= 10, and a warning says so.</p>
+<p>sigtools v1.3.1&#x27;s spectra. A unit sinusoid is recovered at amplitude 1 within the window&#x27;s scalloping loss (flattop: &lt; 0.01 dB). The Welch dof is the equivalent dof of K overlapping segments, 2K / (1 + 2 sum_m (1 - m/K) rho(m)^2) with rho(m) the window&#x27;s overlap correlation (2.2.0; v1.3.1 gave 2K, which overstates it by 1.06 for Hann at 50 % and 1.95 at 75 % overlap). The analytic FAP is an approximation (Scargle 1982). The bootstrap level is noisy unless FAP*NBootstrap &gt;= 10, and a warning says so.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:powerSpectrum:sizeMismatch</code></td><td>Input</td><td>t is neither a scalar nor as long as x.</td></tr>
 <tr><td><code>timeSeriesPreparation:powerSpectrum:badRate</code></td><td>Input</td><td>a scalar t is not a positive sampling rate.</td></tr>
+<tr><td><code>timeSeriesPreparation:powerSpectrum:duplicateTime</code></td><td>Input</td><td>two valid samples share a time stamp.</td></tr>
 <tr><td><code>timeSeriesPreparation:powerSpectrum:tooFewSamples</code></td><td>Input</td><td>fewer than 8 valid samples.</td></tr>
 <tr><td><code>timeSeriesPreparation:powerSpectrum:emptyGrid</code></td><td>Input</td><td>the Lomb-Scargle frequency grid is empty (MaxFreq below the first bin).</td></tr>
 <tr><td><code>timeSeriesPreparation:powerSpectrum:badOption</code></td><td>Options</td><td>a text option is not one of its values (case-insensitive), or Frequencies is not a vector of positive values. Other options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
@@ -87,7 +88,7 @@ spec = timeSeriesPreparation.spectral.powerSpectrum(t, sin(2*pi*3*t), Type = &qu
 <h2>Limitations</h2>
 <p>One series per call. The bootstrap FAP draws from the global random stream (randperm); set rng for reproducible levels. Lomb-Scargle costs O(N M) with M frequencies.</p>
 <h2>References</h2>
-<p>P. D. Welch (1967), IEEE Trans. Audio Electroacoust. 15(2), 70-73. J. D. Scargle (1982), ApJ 263, 835-853. M. Zechmeister, M. Kuerster (2009), A&amp;A 496, 577-584. F. J. Harris (1978), Proc. IEEE 66(1), 51-83 (windows). sigtools v1.3.1 HANDOFF (docs/inputs).</p>
+<p>P. D. Welch (1967), IEEE Trans. Audio Electroacoust. 15(2), 70-73. J. D. Scargle (1982), ApJ 263, 835-853. M. Zechmeister, M. Kuerster (2009), A&amp;A 496, 577-584. F. J. Harris (1978), Proc. IEEE 66(1), 51-83 (windows). D. B. Percival, A. T. Walden (1993), Spectral Analysis for Physical Applications, Cambridge University Press, section 7.1 (equivalent dof of WOSA). sigtools v1.3.1 HANDOFF (docs/inputs).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.plotPowerSpectrum</code>, <code>timeSeriesPreparation.spectral.allanVariance</code>, <code>timeSeriesPreparation.spectral.spec2acv</code></p>
 <p class="footer">timeSeriesPreparation v2.1.0 - generated from the help block of +timeSeriesPreparation/+spectral/powerSpectrum.m by ci-actions/matlab-docs. Do not edit.</p>

@@ -22,7 +22,9 @@ classdef spec2acvTest < matlab.unittest.TestCase
 %                    and IFFT methods agree to 1e-8.
 %     contract     - acf is 1 at lag 0; smoothing preserves power (5 %);
 %                    InterpFactor extends the lags; Rstd has the size of R
-%                    and scales with 1/sqrt(DOF); single input stays single.
+%                    and scales with 1/sqrt(DOF); smoothing keeps Rstd(0)
+%                    and scales Rstd by the kernel transform (N-010);
+%                    single input stays single.
 %     metamorphic  - ASD input equals its square as PSD; two-sided equals
 %                    one-sided; octave smoothing keeps a 1/f^2 variance.
 %     robustness   - NaN bins are repaired and counted, or refused with
@@ -154,9 +156,14 @@ methods (Test, TestTags = {'contract'})
         % var R(0) = df^2 * sum(w^2 * 2 S^2/DOF): sanity vs 4x DOF
         [~, ~, nfo2] = timeSeriesPreparation.spectral.spec2acv(f, S, DOF=128);
         tc.verifyEqual(nfo.Rstd(1)/nfo2.Rstd(1), 2, RelTol=1e-10);
-        % smoothing must reduce the uncertainty
-        [~, ~, nfoS] = timeSeriesPreparation.spectral.spec2acv(f, S, DOF=32, Smooth="boxcar", SmoothWidth=2);
-        tc.verifyLessThan(nfoS.Rstd(1), nfo.Rstd(1));
+        % N-010: smoothing is a linear map that preserves sums, so it
+        % leaves Rstd(0) (up to the change of S itself) and scales Rstd(tau)
+        % by the kernel transform: 21-tap boxcar at 0.1 Hz, K(0.25 s) =
+        % sin(21 pi 0.025)/(21 sin(pi 0.025)) = 0.66.
+        [~, lags, nfoS] = timeSeriesPreparation.spectral.spec2acv(f, S, DOF=32, Smooth="boxcar", SmoothWidth=2);
+        tc.verifyEqual(nfoS.Rstd(1), nfo.Rstd(1), RelTol=1e-2);
+        [~, i] = min(abs(lags - 0.25));
+        tc.verifyLessThan(nfoS.Rstd(i), 0.8*nfo.Rstd(i));
     end
 
     function singlePrecisionPassesThrough(tc)

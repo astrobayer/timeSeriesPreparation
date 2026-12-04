@@ -103,9 +103,12 @@ function spec = powerSpectrum(t, x, options)
 %                              peakValue (K,1) double, in Type's unit.
 %
 %   ACCURACY
-%     Unchanged from sigtools v1.3.1. A unit sinusoid is recovered at
+%     sigtools v1.3.1's spectra. A unit sinusoid is recovered at
 %     amplitude 1 within the window's scalloping loss (flattop: < 0.01 dB).
-%     The Welch dof = 2K is approximate for overlapping segments. The
+%     The Welch dof is the equivalent dof of K overlapping segments,
+%     2K / (1 + 2 sum_m (1 - m/K) rho(m)^2) with rho(m) the window's
+%     overlap correlation (2.2.0; v1.3.1 gave 2K, which overstates it by
+%     1.06 for Hann at 50 % and 1.95 at 75 % overlap). The
 %     analytic FAP is an approximation (Scargle 1982). The bootstrap level
 %     is noisy unless FAP*NBootstrap >= 10, and a warning says so.
 %
@@ -115,6 +118,8 @@ function spec = powerSpectrum(t, x, options)
 %           scalar nor as long as x.
 %       timeSeriesPreparation:powerSpectrum:badRate - a scalar t is not a
 %           positive sampling rate.
+%       timeSeriesPreparation:powerSpectrum:duplicateTime - two valid
+%           samples share a time stamp.
 %       timeSeriesPreparation:powerSpectrum:tooFewSamples - fewer than 8
 %           valid samples.
 %       timeSeriesPreparation:powerSpectrum:emptyGrid - the Lomb-Scargle
@@ -145,7 +150,10 @@ function spec = powerSpectrum(t, x, options)
 %     P. D. Welch (1967), IEEE Trans. Audio Electroacoust. 15(2), 70-73.
 %     J. D. Scargle (1982), ApJ 263, 835-853. M. Zechmeister, M. Kuerster
 %     (2009), A&A 496, 577-584. F. J. Harris (1978), Proc. IEEE 66(1),
-%     51-83 (windows). sigtools v1.3.1 HANDOFF (docs/inputs).
+%     51-83 (windows). D. B. Percival, A. T. Walden (1993), Spectral
+%     Analysis for Physical Applications, Cambridge University Press,
+%     section 7.1 (equivalent dof of WOSA). sigtools v1.3.1 HANDOFF
+%     (docs/inputs).
 %
 %   See also timeSeriesPreparation.spectral.plotPowerSpectrum, timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.spec2acv.
 %
@@ -231,7 +239,11 @@ if N < 8
         '"%s": fewer than 8 valid samples.', ser.label);
 end
 
-dt = diff(t);  dt(dt == 0) = [];
+dt = diff(t);
+if any(dt == 0)                               % R-014: a repeated epoch is no sample spacing
+    error('timeSeriesPreparation:powerSpectrum:duplicateTime', ...
+        '"%s": %d repeated time stamps; average or drop the duplicates first.', ser.label, nnz(dt == 0));
+end
 mdt = median(dt);
 switch lower(opts.NyquistMode)
     case 'min',  dtNyq = min(dt);
@@ -245,7 +257,7 @@ Tspan = t(end) - t(1);
 % Detrend
 switch lower(opts.Detrend)
     case 'mean',   x = x - mean(x);
-    case 'linear', c = polyfit(t, x, 1); x = x - polyval(c, t);
+    case 'linear', c = polyfit(t - t(1), x, 1); x = x - polyval(c, t - t(1));   % R-014: centred time
 end
 varx = var(x);
 
@@ -284,7 +296,17 @@ if isUniform && ~customF
     amp = 2*sqrt(P2) / sum(w);
     if mod(L,2) == 0, psd(end) = psd(end)/2;  amp(end) = amp(end)/2; end
     out.method = 'fft';  out.nseg = K;
-    out.dof = 2*K;   % approximate for overlapping segments (conservative)
+    % N-013: equivalent dof of overlapping Welch segments (Percival and
+    % Walden 1993, eq. 292b): 2K / (1 + 2 sum_m (1 - m/K) rho(m)^2), rho(m)
+    % the window's overlap correlation at a shift of m segment steps.
+    rho2 = 0;
+    for mm = 1:K-1
+        sh = mm*step;
+        if sh >= L, break; end
+        rho = sum(w(1:L-sh) .* w(1+sh:L)) / sum(w.^2);
+        rho2 = rho2 + (1 - mm/K) * rho^2;
+    end
+    out.dof = 2*K / (1 + 2*rho2);
     out.rayleigh = fsEff / L;                  % actual bin resolution
 else
     % --------------------- Lomb-Scargle periodogram ---------------------

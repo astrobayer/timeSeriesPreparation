@@ -25,7 +25,7 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>P = timeSeriesPreparation.internal.dlyap(T, Q, tol, maxIter)</code></pre>
 <h2>Description</h2>
-<p>Solves the discrete Lyapunov equation P = T*P*T&#x27; + Q for the stationary state covariance of a stable state-space model. It uses the doubling iteration P &lt;- P + A*P*A&#x27;, A &lt;- A*A (Anderson and Moore), O(r^3) per step and well behaved for a stable T. It stops when the Frobenius change falls to tol times max(||P||, 1), and falls back to the direct Kronecker solve (I - kron(T, T)) \ Q(:) when maxIter steps do not converge or the iterate is not finite (eigenvalues at the unit circle). The result is symmetrised.</p>
+<p>Solves the discrete Lyapunov equation P = T*P*T&#x27; + Q for the stationary state covariance of a stable state-space model. It uses the doubling iteration P &lt;- P + A*P*A&#x27;, A &lt;- A*A (Anderson and Moore), O(r^3) per step and well behaved for a stable T. It stops when the Frobenius change falls to tol times max(||P||, 1), and falls back to the direct Kronecker solve (I - kron(T, T)) \ Q(:) when maxIter steps do not converge or the iterate is not finite. The result is symmetrised. A T with spectral radius &gt;= 1 has no stationary covariance and is refused (2.2.0; 2.1.0 returned an indefinite P, e.g. -4.76 for T = 1.1).</p>
 <p>sigtools v1.3.1 carried five copies of this routine, which differed only in tol and maxIter: arma2acv 1e-15 and 80, synthTimeSeries and tsFitSarima 1e-14 and 80, tsFitArima and tsForecast 1e-14 and 60. X-02 made them one function (owner decision 2026-09-23). Each caller passes its own values, so every result is bit-identical to v1.3.1.</p>
 <h2>Inputs</h2>
 <table>
@@ -43,7 +43,10 @@ th { background: #f0f0f0; }
 <h2>Accuracy</h2>
 <p>The doubling iterate matches the Kronecker solve to about 1e-15 relative (sigtools HANDOFF section 3, NumPy re-derivation). The arithmetic is that of the v1.3.1 copies, operation for operation, so TestSigtoolsEquivalence holds every caller&#x27;s output bit for bit.</p>
 <h2>Errors</h2>
-<p>(none)</p>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:dlyap:unstable</code></td><td>Numerical</td><td>T has an eigenvalue on or outside the unit circle.</td></tr>
+</table>
 <h2>Example</h2>
 <p>AR(1) with phi = 0.9: the stationary variance is 1/(1 - 0.81).</p>
 <pre><code>P = timeSeriesPreparation.internal.dlyap(0.9, 1, 1e-14, 60);</code></pre>
