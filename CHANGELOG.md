@@ -3,6 +3,52 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.2.0 — 2026-12-04
+
+The fixes of the numerics review of 2.1.0 (owner, 2026-12-04: "Fix the four
+Critical findings first and then all other findings"). MINOR: new options and
+error identifiers; numbers change where the review found them wrong. The record,
+finding by finding, is in HANDOVER ("Numerics review fixes, release 2.2.0").
+
+- **Critical.** `spectral.arma2acv` keeps b(1) in the MA polynomial (N-001);
+  `spectral.synthTimeSeries` normalises b and a by a(1) (N-002);
+  `tsmodels.tsFitArima`/`tsFitSarima` map the MA starting values with the
+  right sign, so invertible MA models outside the old region are reachable
+  (N-003); `qc.detectJumps` defers PELT pruning by MinSegment and returns the
+  exact optimum (N-004).
+- **tsmodels.** Standard errors: mu step scaled by sigma, Hessian stencil kept
+  stationary (N-005, N-006); gap mask aligned to the differenced series
+  (N-007); CSS option `Condition`, common conditioning in `tsAutoArima` and
+  `tsAutoSarima` so information criteria compare (N-008); nObs from the used
+  samples (S-002); bootstrap pool and residual diagnostics without the CSS
+  zeros (N-016, S-003); exact models forecast from the Kalman state (S-004);
+  closed-form and `gammainc` p-values (S-001); integer input as double
+  (S-008); constant data refused (R-008); MaxLag 0 (R-010); steady Kalman
+  gain for speed (P-001).
+- **spectral.** `spec2acv` Rstd credits smoothing and resampling (N-010);
+  `powerSpectrum` Welch EDOF with overlap (N-013), duplicate times refused and
+  detrend about t(1) (R-014); `arma2psd` info.variance one-sided (N-014);
+  `synthTimeSeries` DC/Nyquist bins (N-015); `allanVariance` in double about
+  the mean and with Riley's N - 2m + 1 terms (R-007, S-006);
+  `internal.dlyap` refuses an unstable T (R-011).
+- **qc.** `detectJumps`: exact slope-jump sigma (N-009), zero-MAD fallback
+  (N-017), Inf as gap (R-004), option `MaxSegment` (default Inf, exact; P-002);
+  `hampel`: a zero sigma flags nothing (R-003), corrected false-alarm rate
+  (N-011); `screen` option `HampelMinSigma` and Config `qc.hampelMinSigma`
+  (default 0); `detectImpulses`: MAD over the evaluable samples (N-018), Inf
+  as gap; `detectTemplates`: Inf as gap, score claim corrected (N-019).
+- **Arc tools.** `fill`: filled samples count as present (R-001), `tooShort`
+  and `singularCovariance` (R-002, R-015); `crnApply` and `align`: filled
+  samples are no support (L-005), derivatives subtract the window centre
+  (S-005); `crnKernel` ddF sums to 0 (N-012); `mask:emptyArc` (R-009);
+  `correlate` warns `nEffInvalid` (R-012); NBoot >= 2 (R-013);
+  `checkAlignment` claim qualified (L-004).
+- **Tests.** `TestNumericsReview` (50 tests, each against an independent
+  oracle); `TestSigtoolsEquivalence` lists the deliberate departures from
+  sigtools v1.3.1 with their tolerance. Fast tier 692 -> 737.
+- **Not changed:** S-007 (documented); `run` keeps detectJumps exact
+  (MaxSegment Inf) pending the owner's decision on P-002.
+
 ## 2.1.0 — 2026-12-01
 
 The pool as downloaded (owner, 2026-12-01: "The code shall be able to deal with

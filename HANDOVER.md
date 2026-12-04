@@ -1,6 +1,6 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.55 · 2026-12-04 · numerics review fixes (N-001..N-019, R-001..R-015, L-001..L-007, P-001/P-002, S-001..S-009), release 2.1.1**
+**Revision 0.56 · 2026-12-04 · numerics review fixes (N-001..N-019, R-001..R-015, L-001..L-007, P-001/P-002, S-001..S-009), release 2.2.0**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
@@ -10,7 +10,7 @@ restates:
 
 ---
 
-## Numerics review fixes, release 2.1.1 — 2026-12-04; scope frozen 2026-12-04
+## Numerics review fixes, release 2.2.0 — 2026-12-04; scope frozen 2026-12-04
 
 **Owner, 2026-12-04:** "Fix the four Critical findings first and then all
 other findings" of the numerics review of 2.1.0 (report delivered in the
@@ -22,7 +22,76 @@ N-002 (`synthTimeSeries` ARMA normalisation), N-003 (MA sign of the starting
 values in `tsFitArima`/`tsFitSarima`) and N-004 (PELT pruning under
 `MinSegment` in `detectJumps`) first, each with a regression test; then the
 High, Medium and Low findings and the suspected items, each fixed or recorded
-here as not changed with the reason. PATCH release 2.1.1.
+here as not changed with the reason. MINOR release 2.2.0 (was planned as
+PATCH 2.1.1): new options `Condition` (`tsFitArima`, `tsFitSarima`),
+`HampelMinSigma` (`qc.screen`, Config `qc.hampelMinSigma`) and `MaxSegment`
+(`detectJumps`); new error ids `tsFitArima:badCondition`,
+`tsFitArima:constantData`, `tsFitSarima:badCondition`, `dlyap:unstable`,
+`fill:tooShort`, `fill:singularCovariance`, `mask:emptyArc`,
+`powerSpectrum:duplicateTime`; new warning `correlate:nEffInvalid`.
+
+**Record (each finding, what was done, the test that holds it):**
+
+| finding | done | held by |
+|---|---|---|
+| N-001 arma2acv MA normalisation | fixed: b(1) kept in the MA polynomial | arma2acvTest/leadingMaCoefficient |
+| N-002 synthTimeSeries ARMA normalisation | fixed: b, a divided by a(1) | synthTimeSeriesTest/armaLeadingCoefficient |
+| N-003 MA sign of the reparametrisation | fixed (tsFitArima, tsFitSarima) | TestNumericsReview/n003* (statsmodels) |
+| N-004 PELT pruning under MinSegment | fixed: pruning deferred by MinSegment | TestNumericsReview/n004* (exhaustive) |
+| N-005 SE step of mu not scaled | fixed: 1e-3 sqrt(s2) | n005SeMuScale |
+| N-006 Hessian stencil leaves the region | fixed: steps halved until inside | n006SeNearUnitRoot |
+| N-007 gap mask vs differenced series | fixed: mask aligned to w | n007DifferencedNearUnitRoot |
+| N-008 CSS likelihoods of different orders not comparable | fixed: `Condition`, common in tsAuto* | n008* |
+| N-009 slope-jump sigma | fixed: exact line-end variance | n009SlopeJumpSigma |
+| N-010 spec2acv Rstd ignores smoothing/resampling | fixed: kernel and span credited | n010Spec2acvRstdCalibrated, spec2acvTest |
+| N-011 hampel false-alarm rate claim | help corrected (5e-4) | n011HampelFalseAlarmRate |
+| N-012 ddF tap sum, low-f claim | fixed: mean removed; claim restricted | n012DdfLowFrequency |
+| N-013 Welch EDOF ignores overlap | fixed: Percival-Walden EDOF | n013WelchDofWithOverlap |
+| N-014 arma2psd info.variance with Sided two | fixed | n014Arma2psdVarianceOneSided |
+| N-015 synthTimeSeries DC/Nyquist power | fixed | n015SynthDcBin |
+| N-016 CSS zeros in the bootstrap pool | fixed | n016BootstrapPoolWithoutCssZeros |
+| N-017 detectJumps zero MAD | fixed: std fallback | n017JumpsQuantisedData |
+| N-018 detectImpulses MAD over forced zeros | fixed | n018ImpulseScaleOverEvaluableSamples |
+| N-019 detectTemplates score claim | help corrected (about 310) | n019TemplateScoreClaim |
+| R-001 fill overwrites real samples on refill | fixed: filled samples count as present | r001RefillKeepsRealSamples |
+| R-002 ill-conditioned ACV called "not an ACV" | fixed: `fill:singularCovariance` | r002IllConditionedAcvNamed |
+| R-003 hampel zero sigma flags everything | fixed: score NaN; screen `HampelMinSigma` | r003HampelZeroSigmaFlagsNothing |
+| R-004 detectJumps Inf | fixed: Inf removed like NaN | r004JumpsInfAsGap |
+| R-005 detectImpulses/Templates Inf | fixed | r005InfIsAGapForImpulsesAndTemplates |
+| R-006 undocumented blockLength:tooShort | documented in three ERRORS | r006ShortSeriesDocumentedRefusal |
+| R-007 allanVariance non-double | fixed: double, mean removed | r007AllanClassInvariant |
+| R-008 constant data in tsFitArima | refused: `constantData` | r008ConstantDataRefused |
+| R-009 mask on an empty arc | refused: `mask:emptyArc` | ERRORS, A5/A6 audit |
+| R-010 tsAcf/tsPacf MaxLag 0 | fixed | r010AcfPacfMaxLagZero |
+| R-011 dlyap on an unstable T | refused: `dlyap:unstable` | r011DlyapUnstableRefused |
+| R-012 correlate nEff <= 3 | NaN interval and warning `nEffInvalid` | help example (no warning at nEff > n) |
+| R-013 NBoot 1 | refused: integer >= 2 | arguments blocks |
+| R-014 powerSpectrum duplicate times, detrend | refused; detrend on t - t(1) | TestSigtoolsEquivalence departure |
+| R-015 fill on fewer than 2 samples | refused: `fill:tooShort` | ERRORS |
+| L-001 hampel tests | added: MinSigma, edges, Inf | l001* |
+| L-002 bootstrap tests | added: block starts, substreams, N-1 | l002* |
+| L-003 crnApply Derivative 2 | added, with an LRI-size offset | l003CrnApplySecondDerivative |
+| L-004 checkAlignment batched claim | claim qualified (columns sharing NaN rows); validity stays joint, as weights are per row | help |
+| L-005 filled samples feed crnApply/align | fixed: no support | l005FilledSamplesAreNoSupport |
+| L-006 only regression oracles | independent oracles added for the claims of the fixes | the tests above, l006ForecastVarianceClosedForm |
+| L-007 tolerances wider than the claims | the Monte-Carlo claim checks added at the claims' bands | l007* |
+| P-001 Kalman loop cost | fixed: steady gain once P converges (rounding-level change) | equivalence departures of tsFitArima |
+| P-002 PELT quadratic on quiet data | option `MaxSegment` (default Inf, exact); **not changed by default: making `run` use a finite cap changes the segmentation and is the owner's decision** | p002MaxSegmentConstrainedOptimum |
+| S-001 p-values by series | fixed: gammainc upper / exp(-Q/2) | s001PValuesClosedForm |
+| S-002 nObs of exact/CSS | fixed | equivalence departure tsFitArima_css |
+| S-003 CSS leading residuals in diagnostics | fixed: NaN | n008CssConditionRecorded |
+| S-004 exact model forecasts from CSS residuals | fixed: Kalman state | s004ExactPointForecastFromKalmanState |
+| S-005 derivative precision on an offset | fixed: window centre subtracted | l003CrnApplySecondDerivative |
+| S-006 Allan term count | fixed: Riley N - 2m + 1, m = N/2 kept | s006AllanRileyDefinition |
+| S-007 perturbed starts use the global randn | **not changed**: documented, state restored | — |
+| S-008 integer input to tsFitArima/Sarima | fixed: converted to double | s008IntegerInputAsDouble |
+| S-009 regressDrivers help on Inf rows | help corrected | — |
+
+**TestSigtoolsEquivalence:** the cases the fixes change are listed in its
+`departure` table with the finding and the tolerance of agreement; a listed
+case that equals v1.3.1 again fails (stale entry).
+
+**Predicted fast tier:** 692 + 45 (TestNumericsReview 5 -> 50) = **737**.
 
 ---
 

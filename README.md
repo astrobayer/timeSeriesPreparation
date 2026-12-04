@@ -11,7 +11,7 @@ rangingPreparation (LRI/KBR):
 - bootstrap and cross-validation;
 - correlation analysis.
 
-**Status: release 2.1.0 (the pool holds the data as downloaded, archives not unpacked; nothing downloads; pull requests run the fast tier on committed excerpts).** Skeleton and CI (X-00b), sigtools v1.3.1
+**Status: release 2.2.0 (the fixes of the numerics review of 2.1.0; the pool holds the data as downloaded, archives not unpacked; nothing downloads; pull requests run the fast tier on committed excerpts).** Skeleton and CI (X-00b), sigtools v1.3.1
 as `+spectral` / `+tsmodels` (X-01, conventions X-02), `Arc` and `Config`
 (X-03), the exact ATBD CRN kernel and its output-epoch application (X-04),
 masks and the residual quality control ported from NonGravForces (X-05),

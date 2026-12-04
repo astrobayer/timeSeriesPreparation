@@ -11,7 +11,7 @@ function [events, info] = detectJumps(r, options)
 %     Time (Killick, Fearnhead and Eckley 2012), which equals the
 %     exhaustive optimum. Under MinSegment the pruning of a candidate is
 %     deferred by MinSegment samples, since only then is the point that
-%     dominates it itself admissible (2.1.1). The segment cost is the residual sum of squares
+%     dominates it itself admissible (2.2.0). The segment cost is the residual sum of squares
 %     about a constant ("level") or a straight line ("slope"). The
 %     default penalty is the BIC value (p + 1) sigma^2 log K, p = 1
 %     (level) or 2 (slope) parameters per segment plus one for the change
