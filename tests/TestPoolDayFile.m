@@ -25,14 +25,16 @@ classdef TestPoolDayFile < matlab.unittest.TestCase
 %     robustness  - an archive that cannot be opened raises
 %                   gracefoReading:poolFiles:unreadableArchive naming it (a
 %                   failure, not an incomplete test); a day without
-%                   an archive is gracefoReading:poolFiles:Missing, also
-%                   when an unpacked day folder of the old layout holds the
-%                   file (no fallback).
+%                   an archive is gracefoReading:poolFiles:missingArchive
+%                   (the old id gracefoReading:poolFiles:Missing is still
+%                   accepted for gracefoReading < 3.0.0), also when an
+%                   unpacked day folder of the old layout holds the file
+%                   (no fallback).
 %     precision, reference, speed, vectorisation, metamorphic - exempt: a
 %                   file lookup, no number.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.1.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.1.0 | 2026-12-04 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         Pool string
@@ -110,8 +112,8 @@ classdef TestPoolDayFile < matlab.unittest.TestCase
         end
 
         function dayWithoutArchiveIsMissing(testCase)
-            testCase.verifyError(@() gracefoReading.poolFiles("GRACEFO-L1B", "2020-01-10", ...
-                DataPool = testCase.Pool), "gracefoReading:poolFiles:Missing");
+            verifyMissing(testCase, @() gracefoReading.poolFiles("GRACEFO-L1B", "2020-01-10", ...
+                DataPool = testCase.Pool));
         end
 
         function unpackedDayFolderIsNotRead(testCase)
@@ -119,13 +121,28 @@ classdef TestPoolDayFile < matlab.unittest.TestCase
             day = fullfile(yearFolder(testCase), "2020-01-14");
             mkdir(day);
             copyfile(excerpt("KBR1B_2020-01-14_Y_04.txt"), day);
-            testCase.verifyError(@() gracefoReading.poolFiles("GRACEFO-L1B", "2020-01-14", ...
-                DataPool = testCase.Pool, Pattern = "KBR1B_*.txt"), "gracefoReading:poolFiles:Missing");
+            verifyMissing(testCase, @() gracefoReading.poolFiles("GRACEFO-L1B", "2020-01-14", ...
+                DataPool = testCase.Pool, Pattern = "KBR1B_*.txt"));
         end
     end
 end
 
 % ------------------------------------------------------------------------
+
+function verifyMissing(testCase, fcn)
+% FCN raises the missing-archive error: gracefoReading:poolFiles:missingArchive
+% from gracefoReading 3.0.0, gracefoReading:poolFiles:Missing before it.
+    missingIds = ["gracefoReading:poolFiles:missingArchive", "gracefoReading:poolFiles:Missing"];
+    raised = [];
+    try
+        fcn();
+    catch err
+        raised = err;
+    end
+    testCase.assertNotEmpty(raised, "No error: the day without an archive was found.");
+    testCase.verifyTrue(ismember(string(raised.identifier), missingIds), ...
+        "Unexpected identifier " + raised.identifier + "; expected one of " + join(missingIds, ", ") + ".");
+end
 
 function f = excerpt(name)
 % The committed excerpt NAME (GRACE-FO L1B RL04, 2020) below tests/data/excerpts.
