@@ -250,11 +250,11 @@ function [x, info] = local_synthFromARMA(b, a, s2, N, C, info)
 % ARMA synthesis with a stationary initial state (Harvey state space).
 % Draw alpha_0 ~ N(0, s2*P) with P the discrete-Lyapunov covariance, then
 % run the state recursion. No warmup transient, no burn-in discard.
-    a = a / a(1);  b = b / a(1);
+    b = b / a(1);  a = a / a(1);       % b first: a(1) is still the divisor (N-002)
     p = numel(a) - 1;  q = numel(b) - 1;  r = max(p, q+1);
 
     phi = zeros(r,1);  phi(1:p) = -a(2:p+1).';
-    R   = zeros(r,1);  R(1) = 1;  if q > 0, R(2:1+q) = b(2:1+q).'; end
+    R   = zeros(r,1);  R(1:q+1) = b(:);
     T = zeros(r);  T(:,1) = phi;  T(1:r-1, 2:r) = eye(r-1);
     RR = R*R';
 

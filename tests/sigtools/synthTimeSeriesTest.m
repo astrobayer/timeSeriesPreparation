@@ -15,7 +15,8 @@ classdef synthTimeSeriesTest < matlab.unittest.TestCase
 %
 %   COVERAGE
 %     reference    - variance and averaged periodogram match the target PSD
-%                    or the ARMA theory (5 %, 15 % median); first and last
+%                    or the ARMA theory (5 %, 15 % median), also with a
+%                    leading coefficient other than 1 (N-002); first and last
 %                    block have equal mean square; arma2psd -> synthesis
 %                    keeps the variance.
 %     contract     - size, time axis and realness; NColumns gives distinct
@@ -80,6 +81,21 @@ classdef synthTimeSeriesTest < matlab.unittest.TestCase
         imp = filter(b, a, [1; zeros(8000,1)]);
         tc.verifyEqual(var(x), s2*sum(imp.^2), 'RelTol', 0.05);
         tc.verifyEqual(info.targetVariance, s2*sum(imp.^2), 'RelTol', 1e-6);
+    end
+
+    function armaLeadingCoefficient(tc)
+        % N-002 (numerics review of 2.1.0): b(1) ~= 1 and a(1) ~= 1. Exact
+        % variance of filter(b, a, w), s2 = 1: b = 2, a = [1 -0.5] gives
+        % 4/0.75; b = 1, a = [2 -1] gives 0.25/0.75. N = 2^16, AR(1)
+        % phi = 0.5: relative std of the sample variance about 0.007, so
+        % RelTol 0.05 is 7 sigma.
+        cases = {2, [1 -0.5], 4/0.75; 1, [2 -1], 0.25/0.75};
+        for i = 1:size(cases, 1)
+            [x, ~, info] = timeSeriesPreparation.spectral.synthTimeSeries("arma", ...
+                cases{i, 1}, cases{i, 2}, 1, 2^16, Seed = 1);
+            tc.verifyEqual(var(x), cases{i, 3}, 'RelTol', 0.05, sprintf('case %d', i));
+            tc.verifyEqual(info.targetVariance, cases{i, 3}, 'RelTol', 1e-6, sprintf('case %d', i));
+        end
     end
 
     function armaNoWarmupTransient(tc)
