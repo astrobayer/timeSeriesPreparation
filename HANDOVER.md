@@ -1,6 +1,6 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.57 · 2026-12-04 · numerics review fixes (N-001..N-019, R-001..R-015, L-001..L-007, P-001/P-002, S-001..S-009), release 2.2.0; gate refuses excluded test files, release 2.2.1**
+**Revision 0.58 · 2026-12-05 · readability review fixes (A/B/C/D/E findings and the suspected items of its section 11), release 2.3.0**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
@@ -9,6 +9,28 @@ restates:
 - `docs/GUIDE.md` — the order of work and every procedure.
 
 ---
+
+## Readability review fixes, release 2.3.0 — 2026-12-05; scope frozen 2026-12-05
+
+**Owner, 2026-12-05:** "Fix all of them and test the suspects" (the
+readability review of 2.2.1, full mode, run in session the same day).
+
+**Scope (frozen):**
+- Every finding of the review (High A-001..E-006, Medium A-007..E-013, and
+  the Low findings of each folder) is fixed or recorded below as not
+  changed, with its reason.
+- Readability fixes leave every number bit-identical: renames, help and
+  comment text, and code moved into helpers with the expressions unchanged.
+- A renamed public option keeps its old name as a deprecated alias, accepted
+  until 3.0.0; a renamed output field is returned under both names. Error
+  identifiers are not renamed (a caller may catch them); new checks get new
+  identifiers.
+- Each suspected item of the review's section 11 gets a test that shows
+  whether it is a defect. A confirmed defect is fixed, and the test holds the
+  fix; numbers change only there.
+- Out of scope: `timeSeriesPreparationCiGate` (its findings B-007 part,
+  E-012, the `lastwarn` suspect and two Low names). The standing rule makes a
+  gate change its own PR; it follows once this one merges.
 
 ## Gate refuses excluded test files, release 2.2.1 — 2026-12-04; scope frozen 2026-12-04
 
