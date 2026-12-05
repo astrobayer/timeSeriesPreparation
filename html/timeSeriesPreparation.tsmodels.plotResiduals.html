@@ -25,7 +25,7 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>h = timeSeriesPreparation.tsmodels.plotResiduals(out)</code></pre>
 <h2>Description</h2>
-<p>The drawing half of sigtools&#x27; tsCheckResiduals, which always drew in v1.3.1, split at X-02 (owner decision 2026-09-23). It draws the figure v1.3.1 drew, in four panels: - the standardised residuals over time; - the residual ACF with the +/- white-noise band; - the normal Q-Q plot, titled with the Jarque-Bera p-value; - the Ljung-Box p-value ladder with the 5 % line.</p>
+<p>The drawing half of sigtools&#x27; tsCheckResiduals, which always drew in v1.3.1, split at X-02 (owner decision 2026-09-23). It draws the figure v1.3.1 drew, in four panels: - the standardised residuals over the sample index; - the residual ACF with the +/- white-noise band; - the normal Q-Q plot, titled with the Jarque-Bera p-value; - the Ljung-Box p-value ladder with the 5 % line.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -55,6 +55,6 @@ close(h.figure);</code></pre>
 <p>sigtools v1.3.1 tsCheckResiduals (docs/inputs), its plot branch.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsCheckResiduals</code>, <code>timeSeriesPreparation.tsmodels.tsLjungBox</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/plotResiduals.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/plotResiduals.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -8,8 +8,9 @@ function seed = stageSeed(stage, seed0)
 %     CONCEPT 8: "RNG substream per replicate, seed per stage name". Each
 %     random stage draws from its own seed, so that adding or removing a
 %     stage never changes another stage's numbers. The seed is the 32-bit
-%     FNV-1a hash of the stage name's UTF-8 bytes plus seed0, modulo 2^32:
-%     a valid RandStream seed. The arithmetic is exact (uint64).
+%     FNV-1a hash of the stage name's UTF-8 bytes (internal.fnv1a32) plus
+%     seed0, modulo 2^32: a valid RandStream seed. The arithmetic is exact
+%     (uint64).
 %
 %   INPUTS
 %     stage  (1,1) string   -   Stage name, e.g. "bootstrap".
@@ -40,15 +41,11 @@ function seed = stageSeed(stage, seed0)
 %     draft-eastlake-fnv (FNV-1a, 32 bit: offset basis 2166136261, prime
 %     16777619).
 %
-%   See also timeSeriesPreparation.bootstrap, RandStream.
+%   See also timeSeriesPreparation.internal.fnv1a32, timeSeriesPreparation.bootstrap, RandStream.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 20:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
-    h = uint64(2166136261);
-    for byte = unicode2native(char(stage), "UTF-8")
-        h = bitxor(h, uint64(byte));
-        h = mod(h * uint64(16777619), uint64(2)^32);
-    end
+    h = timeSeriesPreparation.internal.fnv1a32(stage);
     seed = mod(double(h) + seed0, 2^32);
 end

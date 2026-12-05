@@ -26,7 +26,7 @@ th { background: #f0f0f0; }
 <pre><code>[events, info] = timeSeriesPreparation.qc.detectImpulses(r, Epoch = t, Response = h)
 [events, info] = timeSeriesPreparation.qc.detectImpulses(r, Epoch = t, Response = h, Priors = thr, Threshold = 5, PriorWindow_s = 5)</code></pre>
 <h2>Description</h2>
-<p>Each channel is correlated with the zero-mean, unit-norm template hz = (h - mean h)/|h - mean h| (L samples, the pulse starting at its first sample): c(t) = sum_i r(t+i-1) hz(i), score = c/sigma_c, with sigma_c the robust (1.4826 MAD) scale of c over its evaluable samples (2.2.0: no longer over the L-1 forced zeros at the end). The zero-mean template is blind to an offset or a level jump inside the window; only a step&#x27;s edge can register, once at most. The last L-1 samples are not evaluable. Local maxima of |score| above Threshold, at least L samples apart (the strongest wins), are pulses with amplitude a = c/(hz.h), sigma_a = sigma_c/(hz.h), tStart at the peak and tEnd L-1 samples later. A pulse within PriorWindow_s of a prior row (e.g. THR1B firings) takes the prior&#x27;s source and confidence 1; the others are &quot;unassigned&quot; with confidence erf(|score|/sqrt(2)). NaN and Inf samples count as zero in the correlation and are reported in nanCount. Ported from NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b, X-16).</p>
+<p>Each channel is correlated with the zero-mean, unit-norm template hUnit = hCentred/|hCentred|, hCentred = h - mean(h) (L samples, the pulse starting at its first sample): c(t) = sum_i r(t+i-1) hUnit(i), score = c/sigma_c, with sigma_c the robust (1.4826 MAD) scale of c over its evaluable samples (not over the L-1 forced zeros at the end). The zero-mean template is blind to an offset or a level jump inside the window; only a step&#x27;s edge can register, once at most. The last L-1 samples are not evaluable. Local maxima of |score| above Threshold, at least L samples apart (the strongest wins), are pulses with amplitude a = c/templateGain, templateGain = hUnit.h, sigma_a = sigma_c/templateGain, tStart at the peak and tEnd L-1 samples later. A pulse within PriorWindow_s of a prior row (e.g. THR1B firings) takes the prior&#x27;s source and confidence 1; the others are &quot;unassigned&quot; with confidence erf(|score|/sqrt(2)). NaN and Inf samples count as zero in the correlation and are reported in nanCount. A channel whose sigma_c is 0 or undefined (more than half of c equal, or no evaluable sample) has NaN scores and no pulse; the function warns (zeroScale) instead of returning nothing silently. Ported from NonGravForces.qc 0.12.0 with the numbers unchanged (tests/TestQcEquivalence).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -35,9 +35,9 @@ th { background: #f0f0f0; }
 <h2>Options</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>Epoch</code></td><td>K,1</td><td><code>datetime</code></td><td>&mdash;</td><td>Sample epochs, UTC; required.</td></tr>
-<tr><td><code>Response</code></td><td>L,1</td><td><code>double</code></td><td>&mdash;</td><td>Pulse template, 2 &lt;= L &lt;= K, finite, not constant; required (no shape is assumed).</td></tr>
-<tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>qc.eventTable rows to assign.</td></tr>
+<tr><td><code>Epoch</code></td><td>K,1</td><td><code>datetime</code></td><td>required</td><td>Sample epochs, UTC datetime; no default. From an Arc: Epoch = timeSeriesPreparation.gpsnsToUtc(arc.t).</td></tr>
+<tr><td><code>Response</code></td><td>L,1</td><td><code>double</code></td><td>required</td><td>Pulse template, 2 &lt;= L &lt;= K, finite, not constant; no default (no shape is assumed).</td></tr>
+<tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>qc.eventTable rows to assign; [] = none.</td></tr>
 <tr><td><code>Threshold</code></td><td>1,1</td><td><code>double</code></td><td>5</td><td>On |score|, in sigma (Gaussian false alarm 6e-7 per sample).</td></tr>
 <tr><td><code>PriorWindow_s</code></td><td>1,1</td><td><code>double</code></td><td>5</td><td>Assignment window around a prior epoch, s.</td></tr>
 </table>
@@ -45,7 +45,7 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>events</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>- qc.eventTable rows of class &quot;impulse&quot;, sorted by tStart.</td></tr>
-<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: score, amplitude (K,M); sigmaCorr, nanCount (1,M); templateGain (hz.h); templateLength; unmatchedPriors (rows of Priors without a detection); provenance.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: score, amplitude (K,M); noiseSigma (1,M), sigma_c per channel; sigmaCorr (1,M), deprecated in 2.3.0, removed in 3.0.0, old name of noiseSigma; nanCount (1,M); templateGain (hUnit.h); templateLength; unmatchedPriors (rows of Priors without a detection); provenance.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>Planted pulses are recovered to +-1 sample and their amplitude to 3 sigma_a above Threshold (measured in the ported tests). Two pulses closer than L samples merge into the stronger one. A template that does not match the true shape lowers the score by the cosine between the shapes, never raises it.</p>
@@ -58,6 +58,11 @@ th { background: #f0f0f0; }
 <tr><td><code>timeSeriesPreparation:detectImpulses:inputPriors</code></td><td>Input</td><td>Priors is not a qc.eventTable.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectImpulses:inputRange</code></td><td>Input</td><td>Threshold or PriorWindow_s is not positive.</td></tr>
 </table>
+<h2>Warnings</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:detectImpulses:zeroScale</code></td><td>Data</td><td>the robust scale of the filter output of a channel is 0 or undefined; its scores are NaN and it yields no pulse.</td></tr>
+</table>
 <h2>Example</h2>
 <p>One raised-cosine pulse of 8 sigma in white noise.</p>
 <pre><code>x = 1e-9 * randn(RandStream(&quot;twister&quot;, &quot;Seed&quot;, 3), 3000, 1);
@@ -69,7 +74,7 @@ events = timeSeriesPreparation.qc.detectImpulses(x, Epoch = t, Response = h);</c
 <h2>References</h2>
 <p>Turin, G. L. (1960). An introduction to matched filters. IRE Trans. Inf. Theory 6, 311-329. Bandikova, T. et al. (2019) and Meyer, U. et al. (2012), cited as the port cites them, not re-read.</p>
 <h2>See also</h2>
-<p><code>timeSeriesPreparation.qc.residuals</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.qc.screen</code>, <code>timeSeriesPreparation.crnKernel</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+qc/detectImpulses.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>timeSeriesPreparation.qc.residuals</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.qc.screen</code>, <code>timeSeriesPreparation.crnKernel</code>, <code>timeSeriesPreparation.gpsnsToUtc</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+qc/detectImpulses.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

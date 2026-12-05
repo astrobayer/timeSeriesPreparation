@@ -55,7 +55,7 @@ function [y, x0] = tsDiff(x, d)
 %   See also timeSeriesPreparation.tsmodels.tsIntegrate, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
@@ -67,12 +67,18 @@ function [y, x0] = tsDiff(x, d)
     % missing samples is undefined, so require finiteness once d>0.
     if isempty(d), d = 0; end
     d = round(d);
-    if d < 0, error('timeSeriesPreparation:tsDiff:negativeOrder','D must be >= 0.'); end
+    if d < 0
+        error('timeSeriesPreparation:tsDiff:negativeOrder', ...
+            'The differencing order d must be >= 0; got %g.', d);
+    end
     if d > 0 && any(~isfinite(x))
         error('timeSeriesPreparation:tsDiff:nonfiniteWithDiff', ...
             'Differencing (d>0) requires a finite series (no NaN/Inf gaps).');
     end
-    if d >= numel(x), error('timeSeriesPreparation:tsDiff:tooShort','D too large for series length.'); end
+    if d >= numel(x)
+        error('timeSeriesPreparation:tsDiff:tooShort', ...
+            'd = %d needs at least %d samples; x has %d.', d, d + 1, numel(x));
+    end
     y = x; x0 = zeros(d,1);
     for i = 1:d
         x0(i) = y(1);

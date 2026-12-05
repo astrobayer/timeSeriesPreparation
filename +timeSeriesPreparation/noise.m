@@ -3,7 +3,8 @@ function nm = noise(arc, order, options)
 %
 %   SYNTAX
 %     nm = timeSeriesPreparation.noise(arc, order)
-%     nm = timeSeriesPreparation.noise(arc, order, Method = "exact", MaxLag = 100, Lags = 20, WelchAverages = 32, Seed = 0, Stage = "noise")
+%     nm = timeSeriesPreparation.noise(arc, order, Method = "exact", AcvMaxLag = 100, LjungBoxLags = 20, WelchAverages = 32, Seed = 0, Stage = "noise")
+%     nm = timeSeriesPreparation.noise(arc, order, MaxLag = 100, Lags = 20)
 %
 %   DESCRIPTION
 %     The noise stage (CONCEPT 6.1, row 5): an ARMA(p,q) model of each
@@ -22,8 +23,8 @@ function nm = noise(arc, order, options)
 %         missing rows would need an unaveraged Lomb-Scargle periodogram,
 %         so "psd" refuses it; use "exact" there;
 %       - the autocovariance of the model, spectral.arma2acv (exact,
-%         Lyapunov), at lags 0..MaxLag samples;
-%       - the Ljung-Box test of the model's residuals over Lags lags,
+%         Lyapunov), at lags 0..AcvMaxLag samples;
+%       - the Ljung-Box test of the model's residuals over LjungBoxLags lags,
 %         tsmodels.tsLjungBox with p + q fitted parameters.
 %     The model is x_t - mu = filter(b, a, e), e white of variance sigma2,
 %     b(1) = a(1) = 1: a = [1, -phi], b = [1, theta] in tsFitArima's terms.
@@ -41,21 +42,35 @@ function nm = noise(arc, order, options)
 %     order  (1,2) double   -   [p q], AR and MA orders, integers >= 0.
 %
 %   OPTIONS
-%     Method  (1,1) string   ["exact"]  "exact" (tsFitArima) or "psd"
-%                                       (powerSpectrum, psd2arma).
-%     MaxLag  (1,1) double   [100]      Largest autocovariance lag in
-%                                       samples, integer >= 0.
-%     Lags    (1,1) double   [20]       Ljung-Box lags, integer >= 1.
-%     WelchAverages  (1,1) double   [32]  Welch segments of "psd", integer
-%                                         >= 1.
-%     Seed    (1,1) double   [0]        Caller's seed, integer >= 0.
-%     Stage   (1,1) string   ["noise"]  Stage name the seed derives from.
+%     Method         (1,1) string   ["exact"]  "exact" (tsFitArima) or
+%                                              "psd" (powerSpectrum,
+%                                              psd2arma).
+%     AcvMaxLag      (1,1) double   [100]      Largest autocovariance lag
+%                                              in samples, integer >= 0.
+%     LjungBoxLags   (1,1) double   [20]       Ljung-Box test over the
+%                                              residual ACF at lags
+%                                              1..LjungBoxLags samples,
+%                                              integer >= 1.
+%     WelchAverages  (1,1) double   [32]       Welch segments of "psd",
+%                                              integer >= 1.
+%     Seed           (1,1) double   [0]        Caller's seed, integer >= 0.
+%     Stage          (1,1) string   ["noise"]  Stage name the seed derives
+%                                              from.
+%     MaxLag         (1,1) double   []         (deprecated in 2.3.0,
+%                                              removed in 3.0.0) - old name
+%                                              of AcvMaxLag.
+%     Lags           (1,1) double   []         (deprecated in 2.3.0,
+%                                              removed in 3.0.0) - old name
+%                                              of LjungBoxLags.
 %
 %   OUTPUTS
 %     nm  (1,1) struct   -   Fields: axes (1,M) string; method; order
 %                            (1,2); dt (1,1) s, the grid step; a
 %                            (M,p+1), b (M,q+1); sigma2, mu (1,M); acv
-%                            (MaxLag+1,M), unit^2; lags (MaxLag+1,1) s;
+%                            (AcvMaxLag+1,M), unit^2, at lags 0..AcvMaxLag
+%                            samples; lagSeconds (AcvMaxLag+1,1) s, those
+%                            lags in seconds; lags (deprecated in 2.3.0,
+%                            removed in 3.0.0; equals lagSeconds);
 %                            ljungBoxQ, ljungBoxP (1,M); nObs (1,M)
 %                            samples used; seed.
 %
@@ -68,9 +83,12 @@ function nm = noise(arc, order, options)
 %
 %   ERRORS
 %     Input:
-%       timeSeriesPreparation:noise:irregularGrid - the epochs are not
-%           uniformly spaced; resample first (align) and mark missing rows
-%           NaN.
+%       timeSeriesPreparation:noise:irregularGrid - the arc has fewer
+%           than 2 epochs, or the epochs are not uniformly spaced; resample
+%           first (align) and mark missing rows NaN.
+%       timeSeriesPreparation:noise:aliasConflict - a new option and its
+%           deprecated alias (AcvMaxLag and MaxLag, LjungBoxLags and Lags)
+%           are both given and differ.
 %       timeSeriesPreparation:noise:tooFewSamples - an axis has fewer than
 %           10 (p + q + 1) usable samples.
 %       timeSeriesPreparation:noise:gapsInPsd - Method "psd" on an axis
@@ -83,7 +101,7 @@ function nm = noise(arc, order, options)
 %     aux = struct("obsNames", {{'lin_accl_x'}}, "variableNames", {{'lin_accl_x'}}, "variableFieldNames", {{'lin_accl_x'}}, "variableUnits", struct("lin_accl_x", "m/s2"), "fileName", "ACT1B_2020-01-01_C_04.txt", "product", "ACT1B");
 %     x = filter(1, [1 -0.7], randn(RandStream("twister", "Seed", 5), 1500, 1));
 %     x(400:450) = NaN;
-%     nm = timeSeriesPreparation.noise(timeSeriesPreparation.Arc(int64(0:1499)' * int64(1e9), x, aux), [1 0], MaxLag = 10);
+%     nm = timeSeriesPreparation.noise(timeSeriesPreparation.Arc(int64(0:1499)' * int64(1e9), x, aux), [1 0], AcvMaxLag = 10);
 %
 %   LIMITATIONS
 %     Stationary ARMA only; differencing and seasonal terms are the
@@ -91,6 +109,10 @@ function nm = noise(arc, order, options)
 %     residuals are formed by inverse filtering. Allan deviation
 %     (spectral.allanVariance) needs a gap-free stretch and is not
 %     computed here.
+%
+%     Changed in 2.3.0: MaxLag renamed AcvMaxLag, Lags renamed
+%     LjungBoxLags, nm.lags renamed nm.lagSeconds (old names kept until
+%     3.0.0).
 %
 %   REFERENCES
 %     Box, G. E. P., Jenkins, G. M., Reinsel, G. C., Ljung, G. M. (2015).
@@ -102,18 +124,25 @@ function nm = noise(arc, order, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 20:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         order (1,2) double {mustBeInteger, mustBeNonnegative}
         options.Method (1,1) string {mustBeMember(options.Method, ["exact" "psd"])} = "exact"
-        options.MaxLag (1,1) double {mustBeInteger, mustBeNonnegative} = 100
-        options.Lags (1,1) double {mustBeInteger, mustBePositive} = 20
+        options.AcvMaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+        options.LjungBoxLags double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.WelchAverages (1,1) double {mustBeInteger, mustBePositive} = 32
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "noise"
+        options.MaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+        options.Lags double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
     end
+
+    % Deprecated aliases (2.3.0, removed in 3.0.0); [] = not given, and the
+    % documented defaults 100 and 20 apply when neither name is given.
+    acvMaxLag = resolveAlias(options.AcvMaxLag, options.MaxLag, "AcvMaxLag", "MaxLag", 100);
+    ljungBoxLags = resolveAlias(options.LjungBoxLags, options.Lags, "LjungBoxLags", "Lags", 20);
 
     p = order(1);
     q = order(2);
@@ -147,12 +176,12 @@ function nm = noise(arc, order, options)
     previous = RandStream.setGlobalStream(stream);
     restore = onCleanup(@() RandStream.setGlobalStream(previous));
 
-    L = options.MaxLag;
+    L = acvMaxLag;
     nm = struct("axes", arc.names, "method", options.Method, "order", order, ...
         "dt", dt, "a", zeros(M, p + 1), "b", zeros(M, q + 1), ...
         "sigma2", zeros(1, M), "mu", zeros(1, M), "acv", zeros(L + 1, M), ...
-        "lags", (0:L)' * dt, "ljungBoxQ", NaN(1, M), "ljungBoxP", NaN(1, M), ...
-        "nObs", nObs, "seed", seed);
+        "lagSeconds", (0:L)' * dt, "lags", (0:L)' * dt, ...
+        "ljungBoxQ", NaN(1, M), "ljungBoxP", NaN(1, M), "nObs", nObs, "seed", seed);
     for m = 1:M
         reset(stream);
         x = X(:, m);
@@ -182,8 +211,28 @@ function nm = noise(arc, order, options)
         nm.mu(m) = mu;
         nm.acv(:, m) = timeSeriesPreparation.spectral.arma2acv(b, a, L, NoiseVariance = s2);
         if any(isfinite(resid))
-            [nm.ljungBoxQ(m), nm.ljungBoxP(m)] = timeSeriesPreparation.tsmodels.tsLjungBox(resid, options.Lags, p + q);
+            [nm.ljungBoxQ(m), nm.ljungBoxP(m)] = ...
+                timeSeriesPreparation.tsmodels.tsLjungBox(resid, ljungBoxLags, p + q);
         end
     end
     clear restore
+end
+
+% ------------------------------------------------------------------------
+
+function value = resolveAlias(newValue, oldValue, newName, oldName, default)
+% The value of an option with a deprecated alias: the one given, the
+% default when neither is given; both given and different refuse.
+    if ~isempty(oldValue) && ~isempty(newValue) && ~isequal(oldValue, newValue)
+        error("timeSeriesPreparation:noise:aliasConflict", ...
+            "%s (%g) and its deprecated alias %s (%g) differ; give %s only.", ...
+            newName, newValue, oldName, oldValue, newName);
+    end
+    if ~isempty(newValue)
+        value = newValue;
+    elseif ~isempty(oldValue)
+        value = oldValue;
+    else
+        value = default;
+    end
 end

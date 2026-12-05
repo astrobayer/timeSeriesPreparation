@@ -27,14 +27,14 @@ th { background: #f0f0f0; }
 kernel = timeSeriesPreparation.crnKernel(preset, Tf = 140.7, B = 0.035)</code></pre>
 <h2>Description</h2>
 <p>Builds the weights F_n with which JPL&#x27;s Level-1B processing turns 10 Hz Level-1A samples into ACC1B/ACT1B and KBR1B, and the weights of their first and second time derivatives, from Appendix B of the GRACE L1B ATBD (JPL D-27672, printed pp. 39-40, PDF pp. 40-41):</p>
-<p>H_k   = sum_{m=-NB..NB} ( sin[pi(k-m)/Nc] / sin[pi(k-m)/Nf] )^Nc F_n   = (1/FNorm) sum_{k=-Nh..Nh} H_k cos(2 pi k n/Nf),   |n| &lt;= Nh FNorm = sum_{i=-Nh..Nh} cos(2 pi f0 i/fs) sum_k H_k cos(2 pi k i/Nf)</p>
+<p>H_k   = sum_{m=-NB..NB} ( sin[pi(k-m)/Nc] / sin[pi(k-m)/Nf] )^Nc F_n   = (1/FNorm) sum_{k=-Nh..Nh} H_k cos(2 pi k n/Nf),   |n| &lt;= Nh FNorm = sum_{i=-Nh..Nh} cos(2 pi f0 i/fs) sum_k H_k cos(2 pi k i/Nf) dF_n  = -(1/FNorm) sum_k (2 pi k/Tf)   H_k sin(2 pi k n/Nf) ddF_n = -(1/FNorm) sum_k (2 pi k/Tf)^2 H_k cos(2 pi k n/Nf), then minus its mean over n (zero DC response, 2.2.0)</p>
 <p>with Nf = fs*Tf (odd), NB = B*Tf rounded, Nh = (Nf-1)/2, and the removable singularity k = m set to its limit Nf/Nc. The power Nc stands on EACH passband term, as printed. Raising the SUM to Nc instead - the v2 port&#x27;s error - gives DC gain 1.0004533 (ACC), which real data refute: GRACE-C 2020-01-02, mean(ACT1B_y)/mean(ACT1A_x) = 1.000000064 (CONCEPT 8). The printed kernel gives 1 + 1.115e-7. The kernel is normalised to unit response at the J2 frequency f0, not at DC; renormalising to unit DC would change every calibrated scale by the DC gain.</p>
-<p>The page prints FNorm&#x27;s inner cosine with n inside a sum over i, and the derivative sums over i; both are read with the index of their sum. That reading makes the response at f0 exactly 1 and reproduces the numbers above. Filtered data are R_i = sum_n F_n R_{i-n} (crnApply).</p>
+<p>The page prints FNorm&#x27;s inner cosine with n inside a sum over i, and the derivative sums over i; both are read with the index of their sum. dF and ddF are the time derivatives of the same cosine series (the page&#x27;s derivative formulas, App. B), in 1/s and 1/s^2. That reading makes the response at f0 exactly 1 and reproduces the numbers above. Filtered data are R_i = sum_n F_n R_{i-n} (crnApply).</p>
 <p>Presets (ATBD App. B): &quot;ACC&quot; fs 10 Hz, Nc 7, Tf 140.7 s, B 0.035 Hz; &quot;KBR&quot; fs 10 Hz, Nc 7, Tf 70.7 s, B 0.1 Hz; both f0 = 0.37 mHz. GRACE-FO ACT1B uses a CRN filter whose numbers its handbook (JPL D-56935, PDF p. 20) does not print. The GRACE values reproduce it: ACT1A of GRACE-FO C and D, 2020-01-02, mapped from OBC to GPS time (TIM1B, CLK1B), resampled to 0.1 s and filtered with this preset, equals ACT1B to a relative rms of 2e-6 to 2.5e-5 per axis, while Tf 70.7 s - the ACC span the classic GRACE handbook JPL D-22027 prints - misses by 3.7e-3 to 3.6e-2 (X-12, TestCrnVerification). &quot;LRI&quot; refuses: its numbers are open (V-2).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>preset</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- &quot;ACC&quot;, &quot;KBR&quot; or &quot;LRI&quot;.</td></tr>
+<tr><td><code>preset</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- &quot;ACC&quot; or &quot;KBR&quot;. &quot;LRI&quot; is a known name but always refuses (unverifiedPreset).</td></tr>
 </table>
 <h2>Options</h2>
 <table>
@@ -69,6 +69,6 @@ fprintf(&quot;Nf = %d, DC gain - 1 = %.3g\n&quot;, k.Nf, k.dcGain - 1);</code></
 <p>R-1: Wu, Kruizinga, Bertiger (2006), GRACE L1B ATBD V1.2, JPL D-27672, App. B, PDF pp. 40-41. R-2: Wen et al. (2019), GRACE-FO L1 Data Product User Handbook, JPL D-56935, PDF p. 20. docs/CONCEPT.md sections 8, 9.3.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.crnApply</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/crnKernel.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/crnKernel.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

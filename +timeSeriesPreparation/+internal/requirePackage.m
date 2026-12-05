@@ -49,7 +49,7 @@ function requirePackage(name, caller)
 %   See also meta.package.fromName.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-22 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         name (1,1) string {mustBeTextScalar, mustBeNonzeroLengthText}
@@ -57,10 +57,12 @@ function requirePackage(name, caller)
     end
 
     if isempty(meta.package.fromName(char(name)))
+        hint = "with addpath";
+        if name == "gracefoReading"
+            hint = "for example with setupTimeSeriesPreparation(GracefoReading=<folder>)";
+        end
         error("timeSeriesPreparation:" + caller + ":depMissing", ...
             "%s needs the optional dependency %s, which is not on the " + ...
-            "MATLAB path. Add it (for example with " + ...
-            "setupTimeSeriesPreparation(GracefoReading=<folder>)) and retry.", ...
-            caller, name);
+            "MATLAB path. Add it (%s) and retry.", caller, name, hint);
     end
 end

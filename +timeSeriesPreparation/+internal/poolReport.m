@@ -1,8 +1,8 @@
-function [text, rows] = poolReport(pool)
+function [reportText, rows] = poolReport(pool)
 %POOLREPORT  Which catalogued products are in the data pool, and the message setup prints.
 %
 %   SYNTAX
-%     [text, rows] = timeSeriesPreparation.internal.poolReport(pool)
+%     [reportText, rows] = timeSeriesPreparation.internal.poolReport(pool)
 %
 %   DESCRIPTION
 %     The data block of setupTimeSeriesPreparation (docs/DATA_POOL.md
@@ -24,9 +24,10 @@ function [text, rows] = poolReport(pool)
 %     pool  (1,1) string   -   The pool root, or "" when none is set.
 %
 %   OUTPUTS
-%     text  (1,1) string   -   The message, lines ended by newline.
-%     rows  (n,1) struct   -   dataCatalogue's rows with present (1,1)
-%                              logical added.
+%     reportText  (1,1) string   -   The message, lines ended by
+%                                    newline.
+%     rows        (n,1) struct   -   dataCatalogue's rows with present
+%                                    (1,1) logical added.
 %
 %   ACCURACY
 %     Not applicable, because the function computes no number.
@@ -35,8 +36,8 @@ function [text, rows] = poolReport(pool)
 %     (none of its own; the arguments block refuses a non-text pool.)
 %
 %   EXAMPLE
-%     [text, rows] = timeSeriesPreparation.internal.poolReport("");
-%     fprintf("%s", text);
+%     [reportText, rows] = timeSeriesPreparation.internal.poolReport("");
+%     fprintf("%s", reportText);
 %
 %   LIMITATIONS
 %     A product counts as present when any file named like its glob is
@@ -49,7 +50,7 @@ function [text, rows] = poolReport(pool)
 %   See also setupTimeSeriesPreparation, timeSeriesPreparation.internal.dataCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         pool (1,1) string
@@ -57,10 +58,10 @@ function [text, rows] = poolReport(pool)
 
     rows = timeSeriesPreparation.internal.dataCatalogue();
     if pool == ""
-        text = "Data (no pool set: setx DATAPOOL <folder>, or DataPool = <folder>)" + newline;
+        reportText = "Data (no pool set: setx DATAPOOL <folder>, or DataPool = <folder>)" + newline;
         root = "<pool>";
     else
-        text = "Data (pool " + pool + ")" + newline;
+        reportText = "Data (pool " + pool + ")" + newline;
         root = pool;
     end
     for k = 1:numel(rows)
@@ -72,15 +73,16 @@ function [text, rows] = poolReport(pool)
         end
         to = string(fullfile(root, replace(rows(k).folder, "/", filesep)));
         if rows(k).present
-            text = text + sprintf("  [ok]      %s   %s\n", rows(k).product, to);
+            reportText = reportText + sprintf("  [ok]      %s   %s\n", rows(k).product, to);
         else
-            text = text + sprintf("  [missing] %s\n", rows(k).product) + ...
-                sprintf("            from  %s, docs/DATA_POOL.md section 6 (where, which files)\n", ...
-                    rows(k).owner) + ...
+            reportText = reportText + sprintf("  [missing] %s\n", rows(k).product) + ...
+                sprintf("            from  %s, docs/DATA_POOL.md section 6 " + ...
+                    "(where, which files)\n", rows(k).owner) + ...
                 sprintf("            to    %s\n", to) + ...
                 sprintf("            files %s, as downloaded (not unpacked)\n", rows(k).files);
         end
-        text = text + sprintf("            read  by the realdata tests only: %s\n", rows(k).usedBy);
+        reportText = reportText + ...
+            sprintf("            read  by the realdata tests only: %s\n", rows(k).usedBy);
     end
     rows = rows(:);
 end

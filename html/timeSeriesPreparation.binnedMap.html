@@ -23,17 +23,24 @@ th { background: #f0f0f0; }
 <h1>timeSeriesPreparation.binnedMap</h1>
 <p>Mean, standard deviation and count of a value in bins of two coordinates.</p>
 <h2>Syntax</h2>
-<pre><code>map = timeSeriesPreparation.binnedMap(value, a, b, edgesA, edgesB)</code></pre>
+<pre><code>map = timeSeriesPreparation.binnedMap(value, a, b, edgesA, edgesB)
+map = timeSeriesPreparation.binnedMap(value, a, b, EdgesA = edgesA, EdgesB = edgesB)</code></pre>
 <h2>Description</h2>
-<p>The binned map of CONCEPT 7, e.g. a residual over (beta&#x27;, u). Each sample falls in the bin of its a and b by discretize&#x27;s rule: bins are [e_i, e_(i+1)), the last one closed [e_(n-1), e_n]. Samples with NaN in value, a or b, and samples outside the edges, are ignored. Per bin: the mean, the standard deviation (normalised by n - 1; NaN below two samples) and the count. Empty bins have mean NaN (owner decision 2026-09-24). The edges are the caller&#x27;s: a bin width is physics, not a default (R5).</p>
+<p>The binned map of CONCEPT 7, e.g. a residual over (beta&#x27;, u). Each sample falls in the bin of its a and b by discretize&#x27;s rule: bins are [e_i, e_(i+1)), the last one closed [e_(n-1), e_n]. Samples with NaN in value, a or b, samples with Inf in value, and samples outside the edges (an infinite a or b among them), are ignored and not counted in nUsed. Per bin: the mean, the standard deviation (normalised by n - 1; NaN below two samples) and the count. Empty bins have mean NaN (owner decision 2026-09-24). The edges are the caller&#x27;s: a bin width is physics, not a default (R5). The edges are given either as the fourth and fifth arguments or as the options EdgesA and EdgesB; the name-value form cannot swap them with a and b.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>value</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- The mapped quantity, e.g. a residual.</td></tr>
 <tr><td><code>a</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- First coordinate, e.g. beta&#x27; in deg.</td></tr>
 <tr><td><code>b</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- Second coordinate, e.g. u in deg.</td></tr>
-<tr><td><code>edgesA</code></td><td>1,:</td><td><code>double</code></td><td>&mdash;</td><td>- Bin edges of a, strictly increasing, at least two.</td></tr>
-<tr><td><code>edgesB</code></td><td>1,:</td><td><code>double</code></td><td>&mdash;</td><td>- Bin edges of b, likewise.</td></tr>
+<tr><td><code>edgesA</code></td><td>1,:</td><td><code>double</code></td><td>&mdash;</td><td>- Bin edges of a, strictly increasing, at least two; optional when EdgesA is given.</td></tr>
+<tr><td><code>edgesB</code></td><td>1,:</td><td><code>double</code></td><td>&mdash;</td><td>- Bin edges of b, likewise; optional when EdgesB is given.</td></tr>
+</table>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>EdgesA</code></td><td>1,:</td><td><code>double</code></td><td>&mdash;</td><td>Bin edges of a, the name-value form of edgesA. One of the two is required.</td></tr>
+<tr><td><code>EdgesB</code></td><td>1,:</td><td><code>double</code></td><td>&mdash;</td><td>Bin edges of b, the name-value form of edgesB. One of the two is required.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -47,6 +54,8 @@ th { background: #f0f0f0; }
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:binnedMap:sizeMismatch</code></td><td>Input</td><td>value, a and b are not vectors of one length.</td></tr>
 <tr><td><code>timeSeriesPreparation:binnedMap:badEdges</code></td><td>Input</td><td>an edge vector has fewer than two entries, is not strictly increasing, or is not finite.</td></tr>
+<tr><td><code>timeSeriesPreparation:binnedMap:edgesMissing</code></td><td>Input</td><td>the edges of a or b are given neither positionally nor as EdgesA/EdgesB (or are empty).</td></tr>
+<tr><td><code>timeSeriesPreparation:binnedMap:aliasConflict</code></td><td>Input</td><td>edgesA and EdgesA, or edgesB and EdgesB, are both given and differ.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A residual over beta&#x27; and u in 10 x 30 degree bins.</p>
@@ -54,13 +63,14 @@ th { background: #f0f0f0; }
 beta = 180 * rand(rs, 5000, 1) - 90;
 u = 360 * rand(rs, 5000, 1);
 r = 1e-9 * sind(u) .* cosd(beta) + 1e-10 * randn(rs, 5000, 1);
-map = timeSeriesPreparation.binnedMap(r, beta, u, -90:10:90, 0:30:360);</code></pre>
+map = timeSeriesPreparation.binnedMap(r, beta, u, EdgesA = -90:10:90, EdgesB = 0:30:360);</code></pre>
 <h2>Limitations</h2>
 <p>No wrap-around: an angle such as u must be mapped into the edges&#x27; range by the caller (u = 360 falls in the last bin, 0 in the first). No weighting and no robust statistics.</p>
+<p>Changed in 2.3.0: the edges may be given as EdgesA and EdgesB.</p>
 <h2>References</h2>
 <p>docs/CONCEPT.md section 7.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.drivers</code>, <code>timeSeriesPreparation.regressDrivers</code>, <code>discretize</code>, <code>accumarray</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/binnedMap.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/binnedMap.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

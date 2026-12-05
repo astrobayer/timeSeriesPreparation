@@ -37,22 +37,22 @@ res = timeSeriesPreparation.partialCorrelation(X, Names = [], NBoot = 1000, Bloc
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>Names</code></td><td>1,V</td><td><code>string</code></td><td>&quot;x1&quot;..&quot;xV&quot;</td><td>Column names.</td></tr>
 <tr><td><code>NBoot</code></td><td>1,1</td><td><code>double</code></td><td>1000</td><td>Bootstrap replicates, integer &gt;= 2.</td></tr>
-<tr><td><code>BlockLength</code></td><td>1,1</td><td><code>double</code></td><td>auto</td><td>Block length in rows.</td></tr>
-<tr><td><code>Seed</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Caller&#x27;s seed.</td></tr>
+<tr><td><code>BlockLength</code></td><td>1,1</td><td><code>double</code></td><td>auto</td><td>Block length in rows; [] = Politis-White.</td></tr>
+<tr><td><code>Seed</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Caller&#x27;s seed, integer &gt;= 0.</td></tr>
 <tr><td><code>Stage</code></td><td>1,1</td><td><code>string</code></td><td>&quot;partialCorrelation&quot;</td><td>Stage of the seed.</td></tr>
 <tr><td><code>Level</code></td><td>1,1</td><td><code>double</code></td><td>0.6827</td><td>Two-sided level of ci.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>res</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: names (1,V); r, sigma (V,V), symmetric, diagonal 1 and 0; ci (2,V,V); nRows; blockLength; level.</td></tr>
+<tr><td><code>res</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: names (1,V); r (V,V) symmetric, diagonal 1; sigma (V,V) symmetric, diagonal 0; ci (2,V,V), lower and upper bound, diagonal [1; 1]; nRows; blockLength; level.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>r equals the correlation of the residuals of i and j each regressed on the other columns (TestPartialCorrelation holds 1e-12) and, for three columns, (r_ij - r_ik r_jk) / sqrt((1 - r_ik^2)(1 - r_jk^2)). Its conditioning is that of the correlation matrix; nearly dependent columns refuse.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:partialCorrelation:tooFewVariables</code></td><td>Input</td><td>X has fewer than two columns, or Names the wrong length.</td></tr>
+<tr><td><code>timeSeriesPreparation:partialCorrelation:tooFewVariables</code></td><td>Input</td><td>X has fewer than two columns, or Names does not have one entry per column of X.</td></tr>
 <tr><td><code>timeSeriesPreparation:partialCorrelation:tooFewRows</code></td><td>Input</td><td>fewer than V + 2 complete rows.</td></tr>
 <tr><td><code>timeSeriesPreparation:blockLength:tooShort</code></td><td>Input</td><td>BlockLength = [] (automatic, Politis-White) on too few rows: about 2 sqrt(n) + 12, e.g. 30 rows at n = 30; raised by bootstrap. Pass BlockLength for a short series. Options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
 <tr><td><code>timeSeriesPreparation:partialCorrelation:collinear</code></td><td>Numerical</td><td>the correlation matrix is singular (reciprocal condition below 1e-12: a column constant or a combination of the others).</td></tr>
@@ -70,6 +70,6 @@ res = timeSeriesPreparation.partialCorrelation([residual beta eclipse], Names = 
 <p>Whittaker, J. (1990). Graphical Models in Applied Multivariate Statistics. Wiley, ch. 5 (partial correlation from the inverse correlation matrix). docs/CONCEPT.md sections 7 and 8.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.regressDrivers</code>, <code>timeSeriesPreparation.correlate</code>, <code>timeSeriesPreparation.bootstrap</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/partialCorrelation.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/partialCorrelation.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

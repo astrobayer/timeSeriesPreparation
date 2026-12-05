@@ -3,17 +3,19 @@ function h = plotPowerSpectrum(spec, options)
 %
 %   SYNTAX
 %     h = timeSeriesPreparation.spectral.plotPowerSpectrum(spec)
-%     h = timeSeriesPreparation.spectral.plotPowerSpectrum(spec, Confidence = 0.95, Unit = "nT")
+%     h = timeSeriesPreparation.spectral.plotPowerSpectrum(spec, Level = 0.95, Unit = "nT")
 %
 %   DESCRIPTION
-%     The drawing half of sigtools' plotPowerSpectrum, split at X-02 (owner
-%     decision 2026-09-23): it computes nothing but the placement of the
-%     display elements. It takes the struct array from powerSpectrum and
+%     The drawing half of sigtools' plotPowerSpectrum, split off so that
+%     numbers never require a figure (owner decision 2026-09-23, X-02). It
+%     computes no spectrum, only the display: element placement and the
+%     chi-square factors of the confidence bar. It takes the struct array
+%     from powerSpectrum and
 %     draws each series in the quantity that series was computed for
 %     (spec.type), on log-log axes by default. It also draws the peaks
 %     returned by powerSpectrum (triangles), and each Lomb-Scargle series'
 %     false-alarm levels as dashed lines labelled with their confidence.
-%     Confidence adds a chi-square confidence bar for each FFT/Welch series
+%     Level adds a chi-square confidence bar for each FFT/Welch series
 %     (dof = spec.dof). ShowSpectralWindow adds a lower panel with the
 %     spectral window |W(f)|^2 of each Lomb-Scargle series, to judge alias
 %     peaks.
@@ -22,17 +24,21 @@ function h = plotPowerSpectrum(spec, options)
 %     spec  (1,S) struct   -   From powerSpectrum; all series of one type.
 %
 %   OPTIONS
-%     Confidence          (1,1) double   []       Confidence level in (0,1)
-%                                                 of the chi-square bar.
+%     Level               (1,1) double   [[]]     Confidence level in (0,1)
+%                                                 of the chi-square bar; [] =
+%                                                 no bar.
 %     XScale              (1,1) string   ["log"]  "log" or "linear".
 %     YScale              (1,1) string   ["log"]  "log" or "linear".
 %     Unit                (1,1) string   [""]     Unit of the data, for the
 %                                                 axis label.
 %     Title               (1,1) string   [""]     Plot title.
-%     Axes                (1,1) handle   []       Target axes; [] = a new
+%     Axes                (1,1) handle   [[]]     Target axes; [] = a new
 %                                                 figure.
 %     ShowSpectralWindow  (1,1) logical  [false]  Lower panel with |W(f)|^2
 %                                                 (new figure only).
+%     Confidence          (1,1) double   [[]]     (deprecated in 2.3.0,
+%                                                 removed in 3.0.0) - old
+%                                                 name of Level.
 %
 %   OUTPUTS
 %     h  (1,1) struct   -   Graphics handles: figure, axes, windowAxes,
@@ -40,9 +46,9 @@ function h = plotPowerSpectrum(spec, options)
 %                           legend.
 %
 %   ACCURACY
-%     Not applicable, because the function draws and computes no result.
-%     The confidence bar's factors solve gammainc(x/2, dof/2) = p with
-%     fzero, as in sigtools v1.3.1.
+%     Not applicable to the spectra, which are drawn as given. The
+%     confidence bar's factors solve gammainc(x/2, dof/2) = p with fzero,
+%     as in sigtools v1.3.1, to fzero's default tolerance.
 %
 %   ERRORS
 %     Input:
@@ -52,13 +58,18 @@ function h = plotPowerSpectrum(spec, options)
 %     Options:
 %       timeSeriesPreparation:plotPowerSpectrum:badOption - XScale or
 %           YScale is neither "log" nor "linear" (case-insensitive).
+%       timeSeriesPreparation:plotPowerSpectrum:aliasConflict - Level and
+%           its deprecated alias Confidence were both given, with
+%           different values.
 %       Other options outside their domain are refused by the arguments
 %       block with a MATLAB: identifier.
 %
 %   EXAMPLE
 %     % Two series, one figure; the peaks come from powerSpectrum.
 %     t = (0:1/100:20)';
-%     spec = [timeSeriesPreparation.spectral.powerSpectrum(t, sin(2*pi*3*t), Label = "A", Type = "amplitude", NPeaks = 1), timeSeriesPreparation.spectral.powerSpectrum(t, 0.5*sin(2*pi*7*t), Label = "B", Type = "amplitude")];
+%     specA = timeSeriesPreparation.spectral.powerSpectrum(t, sin(2*pi*3*t), Label = "A", Type = "amplitude", NPeaks = 1);
+%     specB = timeSeriesPreparation.spectral.powerSpectrum(t, 0.5*sin(2*pi*7*t), Label = "B", Type = "amplitude");
+%     spec = [specA, specB];
 %     h = timeSeriesPreparation.spectral.plotPowerSpectrum(spec, Unit = "nT");
 %     close(h.figure);
 %
@@ -73,17 +84,20 @@ function h = plotPowerSpectrum(spec, options)
 %   See also timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.plotAllanVariance.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         spec (1,:) struct
-        options.Confidence {mustBeScalarOrEmpty, mustBeNumeric, mustBeGreaterThan(options.Confidence, 0), mustBeLessThan(options.Confidence, 1)} = []
+        options.Level {mustBeScalarOrEmpty, mustBeNumeric, ...
+            mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = []
         options.XScale (1,1) string {mustBeScale(options.XScale)} = "log"
         options.YScale (1,1) string {mustBeScale(options.YScale)} = "log"
         options.Unit (1,1) string = ""
         options.Title (1,1) string = ""
         options.Axes = []
         options.ShowSpectralWindow (1,1) logical = false
+        options.Confidence {mustBeScalarOrEmpty, mustBeNumeric, ...
+            mustBeGreaterThan(options.Confidence, 0), mustBeLessThan(options.Confidence, 1)} = []
     end
 
     need = ["label" "type" "frequency" "power" "amplitude" "method" "dof" ...
@@ -94,6 +108,8 @@ function h = plotPowerSpectrum(spec, options)
             "all of one type (""psd"" or ""amplitude"").");
     end
     opts = options;
+    opts.Level = resolveRenamedOption(opts.Level, [], opts.Confidence, "Level", "Confidence", ...
+        "timeSeriesPreparation:plotPowerSpectrum:aliasConflict");
     opts.Unit = char(opts.Unit); opts.Title = char(opts.Title);
     nSer = numel(spec);
     isPsd = strcmpi(spec(1).type, 'psd');
@@ -130,9 +146,13 @@ function h = plotPowerSpectrum(spec, options)
 
     % ------------------------------------------------- FAP significance levels
     for s = 1:nSer
-        lv = spec(s).fapLevels;                 % struct: .fap .psd .amp
+        lv = spec(s).fapLevels;                 % struct: .fap .power .amplitude
         if isempty(lv), continue; end
-        y  = ternary(isPsd, lv.psd, lv.amp);
+        if isfield(lv, 'power')
+            y = ternary(isPsd, lv.power, lv.amplitude);
+        else                                    % a spec saved before 2.3.0
+            y = ternary(isPsd, lv.psd, lv.amp);
+        end
         fr = spec(s).frequency([1 end]);
         for k = 1:numel(y)
             hf = plot(ax, fr, [y(k) y(k)], '--', 'Color', cols(s,:), ...
@@ -170,15 +190,15 @@ function h = plotPowerSpectrum(spec, options)
     h.legend = legend(ax, h.lines, 'Location','best'); set(h.legend,'Box','off');
 
     % -------------------------------------------- chi-square confidence bars
-    if ~isempty(opts.Confidence)
+    if ~isempty(opts.Level)
         drawnow;                                    % settle axis limits
         xl = get(ax,'XLim'); yliml = get(ax,'YLim');
         nb = 0;
         for s = 1:nSer
             if ~strcmp(spec(s).method,'fft'), continue; end
-            c   = opts.Confidence;  k = spec(s).dof;
-            lo  = k / chi2invBase(1-(1-c)/2, k);    % multiplicative CI factors
-            hi  = k / chi2invBase((1-c)/2,   k);
+            c   = opts.Level;  dof = spec(s).dof;
+            lo  = dof / chi2invBase(1-(1-c)/2, dof);    % multiplicative CI factors
+            hi  = dof / chi2invBase((1-c)/2,   dof);
             if ~isPsd, lo = sqrt(lo); hi = sqrt(hi); end
             if strcmpi(opts.XScale,'log')
                 xpos = 10^(log10(xl(1)) + (0.06 + 0.05*nb)*diff(log10(xl)));
@@ -234,8 +254,8 @@ x = fzero(fun, [1e-12, hiB]);
 end
 
 % ========================================================================
-function y = ternary(cond, a, b)
-if cond, y = a; else, y = b; end
+function y = ternary(condition, a, b)
+if condition, y = a; else, y = b; end
 end
 
 function s = ternaryStr(s, alt)
@@ -248,4 +268,10 @@ function mustBeScale(v)
         error("timeSeriesPreparation:plotPowerSpectrum:badOption", ...
             "Scale must be ""log"" or ""linear"".");
     end
+end
+
+function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
+% Short name for the shared alias rule internal.resolveRenamedOption.
+    value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
+        oldValue, newName, oldName, identifier);
 end

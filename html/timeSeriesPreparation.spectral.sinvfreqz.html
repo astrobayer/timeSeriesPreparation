@@ -29,6 +29,7 @@ th { background: #f0f0f0; }
 <p>Fits B(z)/A(z), z = exp(-1i w), a(1) = 1, of orders nb and na to a target complex response Hd on the angular frequencies w. It replaces the Signal Processing Toolbox invfreqz (unweighted, no user weights) and is the default fitting engine of psd2arma. The method is the Sanathanan-Koerner (SK) iteration: each pass solves the linearised least-squares problem</p>
 <p>min sum_k |W_k (A(z_k) Hd_k - B(z_k))|^2,   W_k = 1/|A_prev(z_k)|,</p>
 <p>in the real domain (real and imaginary parts stacked, backslash). The first pass is the Levy equation-error solution; as the weights converge the fit approaches the output-error (true magnitude and phase) fit. The iteration stops after maxIter passes or when the weights change by &lt;= 1e-9 relative. A rational Hd is recovered to machine precision, and smooth non-rational targets are fitted to a fraction of a dB.</p>
+<p>The numerator order nb comes first (as in the Signal Processing Toolbox); psd2arma&#x27;s Order is [na nb], the denominator order first.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -59,6 +60,6 @@ Hd = timeSeriesPreparation.spectral.sfreqz([1 -0.5 0.2], [1 -1.2 0.6], w);
 <p>C. K. Sanathanan, J. Koerner (1963), IEEE Trans. Autom. Control 8(1), 56-58. E. C. Levy (1959), IRE Trans. Autom. Control 4(1), 37-44. sigtools v1.3.1 HANDOFF (docs/inputs).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.sfreqz</code>, <code>timeSeriesPreparation.spectral.sstmcb</code>, <code>timeSeriesPreparation.spectral.psd2arma</code>, <code>timeSeriesPreparation.spectral.arma2psd</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+spectral/sinvfreqz.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+spectral/sinvfreqz.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

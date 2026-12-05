@@ -26,12 +26,12 @@ th { background: #f0f0f0; }
 <pre><code>[rho, lags, conf, nPairs] = timeSeriesPreparation.tsmodels.tsAcf(x)
 [rho, lags, conf, nPairs] = timeSeriesPreparation.tsmodels.tsAcf(x, maxLag)</code></pre>
 <h2>Description</h2>
-<p>The sample ACF is the first look at a series before an ARMA model is identified: rho(k) = c(k)/c(0) at lags 0..maxLag, rho(1) = 1, with the observed-sample mean removed.</p>
+<p>The sample ACF is the first look at a series before an ARMA model is identified: rho(k+1) = c(k)/c(0) for the lags k = 0..maxLag, so rho(1) = 1, with the observed-sample mean removed.</p>
 <p>A complete series gets the textbook biased estimator, c(k) = sum x(t) x(t+k) / N. A series with NaN at missing epochs of an otherwise regular grid is handled gap-aware: each lag k uses only the pairs (t, t+k) in which both samples are observed, divided by their count (a consistent moment estimator). A lag without any such pair is NaN. conf is the approximate 95 % white-noise band 1.96/sqrt(n), with n the lag-1 pair count (N for a complete series). Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>x</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- Series; NaN marks a missing sample, Inf is refused. A matrix is read as x(:).</td></tr>
+<tr><td><code>x</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- Series; NaN marks a missing sample, Inf is refused, at least one sample must be observed. A matrix is read as x(:).</td></tr>
 <tr><td><code>maxLag</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Largest lag; [] or omitted: min(N - 1, 40). Rounded and capped at N - 1.</td></tr>
 </table>
 <h2>Outputs</h2>
@@ -47,7 +47,8 @@ th { background: #f0f0f0; }
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:tsAcf:badData</code></td><td>Input</td><td>an observed sample is Inf. A non-numeric or complex x, or a maxLag that is not a numeric</td></tr>
+<tr><td><code>timeSeriesPreparation:tsAcf:badData</code></td><td>Input</td><td>an observed sample is Inf.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsAcf:noData</code></td><td>Input</td><td>x has no observed sample (empty or all NaN; 2.3.0, before it returned a NaN mean and an infinite band). A non-numeric or complex x, or a maxLag that is not a numeric</td></tr>
 </table>
 <h2>Example</h2>
 <p>The ACF of an AR(1) series decays like 0.7^k.</p>
@@ -59,6 +60,6 @@ th { background: #f0f0f0; }
 <p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/inputs).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsPacf</code>, <code>timeSeriesPreparation.tsmodels.tsLjungBox</code>, <code>timeSeriesPreparation.tsmodels.tsFitArima</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAcf.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAcf.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

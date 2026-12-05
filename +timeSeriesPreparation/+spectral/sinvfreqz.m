@@ -23,6 +23,9 @@ function [b, a] = sinvfreqz(Hd, w, nb, na, maxIter)
 %     machine precision, and smooth non-rational targets are fitted to a
 %     fraction of a dB.
 %
+%     The numerator order nb comes first (as in the Signal Processing
+%     Toolbox); psd2arma's Order is [na nb], the denominator order first.
+%
 %   INPUTS
 %     Hd       (M,1) double   -        Target complex response, one value
 %                                      per frequency in w.
@@ -72,7 +75,7 @@ function [b, a] = sinvfreqz(Hd, w, nb, na, maxIter)
 %   See also timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.sstmcb, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2psd.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         Hd {mustBeNumeric}

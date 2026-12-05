@@ -1,12 +1,12 @@
-function [r, info] = residuals(y_meas, y_model, options)
+function [r, info] = residuals(measured, modelled, options)
 %RESIDUALS  Residuals of measured minus modelled observations under a preliminary calibration, optionally whitened.
 %
 %   SYNTAX
-%     r = timeSeriesPreparation.qc.residuals(y_meas, y_model)
-%     [r, info] = timeSeriesPreparation.qc.residuals(y_meas, y_model, Bias = b, Scale = S, Whitening = "highpass", Window = 601)
+%     r = timeSeriesPreparation.qc.residuals(measured, modelled)
+%     [r, info] = timeSeriesPreparation.qc.residuals(measured, modelled, Bias = b, Scale = S, Whitening = "highpass", Window = 601)
 %
 %   DESCRIPTION
-%     r_raw = y_meas - (b + y_model * S'), per channel (columns), with the
+%     r_raw = measured - (b + modelled * S'), per channel (columns), with the
 %     caller's preliminary calibration (defaults b = 0, S = I: the plain
 %     difference). Whitening prepares the residual for the detectors,
 %     which assume white noise:
@@ -21,12 +21,14 @@ function [r, info] = residuals(y_meas, y_model, options)
 %                     choice for detectJumps).
 %     NaN samples propagate (they never enter the moving mean) and are
 %     never invented; the detectors handle them. Ported from
-%     NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b).
+%     NonGravForces.qc 0.12.0 with the numbers unchanged
+%     (tests/TestQcEquivalence).
 %
 %   INPUTS
-%     y_meas   (K,M) double   -   K samples of M channels, e.g. ACT1B
-%                                 accelerations.
-%     y_model  (K,M) double   -   Modelled observable at the same samples.
+%     measured  (K,M) double   -   Measured observable, K samples of M
+%                                  channels, e.g. ACT1B accelerations.
+%     modelled  (K,M) double   -   Modelled observable at the same
+%                                  samples.
 %
 %   OPTIONS
 %     Bias       (1,M) double   [zeros]   Preliminary bias, 1xM or KxM.
@@ -35,13 +37,19 @@ function [r, info] = residuals(y_meas, y_model, options)
 %     Whitening  (1,1) string   ["none"]  "none", "difference" or
 %                                         "highpass".
 %     Window     (1,1) double   []        Odd length >= 3 in samples;
-%                                         required by "highpass".
+%                                         required by "highpass", ignored
+%                                         otherwise.
 %
 %   OUTPUTS
-%     r     (K,M) double   -   Whitened residuals, units of y_meas.
-%     info  (1,1) struct   -   Fields: raw (K,M, before whitening),
-%                              sigmaRobust (1,M, 1.4826 MAD of r, NaN-free),
-%                              whitening, window, provenance.
+%     r     (K,M) double   -   Residuals, units of measured; whitened
+%                              unless Whitening is "none" (the default).
+%     info  (1,1) struct   -   Fields: raw (K,M, before whitening);
+%                              noiseSigma (1,M), 1.4826 MAD of the non-NaN
+%                              samples of r (NaN with fewer than 3);
+%                              sigmaRobust (1,M), deprecated in 2.3.0,
+%                              removed in 3.0.0, old name of noiseSigma;
+%                              whitening; window (Window as given, also
+%                              when not used); provenance.
 %
 %   ACCURACY
 %     Arithmetic only. "highpass" keeps h (1 - 1/2) of a step of height h
@@ -52,7 +60,7 @@ function [r, info] = residuals(y_meas, y_model, options)
 %
 %   ERRORS
 %     Input:
-%       timeSeriesPreparation:residuals:inputShape - y_meas and y_model are
+%       timeSeriesPreparation:residuals:inputShape - measured and modelled are
 %           not KxM of one size, or Bias or Scale has the wrong size.
 %       timeSeriesPreparation:residuals:inputWindow - "highpass" without an
 %           odd Window >= 3.
@@ -74,31 +82,37 @@ function [r, info] = residuals(y_meas, y_model, options)
 %   See also timeSeriesPreparation.qc.screen, timeSeriesPreparation.qc.hampel, timeSeriesPreparation.qc.detectJumps.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
-    y_meas double
-    y_model double
+    measured double
+    modelled double
     options.Bias double = []
     options.Scale double = []
-    options.Whitening (1,1) string {mustBeMember(options.Whitening, ["none","difference","highpass"])} = "none"
+    options.Whitening (1,1) string ...
+        {mustBeMember(options.Whitening, ["none","difference","highpass"])} = "none"
     options.Window double = []
 end
-if ~ismatrix(y_meas) || ~isequal(size(y_meas), size(y_model))
-    error("timeSeriesPreparation:residuals:inputShape", "y_meas and y_model must be KxM of the same size -> got %s and %s (samples down the columns)", mat2str(size(y_meas)), mat2str(size(y_model)));
+madToSigma = 1.4826;                                % MAD -> sigma for Gaussian noise (Hampel 1974)
+if ~ismatrix(measured) || ~isequal(size(measured), size(modelled))
+    error("timeSeriesPreparation:residuals:inputShape", ...
+        "measured and modelled must be KxM of the same size -> got %s and %s " + ...
+        "(samples down the columns)", mat2str(size(measured)), mat2str(size(modelled)));
 end
-[K, M] = size(y_meas);
+[K, M] = size(measured);
 b = options.Bias;
 if isempty(b), b = zeros(1, M); end
 if ~(isequal(size(b), [1 M]) || isequal(size(b), [K M]))
-    error("timeSeriesPreparation:residuals:inputShape", "Bias must be 1xM or KxM with M = %d -> got %s", M, mat2str(size(b)));
+    error("timeSeriesPreparation:residuals:inputShape", ...
+        "Bias must be 1xM or KxM with M = %d -> got %s", M, mat2str(size(b)));
 end
 S = options.Scale;
 if isempty(S), S = eye(M); elseif isequal(size(S), [1 M]), S = diag(S); end
 if ~isequal(size(S), [M M])
-    error("timeSeriesPreparation:residuals:inputShape", "Scale must be 1xM or MxM with M = %d -> got %s", M, mat2str(size(options.Scale)));
+    error("timeSeriesPreparation:residuals:inputShape", ...
+        "Scale must be 1xM or MxM with M = %d -> got %s", M, mat2str(size(options.Scale)));
 end
-raw = y_meas - (b + y_model * S');
+raw = measured - (b + modelled * S');
 switch options.Whitening
     case "none"
         r = raw;
@@ -107,18 +121,23 @@ switch options.Whitening
     case "highpass"
         W = options.Window;
         if isempty(W) || ~isscalar(W) || W < 3 || mod(W, 2) ~= 1 || W ~= fix(W)
-            error("timeSeriesPreparation:residuals:inputWindow", "highpass needs an odd Window >= 3 samples -> pass 'Window', 601 for a 10-min drift scale at 1 Hz");
+            error("timeSeriesPreparation:residuals:inputWindow", ...
+                "highpass needs an odd Window >= 3 samples " + ...
+                "-> pass 'Window', 601 for a 10-min drift scale at 1 Hz");
         end
         r = raw - movmean(raw, W, 1, 'omitnan');
 end
-sig = nan(1, M);
+noiseSigma = nan(1, M);
 for m = 1:M
     x = r(~isnan(r(:, m)), m);
-    if numel(x) >= 3, sig(m) = 1.4826 * median(abs(x - median(x))); end
+    if numel(x) >= 3, noiseSigma(m) = madToSigma * median(abs(x - median(x))); end
 end
 info.raw = raw;
-info.sigmaRobust = sig;
+info.sigmaRobust = noiseSigma;                      % deprecated in 2.3.0, removed in 3.0.0
 info.whitening = options.Whitening;
 info.window = options.Window;
-info.provenance = timeSeriesPreparation.internal.provenance("qc.residuals", 'Options', struct('Whitening', options.Whitening, 'Window', options.Window, 'biasGiven', ~isempty(options.Bias), 'scaleGiven', ~isempty(options.Scale)));
+info.noiseSigma = noiseSigma;
+info.provenance = timeSeriesPreparation.internal.provenance("qc.residuals", 'Options', ...
+    struct('Whitening', options.Whitening, 'Window', options.Window, ...
+    'biasGiven', ~isempty(options.Bias), 'scaleGiven', ~isempty(options.Scale)));
 end

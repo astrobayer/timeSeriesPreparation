@@ -9,6 +9,7 @@ classdef Arc
 %     arc = appendProvenance(arc, stage, detail)
 %     out = derive(arc, t, obs, stage, detail, Units = units)
 %     timeSeriesPreparation.Arc.requireOneRelease(arcs)
+%     timeSeriesPreparation.Arc.requireOneRelease(arcs, AllowMixedRelease = true)
 %     s = saveobj(arc)
 %     arc = timeSeriesPreparation.Arc.loadobj(s)
 %
@@ -27,8 +28,10 @@ classdef Arc
 %     its name (<PRODUCT>_<date>_<sat>_<RR>), or from the header line
 %     "product_version:" when the name does not carry it, and stored in
 %     release and provenance. An arc whose files come from more than one
-%     release refuses unless AllowMixedRelease is true; requireOneRelease
-%     applies the same rule to a campaign (an array of arcs).
+%     release refuses unless AllowMixedRelease is true; it then holds the
+%     releases joined by "+" in sorted order (e.g. "04+05").
+%     requireOneRelease applies the same rule to a campaign (an array of
+%     arcs).
 %
 %     Weights and layers: a layer is a named N x 1 logical, true = remove.
 %     Layers are additive and can only remove: addLayer refuses to replace a
@@ -36,12 +39,11 @@ classdef Arc
 %     is set by the gap stage (X-08) through fillSamples, which writes
 %     values into obs where mask is true on the same epochs, flags those rows
 %     in filled and appends a "fill" provenance entry; it is all false
-%     otherwise. provenance is
-%     append-only, one entry per stage: stage, toolbox version, UTC time,
-%     detail.
+%     otherwise. provenance is append-only, one entry per stage: stage,
+%     toolbox version, UTC time, detail.
 %
-%     derive is how a stage returns data on new epochs (crnApply, later
-%     align): the result keeps names, mission, product, satellite, release,
+%     derive is how a stage returns data on new epochs or new values
+%     (crnApply, align, run's residual): the result keeps names, mission, product, satellite, release,
 %     files and frame, carries the provenance and appends the stage's entry;
 %     weights, layers and filled start afresh, because they belong to the old
 %     epochs.
@@ -85,8 +87,9 @@ classdef Arc
 %   OUTPUTS
 %     arc  (1,1) Arc   -   Properties: t, obs, names, units, mission,
 %                          product, satellite, release, files, frame,
-%                          frameSource, weights, layers, filled, provenance;
-%                          the constant SchemaVersion ("2").
+%                          frameSource ("" = frame not stated, "option" =
+%                          stated by Frame), weights, layers, filled,
+%                          provenance; the constant SchemaVersion ("2").
 %     s    (1,1) struct  -   saveobj: schemaVersion and every property.
 %
 %   ACCURACY
@@ -140,7 +143,7 @@ classdef Arc
 %   See also timeSeriesPreparation.Config, gracefoReading.readL1b, gracefoReading.readL1bMulti.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         SchemaVersion = "2"
@@ -307,8 +310,9 @@ classdef Arc
                 mask
                 detail (1,1) struct = struct()
             end
-            if ~isa(values, "double") || ~isreal(values) || ~isequal(size(values), size(arc.obs)) ...
-                    || ~islogical(mask) || ~isequal(size(mask), size(arc.obs))
+            if ~isa(values, "double") || ~isreal(values) ...
+                    || ~isequal(size(values), size(arc.obs)) || ~islogical(mask) ...
+                    || ~isequal(size(mask), size(arc.obs))
                 error("timeSeriesPreparation:Arc:sizeMismatch", ...
                     "fillSamples needs real double values and a logical mask, " + ...
                     "both %d x %d; got %s %s and %s %s.", size(arc.obs, 1), ...

@@ -6,8 +6,8 @@ function h = plotPsd2armaFit(results)
 %
 %   DESCRIPTION
 %     The drawing half of sigtools' psd2arma (its former Display option),
-%     split at X-02 (owner decision 2026-09-23). It draws two panels in one
-%     figure:
+%     split off so that numbers never require a figure (owner decision
+%     2026-09-23, X-02). It draws two panels in one figure:
 %       - top: the target PSD and the fitted PSD on log-log axes, titled
 %         with the orders and the RMS and maximum errors;
 %       - bottom: the error 10 log10(PSDfit/PSDtarget) in dB over
@@ -40,7 +40,8 @@ function h = plotPsd2armaFit(results)
 %     close(h.figure);
 %
 %   LIMITATIONS
-%     Always a new figure.
+%     Always a new figure; there is no Axes option, because the function
+%     draws two panels.
 %
 %   REFERENCES
 %     sigtools v1.3.1 psd2arma (docs/inputs), its Display branch.
@@ -48,7 +49,7 @@ function h = plotPsd2armaFit(results)
 %   See also timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.plotPowerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         results (1,1) struct
@@ -78,6 +79,7 @@ function h = plotPsd2armaFit(results)
 
     h.errorAxes = subplot(2,1,2, 'Parent', h.figure);
     semilogx(h.errorAxes, fgrid, errDb, 'b-');
-    grid(h.errorAxes, 'on'); xlabel(h.errorAxes, 'Frequency [Hz]'); ylabel(h.errorAxes, 'Error [dB]');
+    grid(h.errorAxes, 'on'); xlabel(h.errorAxes, 'Frequency [Hz]');
+    ylabel(h.errorAxes, 'Error [dB]');
     title(h.errorAxes, 'Fit error (fit - target)');
 end

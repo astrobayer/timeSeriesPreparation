@@ -14,12 +14,14 @@ function [mask, info] = hampel(x, options)
 %     NaN samples are never flagged and never enter the window
 %     statistics; a window with fewer than three finite samples, or with
 %     a robust sigma of 0 after the MinSigma floor (held or quantised
-%     data), flags nothing (2.2.0; before, a zero sigma flagged every
-%     sample off the median). A row vector is one channel. Ported from NonGravForces.qc
-%     0.12.0 (X-05); numbers unchanged (X-05b, X-16).
+%     data), flags nothing. A 1 x K row is treated as one channel of K
+%     samples; mask and every (K,M) field of info are then K x 1 columns.
+%     Ported from NonGravForces.qc 0.12.0 with the numbers unchanged
+%     (tests/TestQcEquivalence).
 %
 %   INPUTS
-%     x  (K,M) double   -   K samples of M channels.
+%     x  (K,M) double   -   K samples of M channels; a 1 x K row is one
+%                           channel.
 %
 %   OPTIONS
 %     Window     (1,1) double   [61]  Odd window >= 3 in samples (1 min at
@@ -38,19 +40,21 @@ function [mask, info] = hampel(x, options)
 %
 %   OUTPUTS
 %     mask  (K,M) logical   -   True = outlier.
-%     info  (1,1) struct    -   Fields: median, sigma (robust), score
-%                               (|x - med|/sigma), all (K,M); nFlagged
-%                               (1,M); provenance.
+%     info  (1,1) struct    -   Fields: median; noiseSigma, the robust
+%                               sigma after the MinSigma floor; score
+%                               (|x - med|/noiseSigma), all (K,M);
+%                               sigma (K,M), deprecated in 2.3.0, removed
+%                               in 3.0.0, old name of noiseSigma;
+%                               nFlagged (1,M); provenance.
 %
 %   ACCURACY
 %     1.4826 makes the MAD consistent with sigma for Gaussian noise; for
 %     1/f accelerometer noise it overestimates sigma by up to about 10 %
 %     inside a 61-sample window, which is conservative. For Gaussian
 %     noise the false-alarm rate at Threshold 4 and Window 61 is 5.2e-4
-%     per sample (numerics review of 2.1.0, Monte Carlo), not the 6e-5 of
-%     a known sigma: the 61-sample MAD scatters by about 13 %. Impulses wider
-%     than Window/2 are not outliers here by design; they go to
-%     detectImpulses.
+%     per sample (Monte Carlo), not the 6e-5 of a known sigma: the
+%     61-sample MAD scatters by about 13 %. Impulses wider than Window/2
+%     are not outliers here by design; they go to detectImpulses.
 %
 %   ERRORS
 %     Input:
@@ -65,12 +69,8 @@ function [mask, info] = hampel(x, options)
 %     mask = timeSeriesPreparation.qc.hampel(x);
 %
 %   LIMITATIONS
-%     O(K W) per channel, vectorised (X-16). A full, finite window has an
-%     odd count, so its median is its middle element: movmedian gives it
-%     without arithmetic. The MAD is one median over the windows, gathered
-%     in cache-sized blocks of at most 2^16 elements. Edge windows and
-%     windows with NaN take median with "omitnan". The outputs equal the
-%     X-05 port's per-sample loop bit for bit (TestQcEquivalence).
+%     O(K W) time per channel. Outliers in runs longer than about half
+%     the window are not flagged (the median follows them).
 %
 %   REFERENCES
 %     Hampel, F. R. (1974). The influence curve and its role in robust
@@ -80,7 +80,7 @@ function [mask, info] = hampel(x, options)
 %   See also timeSeriesPreparation.qc.screen, timeSeriesPreparation.qc.detectImpulses, movmedian, movsum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 09:10 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     x double
@@ -89,51 +89,61 @@ arguments
     options.MinSigma (1,1) double {mustBeNonnegative} = 0
 end
 if ~ismatrix(x) || ~isreal(x)
-    error("timeSeriesPreparation:hampel:inputShape", "x must be a real KxM matrix -> got %s", mat2str(size(x)));
+    error("timeSeriesPreparation:hampel:inputShape", ...
+        "x must be a real KxM matrix -> got %s", mat2str(size(x)));
 end
 W = options.Window;
 if W < 3 || mod(W, 2) ~= 1 || W ~= round(W)
-    error("timeSeriesPreparation:hampel:inputWindow", "Window must be an odd integer >= 3 -> got %g", W);
+    error("timeSeriesPreparation:hampel:inputWindow", ...
+        "Window must be an odd integer >= 3 -> got %g", W);
 end
+madToSigma = 1.4826;                             % MAD -> sigma for Gaussian noise (Hampel 1974)
 if isrow(x), x = x(:); end
 [K, M] = size(x);
-h = (W - 1) / 2;
+% Implementation (vectorised, X-16; equal bit for bit to the port's
+% per-sample loop, tests/TestQcEquivalence): a full, finite window has an
+% odd count, so its median is its middle element and movmedian gives it
+% without arithmetic. The MAD is one median over the windows, gathered in
+% blocks of at most 2^16 elements. Edge windows and windows with NaN take
+% median with "omitnan".
+halfWidth = (W - 1) / 2;
 med = nan(K, M); sig = nan(K, M);
 xn = x; xn(~isfinite(xn)) = NaN;                 % Inf never enters a window
-xp = [nan(h, M); xn; nan(h, M)];                 % truncated edges = NaN padding
-n = max(1, floor(2^16 / W));                     % windows per block: at most 2^16 elements (512 KiB, cache-sized)
-idx = (0:W - 1)' + (0:n - 1);                    % W x n; + i0 gives the windows of samples i0..i0+n-1
+xp = [nan(halfWidth, M); xn; nan(halfWidth, M)]; % truncated edges = NaN padding
+n = max(1, floor(2^16 / W));                     % windows per block: at most 2^16 elements
+idx = (0:W - 1)' + (0:n - 1);                    % W x n; + i0: the windows of samples i0..i0+n-1
 for j = 1:M
-    cnt = movsum(double(~isnan(xn(:, j))), W);   % finite samples per (truncated) window, exact
+    cnt = movsum(double(~isnan(xn(:, j))), W);   % finite samples per (truncated) window
     mj = movmedian(xn(:, j), W);                 % full windows: the middle element, as median's
     xj = xp(:, j);
     for i0 = 1:n:K
-        i = i0:min(K, i0 + n - 1);
-        if numel(i) == n
-            w = xj(idx + i0);                    % column c is the window of sample i(c)
+        iRows = i0:min(K, i0 + n - 1);
+        if numel(iRows) == n
+            w = xj(idx + i0);                    % column c is the window of sample iRows(c)
         else
-            w = xj(idx(:, 1:numel(i)) + i0);
+            w = xj(idx(:, 1:numel(iRows)) + i0);
         end
-        b = find(cnt(i) < W);                    % edges and windows with NaN: the exact omitnan path
+        b = find(cnt(iRows) < W);                % edges and windows with NaN: omitnan path
         if ~isempty(b), wb = w(:, b); end
-        m = mj(i).';
-        s = 1.4826 * median(abs(w - m), 1);
+        medRow = mj(iRows).';
+        s = madToSigma * median(abs(w - medRow), 1);
         if ~isempty(b)
             mb = median(wb, 1, "omitnan");
-            sb = 1.4826 * median(abs(wb - mb), 1, "omitnan");
-            few = cnt(i(b)) < 3;
+            sb = madToSigma * median(abs(wb - mb), 1, "omitnan");
+            few = cnt(iRows(b)) < 3;
             mb(few) = NaN; sb(few) = NaN;
-            m(b) = mb; s(b) = sb;
+            medRow(b) = mb; s(b) = sb;
         end
-        med(i, j) = m; sig(i, j) = s;
+        med(iRows, j) = medRow; sig(iRows, j) = s;
     end
 end
 sig = max(sig, options.MinSigma);
 score = abs(x - med) ./ sig;
-score(sig == 0) = NaN;                           % R-003: a zero scale (held or quantised data) flags nothing
+score(sig == 0) = NaN;                           % a zero scale flags nothing (R-003)
 mask = score > options.Threshold;                % NaN > t is false
 mask(~isfinite(x)) = false;
 info.median = med; info.sigma = sig; info.score = score;
 info.nFlagged = sum(mask, 1);
+info.noiseSigma = sig;
 info.provenance = timeSeriesPreparation.internal.provenance("qc.hampel", 'Options', options);
 end

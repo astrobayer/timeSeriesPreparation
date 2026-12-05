@@ -1,6 +1,6 @@
 # CONCEPT — GRACE-FO time-series preparation, accelerometer calibration, LRI/KBR processing
 
-**Revision 0.33 (DRAFT) · 2026-10-20 · written with Claude Opus 5 and Claude Opus 5.5 (Anthropic)**
+**Revision 0.34 (DRAFT) · 2026-12-05 · written with Claude Opus 5 and Claude Opus 5.5 (Anthropic)**
 
 This file is the **single point of truth for the design** of one pipeline
 spanning six toolboxes. Each repository's HANDOVER stays the single point of
@@ -39,6 +39,7 @@ preprocessing code**; its only items are reader obligations, G-01 … G-06.
 | 0.16 | X-07: the noise stage is the L2 function `noise` on `tsmodels`/`spectral` (3.2, 6.1 row 5); no other design change |
 | 0.17 | X-07: the reference noise-model library is the L1 function `noiseReference` (3.2, 6.1 row 5), its formulas read from P-13 and P-21 |
 | 0.33 | X-19: `Config` gives GRACE-FO's hybrid ACH1B the ACT1B preset (crn "ACC", gate 0.5, mask bits 5–7): its RL04 header has ACT1B's nine columns and units, the same eight `qualflg` meanings word for word and residuals "from non-CRN-filtered value" (V-16; found by NonGravForces N-10b, issue #73) |
+| 0.34 | Readability review of 2.2.1: section 7 names `spectral.powerSpectrum` as the spectrum estimator, which `plotPowerSpectrum` only draws (since X-02); 3.2 places the time conversions `gpsnsToUtc`/`utcToGpsns` and the `+internal` helpers in L0 |
 | 0.32 | X-13: V-8 closed — classic units and `qualflg` meanings come from gracefoReading 1.3.0 (JPL D-22027 v1.3 chapter 6); classic ACC1B removes bits 5–7 and classic KBR1B takes the KBR1B preset (4.3.2, 4.1.2); the CRN span of classic ACC1B stays open, no public classic ACC1A existing (ISDC `grace/Level-1A` 403, scan PR #69; owner decisions 2026-09-27) |
 | 0.31 | X-12: V-1 closed — CRN(ACT1A, 140.7 s) reproduces ACT1B to 2e-6 … 2.5e-5 relative rms per axis after the OBC → receiver → GPS mapping (TIM1B, CLK1B); the 70.7 s span of the classic GRACE handbook (R-4 p. 20) is refuted for GRACE-FO ACT, open for classic GRACE (8, 9; owner decisions 2026-09-27, scan PR #66) |
 | 0.30 | X-11: `report` (L2) draws four figures from a run result (series and masks, QC events, noise PSD against the model and the reference ASD, alignment and correlation) and, with ExportTo, writes PNGs and one self-contained HTML page; a campaign gets one report per day and an index page; no pixel references (10.1; owner decisions 2026-09-26) |
@@ -162,6 +163,7 @@ L2  mask, qc, align, crnApply, noise, fill, observability, bootstrap, crossval, 
     regressDrivers, partialCorrelation, binnedMap, report, exportNetcdf, readNetcdf
 L1  Arc, Config, crnKernel, noiseReference
 L0  +spectral  (sigtools/spectral: 10 functions)      +tsmodels (sigtools/tsmodels: 15 functions)
+    gpsnsToUtc, utcToGpsns (time conversions, 2.3.0)   +internal (helpers)
 ```
 
 - The sigtools functions keep their names inside two sub-packages, e.g.
@@ -358,8 +360,9 @@ are estimated by `lsqvce.fit`.
 - `compareKbr`: KBR (5 s) and LRI (2 s) on common epochs with CRN-consistent
   filtering (V-2). It estimates the time-tag offset, the LRI/KBR scale and the
   bias/drift of the difference through `lsqvce.fit`.
-- `spectrum`: `spectral.plotPowerSpectrum` (Welch, or Lomb-Scargle for
-  gapped data) and `spectral.allanVariance` on LRI, KBR and their difference.
+- `spectrum`: `spectral.powerSpectrum` (Welch, or Lomb-Scargle for gapped
+  data), drawn by `spectral.plotPowerSpectrum`, and `spectral.allanVariance`
+  on LRI, KBR and their difference.
 - **Classic GRACE:** KBR only. `observables`, phase jumps, spectra and
   correlation apply; `compareKbr` does not.
 - **KBR antenna offset (L-07):** read the applied correction, recompute it from

@@ -14,7 +14,8 @@ function [yq, info] = resampleOnto(t, y, valid, tq, method, maxGap)
 %     for bit. Every other epoch gets NaN.
 %
 %     Splitting the series makes the result independent of what interp1
-%     does with NaN. v2 records that R2026a's interp1 drops NaN points and
+%     does with NaN. The predecessor toolbox AccelCal v2 (alignAccelSeries,
+%     cited below) records that R2026a's interp1 drops NaN points and
 %     interpolates across them. Its remedy, a finiteness mask interpolated
 %     linearly, covers only the two intervals next to a NaN, but pchip's
 %     slopes reach one interval further, so a pchip value there still uses
@@ -68,7 +69,7 @@ function [yq, info] = resampleOnto(t, y, valid, tq, method, maxGap)
 %   See also timeSeriesPreparation.align, timeSeriesPreparation.checkAlignment, interp1.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 10:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     M = size(y, 2);
     yq = NaN(numel(tq), M);

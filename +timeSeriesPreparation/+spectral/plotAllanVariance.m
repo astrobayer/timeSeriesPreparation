@@ -3,25 +3,31 @@ function h = plotAllanVariance(tau, adev, info, options)
 %
 %   SYNTAX
 %     h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info)
-%     h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info, CiLevel = 0.95)
+%     h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info, Level = 0.95, Axes = ax)
 %
 %   DESCRIPTION
 %     The drawing half of sigtools' allanVariance (its former doPlot), split
-%     at X-02 (owner decision 2026-09-23). Each column of adev is one line
-%     over tau, in log-log axes, with the band between info.adevLow and
-%     info.adevHigh shaded. The figure is the one v1.3.1 drew. CiLevel only
-%     labels the title and must be the level the bounds were computed with.
+%     off so that numbers never require a figure (owner decision
+%     2026-09-23, X-02). Each column of adev is one line over tau, in
+%     log-log axes, with the band between info.adevLow and info.adevHigh
+%     shaded. The figure is the one v1.3.1 drew. Level only labels the
+%     title; by default it is info.level, the level allanVariance computed
+%     the bounds with.
 %
 %   INPUTS
 %     tau   (K,1) double   s      From allanVariance.
 %     adev  (K,P) double   unit   From allanVariance.
-%     info  (1,1) struct   -      From allanVariance; adevLow and adevHigh
-%                                 are used.
+%     info  (1,1) struct   -      From allanVariance; adevLow, adevHigh
+%                                 and (if present) level are used.
 %
 %   OPTIONS
-%     CiLevel  (1,1) double   [0.6827]  Confidence level of the bounds, for
-%                                       the title.
-%     Axes     (1,1) handle   []        Target axes; [] = a new figure.
+%     Level    (1,1) double   [[]]      Confidence level of the bounds, in
+%                                       (0,1), for the title; [] =
+%                                       info.level, or 0.6827 if info has
+%                                       no level field (before 2.3.0).
+%     Axes     (1,1) handle   [[]]      Target axes; [] = a new figure.
+%     CiLevel  (1,1) double   [[]]      (deprecated in 2.3.0, removed in
+%                                       3.0.0) - old name of Level.
 %
 %   OUTPUTS
 %     h  (1,1) struct   -   Graphics handles: figure, axes, lines (P,1),
@@ -36,6 +42,10 @@ function h = plotAllanVariance(tau, adev, info, options)
 %           info.adevLow or info.adevHigh is not numel(tau) x P.
 %       Inputs outside their domain are refused by the arguments block with
 %       a MATLAB: identifier.
+%     Options:
+%       timeSeriesPreparation:plotAllanVariance:aliasConflict - Level and
+%           its deprecated alias CiLevel were both given, with different
+%           values.
 %
 %   EXAMPLE
 %     % White noise, the default 1-sigma band.
@@ -45,8 +55,8 @@ function h = plotAllanVariance(tau, adev, info, options)
 %     close(h.figure);
 %
 %   LIMITATIONS
-%     Draws what it is given; it cannot check that CiLevel matches the
-%     bounds.
+%     Draws what it is given; it cannot check that an explicit Level
+%     matches the bounds.
 %
 %   REFERENCES
 %     sigtools v1.3.1 allanVariance (docs/inputs), its doPlot branch.
@@ -54,22 +64,35 @@ function h = plotAllanVariance(tau, adev, info, options)
 %   See also timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.plotPowerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tau (:,1) double
         adev double
         info (1,1) struct
-        options.CiLevel (1,1) double {mustBeGreaterThan(options.CiLevel, 0), mustBeLessThan(options.CiLevel, 1)} = 0.6827
+        options.Level double {mustBeScalarOrEmpty, ...
+            mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = []
         options.Axes = []
+        options.CiLevel double {mustBeScalarOrEmpty, ...
+            mustBeGreaterThan(options.CiLevel, 0), mustBeLessThan(options.CiLevel, 1)} = []
     end
 
-    K = numel(tau);
+    level = resolveRenamedOption(options.Level, [], options.CiLevel, "Level", "CiLevel", ...
+        "timeSeriesPreparation:plotAllanVariance:aliasConflict");
+    if isempty(level)
+        if isfield(info, "level")
+            level = info.level;
+        else
+            level = 0.6827;                 % allanVariance's default, 1 sigma
+        end
+    end
+
+    nTau = numel(tau);
     P = size(adev, 2);
-    if size(adev, 1) ~= K || ~isfield(info, "adevLow") || ~isfield(info, "adevHigh") ...
-            || ~isequal(size(info.adevLow), [K P]) || ~isequal(size(info.adevHigh), [K P])
+    if size(adev, 1) ~= nTau || ~isfield(info, "adevLow") || ~isfield(info, "adevHigh") ...
+            || ~isequal(size(info.adevLow), [nTau P]) || ~isequal(size(info.adevHigh), [nTau P])
         error("timeSeriesPreparation:plotAllanVariance:sizeMismatch", ...
-            "adev, info.adevLow and info.adevHigh must be %d x P (numel(tau) rows).", K);
+            "adev, info.adevLow and info.adevHigh must be %d x P (numel(tau) rows).", nTau);
     end
 
     if isempty(options.Axes)
@@ -94,10 +117,16 @@ function h = plotAllanVariance(tau, adev, info, options)
     set(ax, 'XScale', 'log', 'YScale', 'log');
     xlabel(ax, '\tau [s]');
     ylabel(ax, '\sigma_y(\tau)');
-    title(ax, sprintf('Allan Deviation (%.0f%% CI shaded)', 100*options.CiLevel));
+    title(ax, sprintf('Allan Deviation (%.0f%% CI shaded)', 100*level));
     if P > 1
         legend(ax, arrayfun(@(p) sprintf('col %d', p), 1:P, 'UniformOutput', false), ...
                'Location', 'best');
     end
     hold(ax, "off");
+end
+
+function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
+% Short name for the shared alias rule internal.resolveRenamedOption.
+    value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
+        oldValue, newName, oldName, identifier);
 end

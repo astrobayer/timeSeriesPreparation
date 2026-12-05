@@ -21,24 +21,24 @@ th { background: #f0f0f0; }
 </head>
 <body>
 <h1>timeSeriesPreparation.internal.provJsonLd</h1>
-<p>W3C PROV-O graph of an arc&#x27;s provenance, as JSON-LD text.</p>
+<p>W3C PROV-O graph of an arc&#x27;s provenance (Arc.provenance), as JSON-LD text.</p>
 <h2>Syntax</h2>
-<pre><code>txt = timeSeriesPreparation.internal.provJsonLd(provenance, Inputs = files, Output = name, Creator = who)
-txt = timeSeriesPreparation.internal.provJsonLd(provenance, Inputs = files, Output = name, Creator = who, CreatorOrcid = orcid, Created = when)</code></pre>
+<pre><code>txt = timeSeriesPreparation.internal.provJsonLd(arcProvenance, Inputs = files, Output = name, Creator = who)
+txt = timeSeriesPreparation.internal.provJsonLd(arcProvenance, Inputs = files, Output = name, Creator = who, CreatorOrcid = orcid, Created = when)</code></pre>
 <h2>Description</h2>
-<p>The provenance record of an exported day (X-18, CONCEPT 5.2; owner decisions 2026-09-26), written into the NetCDF file and its sidecar. The graph uses the PROV-O classes and properties only: prov:Entity         each input L1B file (Inputs), and the output file (Output), which prov:wasGeneratedBy the export activity, prov:wasDerivedFrom every input and prov:wasAttributedTo the creator; prov:Activity       each provenance entry of the arc in order (rdfs:label = its stage, prov:startedAtTime = its time), then &quot;export&quot; at Created; the first prov:used the inputs, each later one prov:wasInformedBy the one before; prov:SoftwareAgent  timeSeriesPreparation, one per toolbox version in the entries, associated with each activity by prov:wasAssociatedWith; prov:Person         the creator, identified by the ORCID URL when CreatorOrcid is given. A stage&#x27;s detail is kept as the JSON string tsp:detail when it encodes (jsonencode) to at most 4096 characters; otherwise tsp:detail states its length only. Node identifiers are URNs under &quot;urn:timeSeriesPreparation:&quot;. Objects are written by containers.Map, whose keys jsonencode sorts, so equal inputs give equal text.</p>
+<p>The provenance record of an exported day (X-18, CONCEPT 5.2; owner decisions 2026-09-26), written into the NetCDF file and its sidecar. The graph uses the PROV-O classes and properties only: prov:Entity         each input L1B file (Inputs), and the output file (Output), which prov:wasGeneratedBy the export activity, prov:wasDerivedFrom every input and prov:wasAttributedTo the creator; prov:Activity       each provenance entry of the arc in order (rdfs:label = its stage, prov:startedAtTime = its time), then &quot;export&quot; at Created; the first prov:used the inputs, each later one prov:wasInformedBy the one before; prov:SoftwareAgent  timeSeriesPreparation, one per toolbox version in the entries, associated with each activity by prov:wasAssociatedWith; prov:Person         the creator, identified by the ORCID URL when CreatorOrcid is given. A stage&#x27;s detail is kept as the JSON string tsp:detail when it encodes (jsonencode) to at most 4096 characters; otherwise tsp:detail states its length only. Node identifiers are URNs under &quot;urn:timeSeriesPreparation:&quot;. Objects are written by containers.Map, whose keys jsonencode sorts, so equal inputs give equal text. The input is the stage list of an Arc (Arc.provenance), not the qc record of internal.provenance (info.provenance of a qc unit), which has other fields and is refused. Output and Creator are name-value options for readability at the call site but have no default: both are required.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>provenance</code></td><td>1,K</td><td><code>struct</code></td><td>&mdash;</td><td>- Arc.provenance: stage, version, time, detail.</td></tr>
+<tr><td><code>arcProvenance</code></td><td>1,K</td><td><code>struct</code></td><td>&mdash;</td><td>- Arc.provenance: stage, version, time, detail.</td></tr>
 </table>
 <h2>Options</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>Inputs</code></td><td>N,1</td><td><code>string</code></td><td>&mdash;</td><td>Input file names (Arc.files).</td></tr>
-<tr><td><code>Output</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>&quot;&quot; Name of the exported file; required.</td></tr>
-<tr><td><code>Creator</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>&quot;&quot; The dataset&#x27;s creator; required.</td></tr>
-<tr><td><code>CreatorOrcid</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>&quot;&quot; ORCID iD, 0000-0000-0000-0000 or its https://orcid.org/ URL.</td></tr>
+<tr><td><code>Output</code></td><td>1,1</td><td><code>string</code></td><td>required</td><td>Name of the exported file; no default.</td></tr>
+<tr><td><code>Creator</code></td><td>1,1</td><td><code>string</code></td><td>required</td><td>The dataset&#x27;s creator; no default.</td></tr>
+<tr><td><code>CreatorOrcid</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>ORCID iD, 0000-0000-0000-0000 or its https://orcid.org/ URL; &quot;&quot; = none.</td></tr>
 <tr><td><code>Created</code></td><td>1,1</td><td><code>string</code></td><td>now</td><td>Export time, ISO 8601 UTC.</td></tr>
 </table>
 <h2>Outputs</h2>
@@ -52,7 +52,7 @@ txt = timeSeriesPreparation.internal.provJsonLd(provenance, Inputs = files, Outp
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:provJsonLd:inputMissing</code></td><td>Input</td><td>Output or Creator is empty.</td></tr>
-<tr><td><code>timeSeriesPreparation:provJsonLd:inputProvenance</code></td><td>Input</td><td>provenance lacks a field stage, version, time or detail.</td></tr>
+<tr><td><code>timeSeriesPreparation:provJsonLd:inputProvenance</code></td><td>Input</td><td>arcProvenance lacks a field stage, version, time or detail (e.g. a qc info.provenance was passed).</td></tr>
 </table>
 <h2>Example</h2>
 <p>The graph of a two-stage provenance, decoded again.</p>
@@ -64,7 +64,7 @@ g = jsondecode(txt);</code></pre>
 <h2>References</h2>
 <p>W3C (2013). PROV-O: The PROV Ontology, Recommendation 30 April 2013, https://www.w3.org/TR/prov-o/. W3C (2020). JSON-LD 1.1, Recommendation 16 July 2020. docs/CONCEPT.md 5.2; HANDOVER X-18.</p>
 <h2>See also</h2>
-<p><code>timeSeriesPreparation.exportNetcdf</code>, <code>timeSeriesPreparation.Arc</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+internal/provJsonLd.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>timeSeriesPreparation.exportNetcdf</code>, <code>timeSeriesPreparation.Arc</code>, <code>timeSeriesPreparation.internal.provenance</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/provJsonLd.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

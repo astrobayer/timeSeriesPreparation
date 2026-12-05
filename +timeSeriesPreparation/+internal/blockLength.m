@@ -32,13 +32,15 @@ function [b, info] = blockLength(x)
 %     variance gets b = 1.
 %
 %   INPUTS
-%     x  (N,M) double   -   Samples in rows; NaN marks a missing sample.
+%     x  (n,nCol) double   -   Samples in rows, one series per column;
+%                              NaN marks a missing sample.
 %
 %   OUTPUTS
-%     b     (1,M) double   samples   Block length per column, not rounded;
-%                                    callers round it up.
-%     info  (1,1) struct   -         mhat, M (1,M) double: the lags of
-%                                    steps 2 and 3; mmax, kn (1,1) double.
+%     b     (1,nCol) double   samples   Block length per column, not
+%                                       rounded; callers round it up.
+%     info  (1,1) struct      -         mhat, M (1,nCol) double: the lags
+%                                       of steps 2 and 3 per column; mmax,
+%                                       kn (1,1) double.
 %
 %   ACCURACY
 %     A NumPy transcription of these steps equals recombinator 0.0.6.1 (a
@@ -75,9 +77,9 @@ function [b, info] = blockLength(x)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.crossval.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 20:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
-    [n, M] = size(x);
+    [n, nCol] = size(x);                % Mc below is the help's lag M = 2 mhat
     kn = max(5, ceil(sqrt(log10(n))));
     mmax = ceil(sqrt(n)) + kn;
     if n < 2 * (mmax + 1)
@@ -87,9 +89,9 @@ function [b, info] = blockLength(x)
     bmax = ceil(min(3 * sqrt(n), n / 3));
     crit = 2 * sqrt(log10(n) / n);
 
-    b = ones(1, M);
-    info = struct("mhat", zeros(1, M), "M", zeros(1, M), "mmax", mmax, "kn", kn);
-    for c = 1:M
+    b = ones(1, nCol);
+    info = struct("mhat", zeros(1, nCol), "M", zeros(1, nCol), "mmax", mmax, "kn", kn);
+    for c = 1:nCol
         col = x(:, c);
         rho = zeros(mmax, 1);
         for k = 1:mmax
@@ -109,7 +111,7 @@ function [b, info] = blockLength(x)
                 mhat = outside;
             end
         end
-        Mc = min(2 * mhat, mmax);
+        Mc = min(2 * mhat, mmax);           % the lag M of step 3 for this column
         info.mhat(c) = mhat;
         info.M(c) = Mc;
         if Mc == 0

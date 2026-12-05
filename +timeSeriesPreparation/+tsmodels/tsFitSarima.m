@@ -4,6 +4,7 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %   SYNTAX
 %     model = timeSeriesPreparation.tsmodels.tsFitSarima(x, order, seasonal, s)
 %     model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 1], [1 1 0], 12, Method = "exact", NStart = 5)
+%     model = timeSeriesPreparation.tsmodels.tsFitSarima(x, order, seasonal, s, NCondition = 30)
 %
 %   DESCRIPTION
 %     Fits the multiplicative seasonal ARIMA model
@@ -29,6 +30,12 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %     log-likelihood wins. AIC = 2 nll + 2 k, BIC = 2 nll + k log(nObs),
 %     with k the number of coefficients plus one for sigma^2.
 %
+%     Defaults differ from tsFitArima on purpose (both kept from sigtools
+%     v1.3.1): here Method "css", MaxIter 3000 and NStart = 3; tsFitArima
+%     has Method "exact", MaxIter 2000 and four fixed starts. In the
+%     model, the season period s is model.season and model.diffInfo.s, and
+%     the differencing seeds are diffInfo.seeds (tsFitArima: x0).
+%
 %     A seasonal order needs s >= 2; with P = D = Q = 0 the period is
 %     ignored and the fit is a plain ARIMA, matching tsFitArima up to the
 %     optimiser. The exact method also accepts NaN gaps on a regular time
@@ -38,10 +45,13 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %
 %   INPUTS
 %     x         (:,1) double   -   Series (a row is used as a column); NaN
-%                                  marks a gap (exact method, d = D = 0).
+%                                  marks a gap (exact method, d = D = 0);
+%                                  Inf is refused.
 %     order     (1,3) double   -   Non-seasonal orders [p d q], integers
 %                                  >= 0.
-%     seasonal  (1,3) double   -   Seasonal orders [P D Q], integers >= 0.
+%     seasonal  (1,3) double   -   Seasonal orders [P D Q] (P, Q: the
+%                                  orders of the operators in B^s), integers
+%                                  >= 0.
 %     s         (1,1) double   -   Seasonal period in samples, integer
 %                                  >= 2 if any seasonal order is nonzero;
 %                                  otherwise max(round(s), 1) and unused.
@@ -56,11 +66,14 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %     MaxIter   (1,1) double   [3000]   fminsearch iteration cap per start,
 %                                       > 0.
 %     NStart    (1,1) double   [3]      Number of starts, >= 1; rounded.
-%     Condition (1,1) double   [[]]     "css" only: leading residuals set
-%                                       to zero, in [max(p+sP, q+sQ),
-%                                       n-2]; [] = max(p+sP, q+sQ).
-%                                       tsAutoSarima passes one value for
-%                                       the whole grid.
+%     NCondition (1,1) double  [[]]     "css" only: number of leading
+%                                       residuals set to zero, in
+%                                       [max(p+sP, q+sQ), n-2];
+%                                       [] = max(p+sP, q+sQ). tsAutoSarima
+%                                       passes one value for the whole
+%                                       grid.
+%     Condition  (1,1) double  [[]]     (deprecated in 2.3.0, removed in
+%                                       3.0.0) Old name of NCondition.
 %
 %   OUTPUTS
 %     model  (1,1) struct   -   Fields: type (char, e.g.
@@ -76,8 +89,13 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %                               xd, the differenced series; diffInfo
 %                               (struct d, D, s, seeds); method (char);
 %                               converged, fminsearch exit flag 1; obs
-%                               (n,1) logical, exact method only. No
-%                               standard errors.
+%                               (n,1) logical on the differenced series,
+%                               aligned with resid, exact method only
+%                               (tsFitArima's obs is (N,1) on x). No
+%                               standard errors. condition and obs exist
+%                               only for their method, as in v1.3.1
+%                               (TestSigtoolsEquivalence); test them with
+%                               isfield.
 %
 %   ACCURACY
 %     sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the
@@ -91,8 +109,8 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %
 %   ERRORS
 %     Input:
-%       timeSeriesPreparation:tsFitSarima:badData - an observed sample of
-%           a gapped series is Inf.
+%       timeSeriesPreparation:tsFitSarima:badData - an observed sample is
+%           Inf (2.3.0: of any series; before only of a gapped one).
 %       timeSeriesPreparation:tsFitSarima:tooShort - fewer than
 %           p + q + s (P + Q) + 3 observed samples after differencing.
 %     Gaps:
@@ -103,8 +121,10 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %     Options:
 %       timeSeriesPreparation:tsFitSarima:badOption - Method is not "css"
 %           or "exact" (case-insensitive).
-%       timeSeriesPreparation:tsFitSarima:badCondition - Condition outside
-%           [max(p+sP, q+sQ), n-2].
+%       timeSeriesPreparation:tsFitSarima:badCondition - NCondition
+%           outside [max(p+sP, q+sQ), n-2].
+%       timeSeriesPreparation:tsFitSarima:aliasConflict - NCondition and
+%           its deprecated alias Condition are both given and differ.
 %     A non-numeric or complex x, an order that is not three nonnegative
 %     integers, or a seasonal s that is not an integer >= 2 is refused by
 %     validateattributes, and another option outside its domain by the
@@ -137,7 +157,7 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
@@ -149,14 +169,21 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         options.Display {mustBeTextScalar} = 'off'
         options.MaxIter (1,1) {mustBePositive} = 3000
         options.NStart (1,1) {mustBeGreaterThanOrEqual(options.NStart, 1)} = 3
-        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, mustBeNonnegative} = []
+        options.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
+            mustBeNonnegative} = []
+        % Deprecated alias of NCondition (2.3.0, removed in 3.0.0).
+        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
+            mustBeNonnegative} = []
     end
+    options.NCondition = local_resolveAlias(options.NCondition, options.Condition);
 
     x = x(:);
     validateattributes(x, {'numeric'}, {'vector','real'}, mfilename, 'x');
-    x = double(x);                         % S-008: integer classes saturate in the CSS sums
-    validateattributes(order,    {'numeric'}, {'numel',3,'nonnegative','integer'}, mfilename, 'order');
-    validateattributes(seasonal, {'numeric'}, {'numel',3,'nonnegative','integer'}, mfilename, 'seasonal');
+    x = double(x);                         % integer classes saturate in the CSS sums (S-008)
+    validateattributes(order,    {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
+        mfilename, 'order');
+    validateattributes(seasonal, {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
+        mfilename, 'seasonal');
 
     p = order(1); d = order(2); q = order(3);
     P = seasonal(1); D = seasonal(2); Q = seasonal(3);
@@ -167,13 +194,18 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         s = max(round(s), 1);
     end
 
-    o = options;
-    hasConst = logical(o.Constant);
-    method   = lower(char(o.Method));
+    hasConst = logical(options.Constant);
+    method   = lower(char(options.Method));
 
     % ---- missing-sample handling (exact ML only) ------------------------
     obs = ~isnan(x);
     hasGaps = ~all(obs);
+    % Inf is refused in every series (2.3.0; before only with gaps, and a
+    % complete series with Inf gave a meaningless fit).
+    if any(~isfinite(x(obs)))
+        error('timeSeriesPreparation:tsFitSarima:badData', ...
+            'Observed samples must be finite (Inf not allowed).');
+    end
     if hasGaps
         if ~strcmp(method, 'exact')
             error('timeSeriesPreparation:tsFitSarima:gapsNeedExact', ...
@@ -183,9 +215,6 @@ function model = tsFitSarima(x, order, seasonal, s, options)
             error('timeSeriesPreparation:tsFitSarima:gapsWithDiff', ...
                 ['Differencing (d>0 or D>0) across missing samples is undefined. ', ...
                  'Use d=D=0 with Method=''exact'', or difference a complete series.']);
-        end
-        if any(~isfinite(x(obs)))
-            error('timeSeriesPreparation:tsFitSarima:badData', 'Observed samples must be finite.');
         end
     end
 
@@ -205,17 +234,20 @@ function model = tsFitSarima(x, order, seasonal, s, options)
     obsW = obs(end-n+1:end);          % obs mask aligned to w (differencing gap-free)
     nEffObs = sum(obsW);
     if nEffObs < (p + q + s*(P+Q) + 3)
-        error('timeSeriesPreparation:tsFitSarima:tooShort', 'Too few samples after differencing for the requested orders.');
+        error('timeSeriesPreparation:tsFitSarima:tooShort', ...
+            ['Too few samples after differencing for the requested orders: %d, ', ...
+             'need p + q + s(P + Q) + 3 = %d.'], nEffObs, p + q + s*(P+Q) + 3);
     end
 
     % ---- CSS conditioning sample (N-008) -------------------------------
-    cond = max(p + s*P, q + s*Q);
-    if ~isempty(o.Condition)
-        if o.Condition < cond || o.Condition > n - 2
+    nCondition = max(p + s*P, q + s*Q);
+    if ~isempty(options.NCondition)
+        if options.NCondition < nCondition || options.NCondition > n - 2
             error('timeSeriesPreparation:tsFitSarima:badCondition', ...
-                'Condition must lie in [max(p+sP, q+sQ), n-2] = [%d, %d] -> got %d.', cond, n - 2, o.Condition);
+                'NCondition must lie in [max(p+sP, q+sQ), n-2] = [%d, %d]; got %d.', ...
+                nCondition, n - 2, options.NCondition);
         end
-        cond = o.Condition;
+        nCondition = options.NCondition;
     end
 
     % ---- objective: CSS or exact Gaussian ML ----------------------------
@@ -223,25 +255,25 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         case 'exact'
             obj = @(psi) local_exactSarima(psi, w, p, q, P, Q, s, hasConst, obsW);
         otherwise
-            obj = @(psi) local_cssSarima(psi, w, p, q, P, Q, s, hasConst, cond);
+            obj = @(psi) local_cssSarima(psi, w, p, q, P, Q, s, hasConst, nCondition);
     end
 
     % ---- unconstrained multi-start --------------------------------------
     muSeed = hasConst * mean(w(obsW));
 
-    opts = optimset('Display', char(o.Display), 'MaxIter', o.MaxIter, ...
+    searchOpts = optimset('Display', char(options.Display), 'MaxIter', options.MaxIter, ...
                     'MaxFunEvals', 2000*(p+q+P+Q+2), 'TolX', 1e-8, 'TolFun', 1e-8);
     kPar = hasConst + p + q + P + Q;
-    starts = cell(1, max(1, round(o.NStart)));
+    starts = cell(1, max(1, round(options.NStart)));
     starts{1} = [repmat(muSeed, hasConst, 1); zeros(p+q+P+Q, 1)];
-    rs = rng; cu = onCleanup(@() rng(rs)); %#ok<NASGU>
+    rngState = rng; restoreRng = onCleanup(@() rng(rngState)); %#ok<NASGU>
     for j = 2:numel(starts)
         starts{j} = starts{1} + 0.3*[zeros(hasConst,1); randn(p+q+P+Q,1)];
     end
 
     bestNLL = inf; psiHat = starts{1}; flag = 0;
     for j = 1:numel(starts)
-        [psiTry, nllTry, fl] = fminsearch(obj, starts{j}, opts);
+        [psiTry, nllTry, fl] = fminsearch(obj, starts{j}, searchOpts);
         if isfinite(nllTry) && nllTry < bestNLL
             bestNLL = nllTry; psiHat = psiTry; flag = fl;
         end
@@ -251,8 +283,8 @@ function model = tsFitSarima(x, order, seasonal, s, options)
         [negLL, e, s2, coef] = local_exactSarima(psiHat, w, p, q, P, Q, s, hasConst, obsW);
         nObs = nEffObs;
     else
-        [negLL, e, s2, coef] = local_cssSarima(psiHat, w, p, q, P, Q, s, hasConst, cond);
-        nObs = max(numel(e) - cond, 1);
+        [negLL, e, s2, coef] = local_cssSarima(psiHat, w, p, q, P, Q, s, hasConst, nCondition);
+        nObs = max(numel(e) - nCondition, 1);
     end
 
     k = kPar + 1;                                  % +1 for sigma^2
@@ -279,7 +311,7 @@ function model = tsFitSarima(x, order, seasonal, s, options)
     model.diffInfo = diffInfo;
     model.method = method;
     model.converged = flag == 1;
-    if strcmp(method, 'exact'), model.obs = obsW; else, model.condition = cond; end
+    if strcmp(method, 'exact'), model.obs = obsW; else, model.condition = nCondition; end
 end
 
 % ======================================================================
@@ -287,18 +319,7 @@ function [nll, e, s2, coef] = local_cssSarima(psi, w, p, q, P, Q, s, hasConst, m
 % Conditional sum of squares for a multiplicative seasonal ARMA on the
 % (already differenced) series w. psi is unconstrained; AR/MA blocks map
 % through tanh + Durbin-Levinson to stationary/invertible coefficients.
-    i = 1;
-    if hasConst, mu = psi(1); i = 2; else, mu = 0; end
-    cl  = @(r) min(max(r, -0.999), 0.999);          % strict (-1,1) clamp
-    ar  = local_pacf2coef(cl(tanh(psi(i:i+p-1))));  i = i + p;
-    ma  = -local_pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;   % 1 + ma B: sign flip (N-003)
-    sar = local_pacf2coef(cl(tanh(psi(i:i+P-1))));  i = i + P;
-    sma = -local_pacf2coef(cl(tanh(psi(i:i+Q-1))));   % 1 + sma B^s: sign flip (N-003)
-
-    arExp = local_expandAR(ar, sar, s);             % 1 - ... in B
-    maExp = local_expandMA(ma, sma, s);             % 1 + ... in B
-    arc = -arExp(2:end);                            % x_t = sum arc_i x_{t-i} + ...
-    mac =  maExp(2:end);
+    [mu, arc, mac, coef] = local_unpackSarima(psi, p, q, P, Q, s, hasConst);
 
     y = w - mu; n = numel(y);
     Pd = numel(arc); Qd = numel(mac);
@@ -313,13 +334,9 @@ function [nll, e, s2, coef] = local_cssSarima(psi, w, p, q, P, Q, s, hasConst, m
     ee = e(m+1:n); nEff = numel(ee);
     s2 = (ee'*ee) / max(nEff,1);
     if ~(s2 > 0) || ~isfinite(s2)
-        nll = 1e12;
+        nll = local_nllInvalid();
     else
         nll = 0.5*nEff*(log(2*pi) + log(s2) + 1);
-    end
-    if nargout > 3
-        coef = struct('mu',mu,'ar',ar,'ma',ma,'sar',sar,'sma',sma, ...
-                      'arExp',arExp,'maExp',maExp);
     end
 end
 
@@ -330,78 +347,94 @@ function [nll, e, s2, coef] = local_exactSarima(psi, w, p, q, P, Q, s, hasConst,
 % companion state space of the EXPANDED ARMA. sigma^2 is concentrated out.
 % OBS is a logical mask (true = observed): at missing timestamps the update
 % is skipped (predict only) and no likelihood term is accrued -> exact ML on
-% the observed data. Mirrors tsFitArima's local_negLL_exact.
-    i = 1;
-    if hasConst, mu = psi(1); i = 2; else, mu = 0; end
-    cl  = @(r) min(max(r, -0.999), 0.999);
-    ar  = local_pacf2coef(cl(tanh(psi(i:i+p-1))));  i = i + p;
-    ma  = -local_pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;   % 1 + ma B: sign flip (N-003)
-    sar = local_pacf2coef(cl(tanh(psi(i:i+P-1))));  i = i + P;
-    sma = -local_pacf2coef(cl(tanh(psi(i:i+Q-1))));   % 1 + sma B^s: sign flip (N-003)
-
-    arExp = local_expandAR(ar, sar, s);
-    maExp = local_expandMA(ma, sma, s);
-    arc = -arExp(2:end);                            % AR recursion coefficients
-    mac =  maExp(2:end);                            % MA coefficients
+% the observed data. The same filter as tsFitArima's local_negLL_exact,
+% but without its steady-gain shortcut (P-001) and with 80 instead of 60
+% doublings for the initial covariance (both as in sigtools v1.3.1).
+    [mu, arc, mac, coef] = local_unpackSarima(psi, p, q, P, Q, s, hasConst);
 
     n = numel(w);
     if nargin < 9 || isempty(obs), obs = true(n,1); end
     y = w - mu;
 
-    pe = numel(arc); qe = numel(mac);
-    r  = max(pe, qe+1);
-    phi = zeros(r,1); phi(1:pe) = arc(:);
-    Rv  = zeros(r,1); Rv(1) = 1; Rv(2:1+qe) = mac(:);
-    T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
-    RR = Rv*Rv';
-
-    P0 = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 80);                     % stationary state cov (units s2)
-    a  = zeros(r,1);
+    % companion form of the expanded ARMA
+    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(arc, mac);
+    stateCov = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 80);   % stationary, units s2
+    a = zeros(size(T, 1), 1);
 
     e = nan(n,1); S = 0; logF = 0; nObs = 0; ok = true;
     for t = 1:n
         if obs(t)
-            F = P0(1,1);
+            F = stateCov(1,1);
             if ~(F > 0) || ~isfinite(F), ok = false; break; end
             v = y(t) - a(1);
             e(t) = v / sqrt(F);
             S = S + v*v/F; logF = logF + log(F); nObs = nObs + 1;
-            K = (T*P0(:,1)) / F;
+            K = (T*stateCov(:,1)) / F;
             a = T*a + K*v;
-            P0 = T*P0*T' + RR - (K*F)*K';
+            stateCov = T*stateCov*T' + RR - (K*F)*K';
         else
             a = T*a;
-            P0 = T*P0*T' + RR;
+            stateCov = T*stateCov*T' + RR;
         end
-        P0 = 0.5*(P0 + P0');
+        stateCov = 0.5*(stateCov + stateCov');
     end
     if ~ok || nObs == 0
-        nll = 1e12; s2 = var(w(obs),1); e = nan(n,1);
+        nll = local_nllInvalid(); s2 = var(w(obs),1); e = nan(n,1);
     else
         s2 = S / nObs;
         if ~(s2 > 0) || ~isfinite(s2)
-            nll = 1e12; e = nan(n,1);
+            nll = local_nllInvalid(); e = nan(n,1);
         else
             nll = 0.5*(nObs*log(2*pi) + nObs*log(s2) + logF + nObs);
             e   = e * sqrt(s2);
         end
     end
-    if nargout > 3
-        coef = struct('mu',mu,'ar',ar,'ma',ma,'sar',sar,'sma',sma, ...
-                      'arExp',arExp,'maExp',maExp);
-    end
 end
 
 % ======================================================================
-function phi = local_pacf2coef(r)
-% Durbin-Levinson: PACF (|r|<1) -> stationary/invertible coefficients.
-    r = r(:); p = numel(r); a = zeros(p,1);
-    for k = 1:p
-        ak = r(k);
-        if k > 1, a(1:k-1) = a(1:k-1) - ak*flipud(a(1:k-1)); end
-        a(k) = ak;
+function [mu, arc, mac, coef] = local_unpackSarima(psi, p, q, P, Q, s, hasConst)
+% Unconstrained psi = [mu?, p, q, P, Q blocks] -> the mean, the recursion
+% coefficients of the expanded ARMA (x_t = sum arc_i x_(t-i) + e_t +
+% sum mac_j e_(t-j)) and the struct coef of the four operators and the
+% expanded polynomials, which only the final evaluation at the optimum
+% reads. Each block passes through tanh, the clamp to (-0.999, 0.999)
+% and Durbin-Levinson, so every operator is stationary or invertible.
+    i = 1;
+    if hasConst, mu = psi(1); i = 2; else, mu = 0; end
+    cl  = @(r) min(max(r, -0.999), 0.999);          % strict (-1,1) clamp
+    ar  = timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+p-1))));  i = i + p;
+    % 1 + ma B: sign flip (N-003)
+    ma  = -timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;
+    sar = timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+P-1))));  i = i + P;
+    % 1 + sma B^s: sign flip (N-003)
+    sma = -timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+Q-1))));
+
+    arExp = local_expandAR(ar, sar, s);             % 1 - ... in B
+    maExp = local_expandMA(ma, sma, s);             % 1 + ... in B
+    arc = -arExp(2:end);                            % x_t = sum arc_i x_{t-i} + ...
+    mac =  maExp(2:end);
+    coef = struct('mu',mu,'ar',ar,'ma',ma,'sar',sar,'sma',sma, ...
+                  'arExp',arExp,'maExp',maExp);
+end
+
+function v = local_nllInvalid()
+% Objective value for an inadmissible point (non-positive or non-finite
+% variance, failed filter); large enough that fminsearch moves away.
+    v = 1e12;
+end
+
+% ======================================================================
+function nCondition = local_resolveAlias(nCondition, condition)
+% NCondition and its deprecated alias Condition (2.3.0): both given and
+% different is refused, else the one given wins.
+    if ~isempty(condition)
+        if ~isempty(nCondition) && nCondition ~= condition
+            error('timeSeriesPreparation:tsFitSarima:aliasConflict', ...
+                ['NCondition (%d) and its deprecated alias Condition (%d) differ; ', ...
+                 'pass only NCondition.'], nCondition, condition);
+        end
+        nCondition = condition;
     end
-    phi = a;
 end
 
 % ======================================================================
@@ -447,6 +480,6 @@ function mustBeSarimaMethod(v)
 % Case-insensitive "css" or "exact", as v1.3.1's inputParser validator.
     if ~any(strcmpi(char(v), {'css','exact'}))
         error('timeSeriesPreparation:tsFitSarima:badOption', ...
-            'Method must be ''css'' or ''exact''.');
+            'Method must be ''css'' or ''exact'' (case-insensitive); got ''%s''.', char(v));
     end
 end

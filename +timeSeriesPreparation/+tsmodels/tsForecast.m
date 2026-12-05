@@ -12,13 +12,17 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     its wrappers tsFitAR, tsFitMA, tsFitARMA, tsAutoArima) or from
 %     tsFitSarima. Three paths, chosen from the model's fields:
 %       ARIMA     The ARMA recursion runs on the differenced series xd
-%                 with future innovations set to zero. The forecast error
+%                 with future innovations set to zero; an exact-ML model
+%                 (the default of tsFitArima) is instead forecast from the
+%                 Kalman state of the filter run through xd, the exact
+%                 conditional mean (2.2.0, S-004). The forecast error
 %                 variance is sigma^2 cumsum(psi.^2) with the MA(inf)
 %                 psi-weights; for d > 0 the path is integrated d times
 %                 from the last observed values and psi is summed d times,
 %                 so the one-step variance is sigma^2 exactly.
 %       SARIMA    (fields arExpanded, maExpanded, diffInfo) The same on
-%                 the expanded ARMA; the path is re-integrated through
+%                 the expanded ARMA, also from the Kalman state for an
+%                 exact-ML model; the path is re-integrated through
 %                 Delta(B) = (1-B)^d (1-B^s)^D from the observed tail, and
 %                 the variance uses Psi(B) = psi(B) / Delta(B).
 %       gaps      (field obs not all true; d = D = 0) The missing-data
@@ -32,16 +36,17 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     Bootstrap the interval is instead the empirical alpha/2 and
 %     1 - alpha/2 quantile of yhat + err_k, err_k = sum_j Psi_(j+1) e*_(k-j),
 %     over NBoot draws e* with replacement from the centred finite model
-%     residuals; it captures skewed or heavy-tailed innovations. se stays
-%     the Gaussian psi-weight standard error. Base MATLAB only.
+%     residuals, without the leading residuals a CSS or Yule-Walker fit
+%     fixes at zero; it captures skewed or heavy-tailed innovations. se
+%     stays the Gaussian psi-weight standard error. Base MATLAB only.
 %
 %   INPUTS
 %     model  (1,1) struct   -   From tsFitArima, tsFitAR, tsFitMA,
 %                               tsFitARMA, tsAutoArima or tsFitSarima.
 %     h      (1,1) double   -   Forecast horizon in samples, a positive
 %                               integer.
-%     alpha  (1,1) double   -   Significance of the interval, coverage
-%                               1 - alpha; [] or omitted: 0.05.
+%     alpha  (1,1) double   -   Significance of the interval, in (0, 1),
+%                               coverage 1 - alpha; [] or omitted: 0.05.
 %
 %   OPTIONS
 %     Bootstrap  (1,1) logical  [false]  Residual-bootstrap interval
@@ -49,9 +54,10 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %                                        for gap-fitted models.
 %     NBoot      (1,1) double   [2000]   Bootstrap replications, >= 100;
 %                                        rounded.
-%     Seed       (1,1) double   []       rng seed for the bootstrap; the
-%                                        global state is restored after.
-%                                        [] draws from the global stream.
+%     Seed       (1,1) double   [[]]     rng seed for the bootstrap (any
+%                                        value rng accepts); the global
+%                                        state is restored after. [] draws
+%                                        from the global stream.
 %
 %   OUTPUTS
 %     yhat  (h,1) double   -   Point forecasts, original scale.
@@ -66,7 +72,8 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     fed its scaled standardised innovations into the MA recursion, off
 %     by 0.15 % at theta = 0.99 and n = 100), and the bootstrap pool of a
 %     CSS model leaves out the residuals CSS fixes at zero.
-%     TestSigtoolsEquivalence lists these as departures. The sigtools HANDOFF (section 3) records: the seasonal path
+%     TestSigtoolsEquivalence lists these as departures. The sigtools
+%     HANDOFF (section 3) records: the seasonal path
 %     against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and
 %     (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se
 %     within about 0.3 % and the one-step se exactly; the bootstrap
@@ -79,9 +86,12 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     Model:
 %       timeSeriesPreparation:tsForecast:bootGaps - Bootstrap is requested
 %           for a gap-fitted model.
-%     An h that is not a positive integer scalar (validateattributes), or
-%     an alpha or option outside its domain (arguments block), is refused
-%     with a MATLAB: identifier.
+%     Input:
+%       timeSeriesPreparation:tsForecast:badAlpha - alpha is not in (0, 1)
+%           (2.3.0; before it gave complex or infinite bounds).
+%       An h that is not a positive integer scalar, an alpha that is not a
+%       numeric scalar or [], or an option outside its domain is refused
+%       by the arguments block with a MATLAB: identifier.
 %
 %   EXAMPLE
 %     % Ten steps ahead of a CSS-fitted AR(1), with 95 % Gaussian intervals.
@@ -92,7 +102,9 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     The intervals ignore the uncertainty of the estimated coefficients.
 %     The Gaussian interval assumes Gaussian innovations. The bootstrap
 %     is not available for gap-fitted models and, without Seed, draws from
-%     and advances the global random stream. alpha must be a scalar. Options
+%     and advances the global random stream. With fewer than 2 finite
+%     residuals in the pool the bootstrap interval is [yhat, yhat], of
+%     zero width, without a warning. alpha must be a scalar. Options
 %     passed as one struct (inputParser's StructExpand) are no longer
 %     accepted; pass name-value pairs.
 %
@@ -108,18 +120,17 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsIntegrate, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
-        h
-        alpha {mustBeScalarOrEmpty, mustBeNumeric} = 0.05
+        h (1,1) {mustBeNumeric, mustBeInteger, mustBePositive}
+        alpha {mustBeScalarOrEmpty, mustBeNumeric, mustBeOpenUnitInterval} = 0.05
         options.Bootstrap (1,1) {mustBeNumericOrLogical} = false
         options.NBoot (1,1) {mustBeGreaterThanOrEqual(options.NBoot, 100)} = 2000
         options.Seed {mustBeScalarOrEmpty} = []
     end
     if isempty(alpha), alpha = 0.05; end
-    validateattributes(h, {'numeric'}, {'scalar','integer','positive'});
 
     doBoot = logical(options.Bootstrap);
     nBoot  = round(options.NBoot);
@@ -131,21 +142,16 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
     if isSeasonal
         seasonalGaps = isfield(model,'obs') && ~all(model.obs);
         if seasonalGaps
-            if doBoot
-                error('timeSeriesPreparation:tsForecast:bootGaps', ...
-                    'Bootstrap intervals are not available for gap-fitted models.');
-            end
+            local_refuseBootstrapWithGaps(doBoot);
             [yhat, se] = local_forecastSarimaKF(model, h);   % d=D=0 guaranteed
-            z  = local_norminv(1 - alpha/2);
-            lo = yhat - z.*se;  hi = yhat + z.*se;
+            [lo, hi] = local_gaussInterval(yhat, se, alpha);
             return;
         end
-        [yhat, se, Psi, s2] = local_forecastSarima(model, h);
+        [yhat, se, psiOrig] = local_forecastSarima(model, h);
         if doBoot
-            [lo, hi] = local_bootInterval(yhat, Psi, local_pool(model), alpha, nBoot, seed);
+            [lo, hi] = local_bootInterval(yhat, psiOrig, local_pool(model), alpha, nBoot, seed);
         else
-            z  = local_norminv(1 - alpha/2);
-            lo = yhat - z.*se;  hi = yhat + z.*se;
+            [lo, hi] = local_gaussInterval(yhat, se, alpha);
         end
         return;
     end
@@ -156,13 +162,9 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
     % ---- gap-aware path: forecast from the Kalman state ----------------
     hasGaps = isfield(model,'obs') && ~all(model.obs);
     if hasGaps
-        if doBoot
-            error('timeSeriesPreparation:tsForecast:bootGaps', ...
-                'Bootstrap intervals are not available for gap-fitted models.');
-        end
+        local_refuseBootstrapWithGaps(doBoot);
         [yhat, se] = local_forecastKF(model, h);
-        z  = local_norminv(1 - alpha/2);
-        lo = yhat - z.*se;  hi = yhat + z.*se;
+        [lo, hi] = local_gaussInterval(yhat, se, alpha);
         return;
     end
 
@@ -172,50 +174,48 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
     y = w - mu;
 
     % ---- point forecasts on the working (differenced) scale ------------
-    yext = [y; zeros(h,1)];
-    eext = [e; zeros(h,1)];
-    fw   = zeros(h,1);
-    for s = 1:h
-        t = n + s;
-        pr = 0;
-        for i = 1:p, pr = pr + ar(i)*yext(t-i); end
-        for j = 1:q, pr = pr + ma(j)*eext(t-j); end
-        yext(t) = pr;                % E[future innovation] = 0
-        eext(t) = 0;
-        fw(s)   = pr + mu;
-    end
-    if isExactModel(model)            % S-004: the Kalman state, not the scaled standardised innovations
+    if local_isExactModel(model)
+        % The Kalman state of the fit, not the scaled standardised
+        % innovations of resid (S-004).
         fw = local_kfPoint(ar, ma, y, h) + mu;
+    else
+        yext = [y; zeros(h,1)];
+        eext = [e; zeros(h,1)];
+        fw   = zeros(h,1);
+        for step = 1:h
+            t = n + step;
+            pr = 0;
+            for i = 1:p, pr = pr + ar(i)*yext(t-i); end
+            for j = 1:q, pr = pr + ma(j)*eext(t-j); end
+            yext(t) = pr;                % E[future innovation] = 0
+            eext(t) = 0;
+            fw(step) = pr + mu;
+        end
     end
 
     % ---- MA(inf) psi-weights and working-scale error variance ----------
-    psi  = local_psiWeights(ar, ma, h-1);      % psi(1)=1,...
-    varW = s2 * cumsum(psi.^2);
+    psiWork = local_psiWeights(ar, ma, h-1);   % psi(1)=1,...
+    varW = s2 * cumsum(psiWork.^2);
 
     % ---- integrate back to original scale (if differenced) -------------
     if d == 0
         yhat = fw;
         varO = varW;
-        Psi  = psi;                            % original-scale psi-weights
+        psiOrig = psiWork;                     % original-scale psi-weights
     else
-        [yhat, varO] = local_integrate(fw, varW, model.x(:), d, s2, psi);
-        ipsi = psi;                            % original-scale = d-fold cumsum
-        for i = 1:d, ipsi = cumsum(ipsi); end
-        Psi = ipsi(1:h);
+        [yhat, varO, psiOrig] = local_integrate(fw, model.x(:), d, s2, psiWork);
     end
 
     se = sqrt(varO);
     if doBoot
-        [lo, hi] = local_bootInterval(yhat, Psi, local_pool(model), alpha, nBoot, seed);
+        [lo, hi] = local_bootInterval(yhat, psiOrig, local_pool(model), alpha, nBoot, seed);
     else
-        z  = local_norminv(1 - alpha/2);
-        lo = yhat - z.*se;
-        hi = yhat + z.*se;
+        [lo, hi] = local_gaussInterval(yhat, se, alpha);
     end
 end
 
 % ======================================================================
-function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
+function [yhat, se, psiOrig] = local_forecastSarima(model, h)
 %   Forecast a multiplicative seasonal ARIMA model.
 %
 %   Strategy
@@ -224,13 +224,13 @@ function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
 %      arExpanded = 1 - a1 B - ...  and  maExpanded = 1 + b1 B + ...
 %      acting on the working series w = model.xd (already (1-B)^d and
 %      (1-B^s)^D differenced). Point-forecast w recursively with future
-%      innovations set to zero.
+%      innovations set to zero (an exact-ML model: from its Kalman state).
 %   2. Re-integrate the forecast path through the combined differencing
 %      operator Delta(B) = (1-B)^d (1-B^s)^D, i.e.
 %         x_t = w_t + sum_i gc_i x_{t-i},   gc = -Delta(2:end),
 %      seeded with the observed tail of model.x.
 %   3. Forecast-error variance: original-scale psi-weights
-%      Psi(B) = psiExpanded(B) / Delta(B), var = sigma^2 * cumsum(Psi.^2),
+%      psiOrig(B) = psiExpanded(B) / Delta(B), var = sigma^2 cumsum(psiOrig.^2),
 %      so the one-step variance equals sigma^2 exactly.
     arc =  model.arExpanded(2:end);  arc = arc(:);   % x_t = sum arc_i x_{t-i}+..
     arc = -arc;                                      % arExpanded is 1 - a1 B..
@@ -243,20 +243,21 @@ function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
     Pd = numel(arc); Qd = numel(mac);
 
     % ---- point forecast on the working (differenced) scale -------------
-    wext = [w; zeros(h,1)];
-    eext = [e; zeros(h,1)];
-    fw   = zeros(h,1);
-    for st = 1:h
-        t  = n + st;
-        pr = 0;
-        for i = 1:Pd, pr = pr + arc(i)*wext(t-i); end
-        for j = 1:Qd, pr = pr + mac(j)*eext(t-j); end
-        wext(t) = pr;                 % E[future innovation] = 0
-        eext(t) = 0;
-        fw(st)  = pr + mu;            % working-scale forecast (mean restored)
-    end
-    if isExactModel(model)            % S-004: the Kalman state of the expanded ARMA
+    if local_isExactModel(model)            % the Kalman state of the expanded ARMA (S-004)
         fw = local_kfPoint(arc, mac, w, h) + mu;
+    else
+        wext = [w; zeros(h,1)];
+        eext = [e; zeros(h,1)];
+        fw   = zeros(h,1);
+        for step = 1:h
+            t  = n + step;
+            pr = 0;
+            for i = 1:Pd, pr = pr + arc(i)*wext(t-i); end
+            for j = 1:Qd, pr = pr + mac(j)*eext(t-j); end
+            wext(t) = pr;                 % E[future innovation] = 0
+            eext(t) = 0;
+            fw(step) = pr + mu;           % working-scale forecast (mean restored)
+        end
     end
 
     % ---- combined differencing operator Delta(B) ----------------------
@@ -277,9 +278,9 @@ function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
         xhist = model.x(:);
         xbuf  = [xhist; zeros(h,1)];
         base  = numel(xhist);
-        for st = 1:h
-            t   = base + st;
-            acc = fw(st);
+        for step = 1:h
+            t   = base + step;
+            acc = fw(step);
             for i = 1:gd, acc = acc + gc(i)*xbuf(t-i); end
             xbuf(t) = acc;
         end
@@ -287,18 +288,18 @@ function [yhat, se, Psi, s2] = local_forecastSarima(model, h)
     end
 
     % ---- forecast-error variance via original-scale psi-weights --------
-    psiW = local_psiWeights(arc, mac, h-1);   % expanded-ARMA psi, psi(1)=1
-    Psi  = zeros(h,1);
+    psiWork = local_psiWeights(arc, mac, h-1);   % expanded-ARMA psi, psi(1)=1
+    psiOrig = zeros(h,1);
     for k = 1:h
-        v = psiW(k);
-        for i = 1:min(gd, k-1), v = v + gc(i)*Psi(k-i); end
-        Psi(k) = v;
+        v = psiWork(k);
+        for i = 1:min(gd, k-1), v = v + gc(i)*psiOrig(k-i); end
+        psiOrig(k) = v;
     end
-    se = sqrt(s2 * cumsum(Psi.^2));
+    se = sqrt(s2 * cumsum(psiOrig.^2));
 end
 
 % ======================================================================
-function tf = isExactModel(model)
+function tf = local_isExactModel(model)
 %   True for an exact-ML fit, whose resid are scaled standardised
 %   innovations v_t sqrt(s2/F_t) and not the e_t of the MA recursion.
     tf = isfield(model, 'method') && strcmpi(model.method, 'exact');
@@ -308,68 +309,60 @@ function f = local_kfPoint(ar, ma, y, h)
 %   Point forecasts of the zero-mean ARMA(ar, ma) from the Kalman state after
 %   filtering the complete working series y (S-004): the exact conditional
 %   mean given the finite history.
-    ar = ar(:); ma = ma(:);
-    p = numel(ar); q = numel(ma); r = max(p, q+1);
-    phi = zeros(r,1); phi(1:p) = ar;
-    R   = zeros(r,1); R(1) = 1; R(2:1+q) = ma;
-    T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
-    RR = R*R';
-    P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);
-    a = zeros(r,1);
-    for t = 1:numel(y)
-        F = P(1,1);
-        v = y(t) - a(1);
-        K = (T*P(:,1)) / F;
-        a = T*a + K*v;
-        P = T*P*T' + RR - (K*F)*K';
-        P = 0.5*(P + P');
-    end
+    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(ar, ma);
+    a = timeSeriesPreparation.internal.kalmanFilter(T, RR, y, true(numel(y), 1));
     f = zeros(h,1);
-    for s = 1:h
-        f(s) = a(1);
+    for step = 1:h
+        f(step) = a(1);
         a = T*a;
     end
 end
 
 function r = local_pool(model)
-%   Residuals for the bootstrap pool: the leading residuals that CSS sets to
-%   zero by construction are no innovations and are left out (N-016).
+%   Residuals for the bootstrap pool: the leading residuals that CSS (and
+%   Yule-Walker, 2.3.0) set to zero by construction are no innovations
+%   and are left out (N-016).
     r = model.resid(:);
-    c = local_condition(model);
+    c = timeSeriesPreparation.internal.nConditioned(model);
     r(1:min(c, numel(r))) = NaN;
 end
 
-function c = local_condition(model)
-%   Leading CSS residuals fixed at zero; 0 for exact ML.
-    c = 0;
-    if ~isfield(model, 'method') || ~strcmpi(model.method, 'css'), return; end
-    if isfield(model, 'condition')
-        c = model.condition;
-    elseif isfield(model, 'arExpanded')
-        c = max(numel(model.arExpanded), numel(model.maExpanded)) - 1;
-    else
-        c = max(model.p, model.q);
+function local_refuseBootstrapWithGaps(doBoot)
+%   The bootstrap needs a complete residual series; gap-fitted models
+%   have none.
+    if doBoot
+        error('timeSeriesPreparation:tsForecast:bootGaps', ...
+            ['Bootstrap intervals are not available for gap-fitted models; ', ...
+             'use the Gaussian interval (Bootstrap = false).']);
     end
 end
 
-function [lo, hi] = local_bootInterval(yhat, Psi, resid, alpha, nBoot, seed)
+function [lo, hi] = local_gaussInterval(yhat, se, alpha)
+%   Gaussian (1 - alpha) interval yhat -/+ z se, z the 1 - alpha/2 quantile.
+    z  = timeSeriesPreparation.internal.normInv(1 - alpha/2);
+    lo = yhat - z.*se;
+    hi = yhat + z.*se;
+end
+
+function [lo, hi] = local_bootInterval(yhat, psiOrig, resid, alpha, nBoot, seed)
 %   Residual-bootstrap prediction interval. The h-step forecast error is the
-%   MA(inf) combination  err_k = sum_{j=0}^{k-1} Psi_{j+1} * e*_{k-j}, where
-%   e* are draws (with replacement) from the centred model residuals. The
-%   empirical alpha/2 and 1-alpha/2 quantiles of yhat+err define [lo,hi].
-%   Captures non-Gaussian innovation shape (skew, heavy tails).
+%   MA(inf) combination  err_k = sum_{j=0}^{k-1} psiOrig_{j+1} * e*_{k-j},
+%   where e* are draws (with replacement) from the centred model residuals.
+%   The empirical alpha/2 and 1-alpha/2 quantiles of yhat+err define
+%   [lo,hi]. Captures non-Gaussian innovation shape (skew, heavy tails).
+%   With fewer than 2 finite residuals there is nothing to resample and
+%   the interval is [yhat, yhat] (zero width; see LIMITATIONS).
     h = numel(yhat);
-    Psi = Psi(:);
+    psiOrig = psiOrig(:);
     r = resid(:);
     r = r(isfinite(r));
     r = r - mean(r);                          % centre so the interval is unbiased
     if numel(r) < 2
-        % degenerate: fall back to a symmetric zero-width interval at yhat
         lo = yhat; hi = yhat; return;
     end
 
     if ~isempty(seed)
-        rs = rng; cleaner = onCleanup(@() rng(rs)); %#ok<NASGU>
+        rngState = rng; restoreRng = onCleanup(@() rng(rngState)); %#ok<NASGU>
         rng(seed);
     end
 
@@ -377,11 +370,9 @@ function [lo, hi] = local_bootInterval(yhat, Psi, resid, alpha, nBoot, seed)
     errs = zeros(nBoot, h);
     for b = 1:nBoot
         estar = r(randi(nR, h, 1));           % h future innovation draws
-        acc = 0;
         for k = 1:h
-            % err_k = sum_{j=0}^{k-1} Psi(j+1) * estar(k-j)
-            acc = Psi(1:k)' * estar(k:-1:1);
-            errs(b, k) = acc;
+            % err_k = sum_{j=0}^{k-1} psiOrig(j+1) * estar(k-j)
+            errs(b, k) = psiOrig(1:k)' * estar(k:-1:1);
         end
     end
 
@@ -411,43 +402,8 @@ function [yhat, se] = local_forecastSarimaKF(model, h)
 %   the end of the observed history, then projects the state forward.
     arc = -model.arExpanded(2:end); arc = arc(:);
     mac =  model.maExpanded(2:end); mac = mac(:);
-    mu  = model.mu; s2 = model.sigma2;
-    y   = model.xd(:) - mu;               % xd == x (d=D=0) with mean removed
-    obs = model.obs(:);
-    n   = numel(y);
-
-    pe = numel(arc); qe = numel(mac);
-    r  = max(pe, qe+1);
-    phi = zeros(r,1); phi(1:pe) = arc;
-    Rv  = zeros(r,1); Rv(1) = 1; Rv(2:1+qe) = mac;
-    T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
-    RR = Rv*Rv';
-
-    P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);               % in units of s2
-    a = zeros(r,1);
-    for t = 1:n
-        if obs(t)
-            F = P(1,1);
-            v = y(t) - a(1);
-            K = (T*P(:,1)) / F;
-            a = T*a + K*v;
-            P = T*P*T' + RR - (K*F)*K';
-        else
-            a = T*a;
-            P = T*P*T' + RR;
-        end
-        P = 0.5*(P + P');
-    end
-
-    yhat = zeros(h,1); vv = zeros(h,1);
-    for st = 1:h
-        yhat(st) = a(1) + mu;
-        vv(st)   = s2 * P(1,1);
-        a = T*a;
-        P = T*P*T' + RR;
-        P = 0.5*(P + P');
-    end
-    se = sqrt(vv);
+    y   = model.xd(:) - model.mu;         % xd == x (d=D=0) with mean removed
+    [yhat, se] = local_projectState(arc, mac, model.mu, model.sigma2, y, model.obs(:), h);
 end
 
 % ======================================================================
@@ -455,39 +411,22 @@ function [yhat, se] = local_forecastKF(model, h)
 %   Forecast an ARMA model with missing samples by running the missing-data
 %   Kalman filter to the end of the history, then projecting the state
 %   forward. Works on the (d=0) working series; mu is added back.
-    p = model.p; q = model.q;
-    ar = model.ar(:); ma = model.ma(:); mu = model.mu; s2 = model.sigma2;
-    y  = model.xd(:) - mu;               % d=0 guaranteed when gaps present
-    obs = model.obs(:);
-    n = numel(y);
+    y = model.xd(:) - model.mu;           % d=0 guaranteed when gaps present
+    [yhat, se] = local_projectState(model.ar(:), model.ma(:), model.mu, model.sigma2, ...
+        y, model.obs(:), h);
+end
 
-    r = max(p, q+1);
-    phi = zeros(r,1); phi(1:p) = ar;
-    R   = zeros(r,1); R(1) = 1; R(2:1+q) = ma;
-    T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
-    RR = R*R';
-
-    P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);              % in units of s2
-    a = zeros(r,1);
-    for t = 1:n                          % filter through history
-        if obs(t)
-            F = P(1,1);
-            v = y(t) - a(1);
-            K = (T*P(:,1)) / F;
-            a = T*a + K*v;
-            P = T*P*T' + RR - (K*F)*K';
-        else
-            a = T*a;
-            P = T*P*T' + RR;
-        end
-        P = 0.5*(P + P');
-    end
-
+function [yhat, se] = local_projectState(arCoef, maCoef, mu, s2, y, obs, h)
+%   Filter y (missing samples: obs false) and project the state h steps:
+%   yhat = a(1) + mu, se = sqrt(s2 P(1,1)) at each step.
+    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(arCoef, maCoef);
+    % the state already holds the 1-step prediction
+    [a, P] = timeSeriesPreparation.internal.kalmanFilter(T, RR, y, obs);
     yhat = zeros(h,1); vv = zeros(h,1);
-    for s = 1:h                          % state already holds 1-step prediction
-        yhat(s) = a(1) + mu;
-        vv(s)   = s2 * P(1,1);           % forecast variance
-        a = T*a;                         % advance to next horizon
+    for step = 1:h
+        yhat(step) = a(1) + mu;
+        vv(step)   = s2 * P(1,1);         % forecast variance
+        a = T*a;                          % advance to next horizon
         P = T*P*T' + RR;
         P = 0.5*(P + P');
     end
@@ -509,14 +448,14 @@ function psi = local_psiWeights(ar, ma, H)
 end
 
 % ======================================================================
-function [yhat, varO] = local_integrate(fw, varW, lastVals, d, s2, psi)
+function [yhat, varO, psiOrig] = local_integrate(fw, xHist, d, s2, psiWork)
 %   Undo d-fold differencing on the forecast path and propagate variance.
+%   xHist is the observed series x; its last value at each differencing
+%   level 0..d-1 seeds the integration.
     H = numel(fw);
 
-    % last observed value at each differencing level 0..d-1
-    lev = lastVals;
     seeds = zeros(d,1);
-    tmp = lastVals;
+    tmp = xHist;
     for i = 1:d
         seeds(i) = tmp(end);        % level i-1 last value
         tmp = diff(tmp);
@@ -529,38 +468,21 @@ function [yhat, varO] = local_integrate(fw, varW, lastVals, d, s2, psi)
     end
     yhat = f;
 
-    % variance: integrated psi-weights are the d-fold cumulative sum of psi
-    ipsi = psi;
+    % variance: original-scale psi-weights are the d-fold cumulative sum of
+    % psiWork
+    ipsi = psiWork;
     for i = 1:d
         ipsi = cumsum(ipsi);
     end
-    ipsi = ipsi(1:H);
-    varO = s2 * cumsum(ipsi.^2);
+    psiOrig = ipsi(1:H);
+    varO = s2 * cumsum(psiOrig.^2);
 end
 
 % ======================================================================
-function z = local_norminv(pp)
-%   Standard-normal quantile (Acklam rational approximation, ~1e-9 abs err).
-    a = [-3.969683028665376e+01  2.209460984245205e+02 -2.759285104469687e+02 ...
-          1.383577518672690e+02 -3.066479806614716e+01  2.506628277459239e+00];
-    b = [-5.447609879822406e+01  1.615858368580409e+02 -1.556989798598866e+02 ...
-          6.680131188771972e+01 -1.328068155288572e+01];
-    c = [-7.784894002430293e-03 -3.223964580411365e-01 -2.400758277161838e+00 ...
-         -2.549732539343734e+00  4.374664141464968e+00  2.938163982698783e+00];
-    dd= [ 7.784695709041462e-03  3.224671290700398e-01  2.445134137142996e+00 ...
-          3.754408661907416e+00];
-    plow = 0.02425; phigh = 1 - plow;
-    if pp < plow
-        r = sqrt(-2*log(pp));
-        z = (((((c(1)*r+c(2))*r+c(3))*r+c(4))*r+c(5))*r+c(6)) / ...
-            ((((dd(1)*r+dd(2))*r+dd(3))*r+dd(4))*r+1);
-    elseif pp <= phigh
-        r = pp - 0.5; s = r*r;
-        z = (((((a(1)*s+a(2))*s+a(3))*s+a(4))*s+a(5))*s+a(6))*r / ...
-            (((((b(1)*s+b(2))*s+b(3))*s+b(4))*s+b(5))*s+1);
-    else
-        r = sqrt(-2*log(1-pp));
-        z = -(((((c(1)*r+c(2))*r+c(3))*r+c(4))*r+c(5))*r+c(6)) / ...
-             ((((dd(1)*r+dd(2))*r+dd(3))*r+dd(4))*r+1);
+function mustBeOpenUnitInterval(alpha)
+%   alpha in (0, 1), or empty (the default 0.05).
+    if ~isempty(alpha) && ~(alpha > 0 && alpha < 1)
+        error('timeSeriesPreparation:tsForecast:badAlpha', ...
+            'alpha must lie in (0, 1) (coverage 1 - alpha); got %g.', alpha);
     end
 end

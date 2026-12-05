@@ -15,7 +15,7 @@ classdef NgfTestCase < matlab.unittest.TestCase
 %     None of its own: a base class without test methods.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (TestMethodSetup)
         function hushExtrapolation(tc)

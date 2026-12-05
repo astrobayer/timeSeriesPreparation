@@ -35,9 +35,12 @@ function drv = drivers(arc, series, options)
 %     MaxGap  (1,1) double   [auto]      Widest driver spacing in s
 %                                        interpolated across; [] (auto) =
 %                                        1.5 x each driver's median step.
+%                                        A spacing, (k+1)*dt for k missing
+%                                        samples at step dt, not fill's
+%                                        MaxGapDuration k*dt.
 %
 %   OUTPUTS
-%     drv  (1,1) struct   -   Fields: t (N,1) int64, arc.t; names (1,K)
+%     drv  (1,1) struct   -   Fields: t (N,1) int64 GPS ns, arc.t; names (1,K)
 %                             string; units (1,K) string; values (N,K)
 %                             double, NaN where not covered; gap (N,K)
 %                             logical; method; maxGap (1,K) s as applied.
@@ -82,7 +85,7 @@ function drv = drivers(arc, series, options)
 %   See also timeSeriesPreparation.correlate, timeSeriesPreparation.align, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-24 10:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc

@@ -14,6 +14,9 @@ function kernel = crnKernel(preset, options)
 %       H_k   = sum_{m=-NB..NB} ( sin[pi(k-m)/Nc] / sin[pi(k-m)/Nf] )^Nc
 %       F_n   = (1/FNorm) sum_{k=-Nh..Nh} H_k cos(2 pi k n/Nf),   |n| <= Nh
 %       FNorm = sum_{i=-Nh..Nh} cos(2 pi f0 i/fs) sum_k H_k cos(2 pi k i/Nf)
+%       dF_n  = -(1/FNorm) sum_k (2 pi k/Tf)   H_k sin(2 pi k n/Nf)
+%       ddF_n = -(1/FNorm) sum_k (2 pi k/Tf)^2 H_k cos(2 pi k n/Nf),
+%               then minus its mean over n (zero DC response, 2.2.0)
 %
 %     with Nf = fs*Tf (odd), NB = B*Tf rounded, Nh = (Nf-1)/2, and the
 %     removable singularity k = m set to its limit Nf/Nc. The power Nc stands
@@ -26,6 +29,8 @@ function kernel = crnKernel(preset, options)
 %
 %     The page prints FNorm's inner cosine with n inside a sum over i, and
 %     the derivative sums over i; both are read with the index of their sum.
+%     dF and ddF are the time derivatives of the same cosine series (the
+%     page's derivative formulas, App. B), in 1/s and 1/s^2.
 %     That reading makes the response at f0 exactly 1 and reproduces the
 %     numbers above. Filtered data are R_i = sum_n F_n R_{i-n} (crnApply).
 %
@@ -41,7 +46,8 @@ function kernel = crnKernel(preset, options)
 %     "LRI" refuses: its numbers are open (V-2).
 %
 %   INPUTS
-%     preset  (1,1) string   -   "ACC", "KBR" or "LRI".
+%     preset  (1,1) string   -   "ACC" or "KBR". "LRI" is a known name
+%                                but always refuses (unverifiedPreset).
 %
 %   OPTIONS
 %     Fs  (1,1) double   [preset]   Raw data rate in Hz.
@@ -102,7 +108,7 @@ function kernel = crnKernel(preset, options)
 %   See also timeSeriesPreparation.crnApply.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-27 10:45 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         preset (1,1) string
@@ -132,7 +138,11 @@ function kernel = crnKernel(preset, options)
         p.(f) = options.(f);
     end
 
-    fs = p.Fs; Nc = p.Nc; Tf = p.Tf; B = p.B; f0 = p.F0;
+    fs = p.Fs;
+    Nc = p.Nc;
+    Tf = p.Tf;
+    B = p.B;
+    f0 = p.F0;
     Nf = round(fs * Tf);
     NB = round(B * Tf);
     Nh = (Nf - 1) / 2;
@@ -159,13 +169,20 @@ function kernel = crnKernel(preset, options)
 
     kernel = struct();
     kernel.preset = upper(preset);
-    kernel.fs = fs; kernel.Nc = Nc; kernel.Tf = Tf; kernel.B = B; kernel.f0 = f0;
-    kernel.Nf = Nf; kernel.NB = NB; kernel.Nh = Nh;
+    kernel.fs = fs;
+    kernel.Nc = Nc;
+    kernel.Tf = Tf;
+    kernel.B = B;
+    kernel.f0 = f0;
+    kernel.Nf = Nf;
+    kernel.NB = NB;
+    kernel.Nh = Nh;
     kernel.lags = k;
     kernel.F = G / FNorm;
     kernel.dF = (sin(A) * (-w .* H)) / FNorm;
     kernel.ddF = (cos(A) * (-(w .^ 2) .* H)) / FNorm;
-    kernel.ddF = kernel.ddF - mean(kernel.ddF);     % N-012: zero DC response; the tap sum was about 2e-17, not 0
+    % zero DC response: the tap sum was about 2e-17, not 0 (N-012)
+    kernel.ddF = kernel.ddF - mean(kernel.ddF);
     kernel.FNorm = FNorm;
     kernel.dcGain = sum(kernel.F);
     kernel.gainAtF0 = sum(kernel.F .* cos(2 * pi * f0 * k / fs));

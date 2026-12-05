@@ -30,13 +30,13 @@ th { background: #f0f0f0; }
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>x</code></td><td>N,M</td><td><code>double</code></td><td>&mdash;</td><td>- Samples in rows; NaN marks a missing sample.</td></tr>
+<tr><td><code>x</code></td><td>n,nCol</td><td><code>double</code></td><td>&mdash;</td><td>- Samples in rows, one series per column; NaN marks a missing sample.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>b</code></td><td>1,M</td><td><code>double</code></td><td>&mdash;</td><td>samples Block length per column, not rounded; callers round it up.</td></tr>
-<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- mhat, M (1,M) double: the lags of steps 2 and 3; mmax, kn (1,1) double.</td></tr>
+<tr><td><code>b</code></td><td>1,nCol</td><td><code>double</code></td><td>&mdash;</td><td>samples Block length per column, not rounded; callers round it up.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- mhat, M (1,nCol) double: the lags of steps 2 and 3 per column; mmax, kn (1,1) double.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>A NumPy transcription of these steps equals recombinator 0.0.6.1 (a port of Patton&#x27;s code) to 3e-14 relative on six AR(1) series (phi -0.6 to 0.99, n 500 to 20000), measured 2026-09-23. That port returns mhat 0-based in the no-window branch of step 2; this function returns the lag, as Patton&#x27;s MATLAB find does. tests/oracles/block_length_pw.json pins the numbers.</p>
@@ -55,6 +55,6 @@ b = timeSeriesPreparation.internal.blockLength(x);</code></pre>
 <p>Politis, D. N., White, H. (2004). Automatic block-length selection for the dependent bootstrap. Econometric Reviews 23(1), 53-70, doi:10.1081/ETC-120028836. Patton, A., Politis, D. N., White, H. (2009). Correction to &quot;Automatic block-length selection for the dependent bootstrap&quot;. Econometric Reviews 28(4), 372-375, doi:10.1080/07474930802459016. Politis, D. N. (2003). Adaptive bandwidth choice. J. Nonparametric Statistics 15(4-5), 517-533 (the rule of step 2).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.bootstrap</code>, <code>timeSeriesPreparation.crossval</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+internal/blockLength.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/blockLength.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

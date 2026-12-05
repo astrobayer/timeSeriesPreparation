@@ -24,9 +24,9 @@ th { background: #f0f0f0; }
 <p>Events of the template bank in a 3-axis residual, one mask per class.</p>
 <h2>Syntax</h2>
 <pre><code>[events, info] = timeSeriesPreparation.qc.detectTemplates(r, Epoch = t, Satellite = &quot;D&quot;)
-[events, info] = timeSeriesPreparation.qc.detectTemplates(r, Epoch = t, Satellite = &quot;C&quot;, Priors = thr, Threshold = 8)</code></pre>
+[events, info] = timeSeriesPreparation.qc.detectTemplates(r, Epoch = t, Satellite = &quot;C&quot;, Bank = bank, Priors = thr, Threshold = 8, PriorWindow_s = 5)</code></pre>
 <h2>Description</h2>
-<p>The labelled template bank of QC (CONCEPT 6.1 row 2, X-17; owner decisions 2026-09-26). The residual is high-passed as the bank was measured, r minus its 301-s moving median; NaN and Inf samples count as 0 and a window touching one is not evaluated. For each class of the bank and the given satellite, a 3-axis matched filter with the unit-norm template h gives c(t) = sum over axes and lags of h(l) r(t + l); its robust sigma s is 1.4826 times the MAD of c over the evaluable samples. Peaks of |c/s| at or above Threshold, at least one template length apart (largest first), each claim their neighbourhood; the positive ones are events (a negative peak, the inverted shape, is none, but blocks its sidelobes, which reach 15 to 26 sigma for a median event) of class &quot;impulse&quot;, axis &quot;all&quot;: amplitude (c/g) hp, the event&#x27;s size at the template&#x27;s largest sample hp (signed, m/s^2; g = the filter output of the template itself, so c/g = 1 is the bank&#x27;s median event), sigma (s/g) |hp|. An event whose peak (lag 0, the THR1B record the bank is stacked on) lies within PriorWindow_s of a prior&#x27;s tStart takes its source and confidence 1; the others are &quot;unassigned&quot; with confidence erf(score/sqrt(2)). Each class has a mask over its template&#x27;s support (the lags where the template reaches 5 % of its peak) around every event; run adds it as layer &quot;tpl&quot; + the class name capitalised.</p>
+<p>The labelled template bank of QC (docs/CONCEPT.md 6.1 row 2). The residual is high-passed as the bank was measured: r minus its moving median over 301 samples (301 s at the bank&#x27;s 1 Hz); NaN and Inf samples count as 0 and a window touching one is not evaluated. For each template class of the bank and the given satellite, a 3-axis matched filter with the unit-norm template h gives the filter output filterOut(t) = sum over axes and lags of h(l) r(t + l); its robust sigma s is 1.4826 times the MAD of filterOut over the evaluable samples. Peaks of |filterOut/s| at or above Threshold, at least one template length apart (largest first), each claim their neighbourhood; the positive ones are events (a negative peak, the inverted shape, is none, but blocks its sidelobes, which reach 15 to 26 sigma for a median event) of event class &quot;impulse&quot;, axis &quot;all&quot;: amplitude (filterOut/g) hp, the event&#x27;s size at the template&#x27;s largest sample hp (signed, m/s^2; g = the filter output of the template itself, so filterOut/g = 1 is the bank&#x27;s median event), sigma (s/g) |hp|. An event whose peak (lag 0, the THR1B record the bank is stacked on) lies within PriorWindow_s of a prior&#x27;s tStart takes its source and confidence 1; the others are &quot;unassigned&quot; with confidence erf(score/sqrt(2)). Each template class has a mask over its template&#x27;s support (the lags where the template reaches 5 % of its peak) around every event; run adds it as layer &quot;tpl&quot; + the class name capitalised. &quot;Template class&quot; (the bank&#x27;s &quot;thruster&quot;) is not the event class of qc.eventTable (&quot;impulse&quot;): every event here is an &quot;impulse&quot;. The bank&#x27;s lags are samples of 1 s, so the epochs must be 1 Hz; a median spacing other than 1 s gives a warning (notOneHertz), since the high-pass and the template would then have the wrong duration. A template class whose s is 0 or undefined (more than half of the filter output equal, or nothing evaluable) has NaN scores and no event; the function warns (zeroScale).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -35,29 +35,35 @@ th { background: #f0f0f0; }
 <h2>Options</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>Epoch</code></td><td>K,1</td><td><code>datetime</code></td><td>&mdash;</td><td>Sample epochs, UTC; required.</td></tr>
-<tr><td><code>Satellite</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>&quot;&quot; Satellite of the bank (&quot;C&quot;, &quot;D&quot;); required.</td></tr>
+<tr><td><code>Epoch</code></td><td>K,1</td><td><code>datetime</code></td><td>required</td><td>Sample epochs, UTC datetime, 1 Hz; no default. From an Arc: Epoch = timeSeriesPreparation.gpsnsToUtc(arc.t).</td></tr>
+<tr><td><code>Satellite</code></td><td>1,1</td><td><code>string</code></td><td>required</td><td>Satellite of the bank (&quot;C&quot;, &quot;D&quot;); no default.</td></tr>
 <tr><td><code>Bank</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>A template bank; [] = qc.templateBank().</td></tr>
 <tr><td><code>Threshold</code></td><td>1,1</td><td><code>double</code></td><td>8</td><td>Score threshold, robust sigma.</td></tr>
-<tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>qc.eventTable rows (THR1B firings) to assign.</td></tr>
+<tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>qc.eventTable rows (THR1B firings) to assign; [] = none.</td></tr>
 <tr><td><code>PriorWindow_s</code></td><td>1,1</td><td><code>double</code></td><td>5</td><td>Assignment window, s.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>events</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>- qc.eventTable rows of class &quot;impulse&quot;, sorted by tStart; tStart and tEnd span the template support around the peak.</td></tr>
-<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: classes (1,C) string; layers (1,C) string, the layer names; eventClass (N,1) string, the class of each event; satellite; per class a struct with score (K,1), mask (K,1) logical, sigma (the filter&#x27;s robust sigma), gain, peak (hp, m/s^2), support (1,2) s and nDetected; provenance.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: templateClasses (1,C) string, the template classes of the bank; layers (1,C) string, the layer names; templateClassOfEvent (N,1) string, the template class of each event (rows of events); satellite; perClass, a struct with one field per template class, each a struct with score (K,1), mask (K,1) logical, noiseSigma (the filter&#x27;s robust sigma s), sigma (same value, deprecated in 2.3.0, removed in 3.0.0), gain, peak (hp, m/s^2), support (1,2) s and nDetected; provenance. Deprecated in 2.3.0, removed in 3.0.0: classes (= templateClasses), eventClass (= templateClassOfEvent), and the per-class structs as top-level fields info.(class) (= info.perClass.(class)), which a class named like a fixed field would overwrite.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>For white noise the score is standard normal away from gaps, so a threshold of 8 gives about 1e-15 false peaks per sample. A planted median-size thruster event in noise of 1.5e-10 m/s^2 scores about 310, its matched-filter SNR |h|/sigma = 314 (numerics review of 2.1.0: 312.7 measured; 2.1.0 said about 100).</p>
+<p>For white noise the score is standard normal away from gaps, so a threshold of 8 gives about 1e-15 false peaks per sample. A planted median-size thruster event in noise of 1.5e-10 m/s^2 scores about 310, its matched-filter SNR |h|/sigma = 314 (312.7 measured).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:detectTemplates:inputShape</code></td><td>Input</td><td>r is not K x 3, or Epoch is not K x 1.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectTemplates:inputEpoch</code></td><td>Input</td><td>Epoch is missing, not a datetime or not UTC.</td></tr>
-<tr><td><code>timeSeriesPreparation:detectTemplates:unknownSatellite</code></td><td>Input</td><td>the bank has no template for Satellite.</td></tr>
+<tr><td><code>timeSeriesPreparation:detectTemplates:unknownSatellite</code></td><td>Input</td><td>Satellite is missing, or the bank has no template for it.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectTemplates:inputRange</code></td><td>Input</td><td>Threshold or PriorWindow_s is not positive.</td></tr>
 <tr><td><code>timeSeriesPreparation:detectTemplates:inputPriors</code></td><td>Input</td><td>Priors is not a qc.eventTable.</td></tr>
+</table>
+<h2>Warnings</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:detectTemplates:notOneHertz</code></td><td>Data</td><td>the median spacing of Epoch is not 1 s, the bank&#x27;s sampling.</td></tr>
+<tr><td><code>timeSeriesPreparation:detectTemplates:zeroScale</code></td><td>Data</td><td>the robust scale of a template class&#x27;s filter output is 0 or undefined; its scores are NaN and it yields no event.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A median thruster event planted in white noise is found at its epoch.</p>
@@ -67,11 +73,11 @@ r(1440:1560, :) = r(1440:1560, :) + b.thruster.D;
 t = datetime(2020, 1, 4, &quot;TimeZone&quot;, &quot;UTC&quot;) + seconds((0:2999)&#x27;);
 events = timeSeriesPreparation.qc.detectTemplates(r, Epoch = t, Satellite = &quot;D&quot;);</code></pre>
 <h2>Limitations</h2>
-<p>1 Hz epochs are assumed (the bank&#x27;s lags are samples of 1 s). One class so far, thruster; the x column is 0 on C (HANDOVER X-17).</p>
+<p>1 Hz epochs are required (the bank&#x27;s lags are samples of 1 s); other spacings are warned about, not resampled. One template class so far, thruster; the x column is 0 on C (qc.templateBank).</p>
 <h2>References</h2>
-<p>Turin, G. L. (1960). An introduction to matched filters. IRE Trans. Inf. Theory 6, 311-329. HANDOVER X-17 (scan PR #62); docs/CONCEPT.md 6.1 row 2.</p>
+<p>Turin, G. L. (1960). An introduction to matched filters. IRE Trans. Inf. Theory 6, 311-329. docs/CONCEPT.md 6.1 row 2.</p>
 <h2>See also</h2>
-<p><code>timeSeriesPreparation.qc.templateBank</code>, <code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.run</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+qc/detectTemplates.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>timeSeriesPreparation.qc.templateBank</code>, <code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.run</code>, <code>timeSeriesPreparation.gpsnsToUtc</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+qc/detectTemplates.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -10,8 +10,10 @@ function tsModelDisp(model)
 %     coefficient (mu, AR, MA and, for SARIMA, SAR, SMA) with its standard
 %     error, sigma^2, the log-likelihood with n and k, the observed count
 %     when samples are missing, AIC and BIC, and a Ljung-Box test of the
-%     residuals at L = min(20, max(1, floor(n/4))) lags with nParam =
-%     p + q (+ P + Q). Standard errors are shown only when the model
+%     residuals at maxLag = min(20, max(1, floor(n/4))) lags with nParam =
+%     p + q (+ P + Q). That default uses model.n, the length of the
+%     differenced series; tsCheckResiduals' default uses the observed
+%     count instead, so the two can differ for a gapped series. Standard errors are shown only when the model
 %     carries a field stdErr; tsFitSarima fits do not compute them, so the
 %     column reads '-'. Base MATLAB only.
 %
@@ -50,7 +52,7 @@ function tsModelDisp(model)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsForecast.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
@@ -99,11 +101,11 @@ function tsModelDisp(model)
     end
     fprintf('  AIC  = %.4f   BIC = %.4f\n', model.aic, model.bic);
 
-    nLag = min(20, max(1, floor(model.n/4)));
+    maxLag = min(20, max(1, floor(model.n/4)));
     nParam = model.p + model.q;
     if isSeasonal, nParam = nParam + model.P + model.Q; end
-    [Q, pv] = timeSeriesPreparation.tsmodels.tsLjungBox(model.resid, nLag, nParam);
-    fprintf('  Ljung-Box(%d): Q = %.3f, p = %.4f\n\n', nLag, Q, pv);
+    [lbQ, lbP] = timeSeriesPreparation.tsmodels.tsLjungBox(model.resid, maxLag, nParam);
+    fprintf('  Ljung-Box(%d): Q = %.3f, p = %.4f\n\n', maxLag, lbQ, lbP);
 end
 
 function v = local_se(se, i)

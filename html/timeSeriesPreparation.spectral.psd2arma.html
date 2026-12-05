@@ -24,9 +24,11 @@ th { background: #f0f0f0; }
 <p>Fit a discrete-time ARMA (IIR) process to a target PSD or ASD.</p>
 <h2>Syntax</h2>
 <pre><code>[b, a] = timeSeriesPreparation.spectral.psd2arma(f, S, Fs)
-[b, a, results] = timeSeriesPreparation.spectral.psd2arma(f, S, Fs, Order = [8 8], InputType = &quot;asd&quot;)</code></pre>
+[b, a, results] = timeSeriesPreparation.spectral.psd2arma(f, S, Fs, Order = [8 8], InputType = &quot;asd&quot;)
+[b, a, results] = timeSeriesPreparation.spectral.psd2arma(f, S, Fs, Order = &quot;auto&quot;, Tol = 0.5)</code></pre>
 <h2>Description</h2>
-<p>Finds B(z)/A(z) such that x[n] = filter(b, a, w[n]), with w white of variance NoiseVariance, has the target one-sided PSD S(f) of a process sampled at Fs. The scaling is sigtools&#x27; S(f) = (2 sigma_w^2/Fs) |H(f)|^2, the same as arma2psd, so the two are inverses. Steps: 1. S is interpolated (log-log, InterpMethod) onto NFFT+1 uniform points from 0 to Fs/2, floored at 1e-12 of its peak. 2. A minimum-phase complex response with that magnitude is built by the real-cepstrum (Hilbert) method. A complex target conditions the rational fit far better than a magnitude-only one. 3. B/A is fitted with sinvfreqz (Sanathanan-Koerner, &quot;invfreqz&quot;) or sstmcb (Steiglitz-McBride on the impulse response, &quot;stmcb&quot;). 4. Optionally, poles and zeros outside the unit circle are reflected inside, and the gain is corrected in the log least-squares sense. 5. With Order &quot;auto&quot;, na = nb = 1..MaxOrder is swept. It keeps the first order within Tol dB RMS (&quot;tol&quot;) or the smallest AIC-like value (&quot;aic&quot;). Base MATLAB only. Since X-02 the function no longer draws; plotPsd2armaFit draws results (owner decision 2026-09-23, clean break; its Display option is gone). The numbers are v1.3.1&#x27;s.</p>
+<p>Finds B(z)/A(z) such that x[n] = filter(b, a, w[n]), with w white of variance NoiseVariance, has the target one-sided PSD S(f) of a process sampled at Fs. The scaling is sigtools&#x27; S(f) = (2 sigma_w^2/Fs) |H(f)|^2, the same as arma2psd, so the two are inverses. Steps: 1. S is interpolated (log-log, InterpMethod) onto NFrequencies+1 uniform points from 0 to Fs/2, floored at 1e-12 of its peak. 2. A minimum-phase complex response with that magnitude is built by the real-cepstrum (Hilbert) method, on the mirrored grid of 2*NFrequencies points (the FFT length). A complex target conditions the rational fit far better than a magnitude-only one. 3. B/A is fitted with sinvfreqz (Sanathanan-Koerner, &quot;invfreqz&quot;) or sstmcb (Steiglitz-McBride on the impulse response, &quot;stmcb&quot;). 4. Optionally, poles and zeros outside the unit circle are reflected inside, and the gain is corrected in the log least-squares sense. 5. With Order &quot;auto&quot;, na = nb = 1..MaxOrder is swept. Each order is scored by the RMS dB error of |H|^2 of the raw fit (before step 4), with a floor relative to the target&#x27;s peak, so the score does not depend on the scale of S. It keeps the first order within Tol dB RMS (&quot;tol&quot;) or the smallest AIC-like value (&quot;aic&quot;). Reflection only scales |H| and step 4 removes the mean log error, so the reported RMSErrorDb does not exceed the score (up to rounding): an order accepted by &quot;tol&quot; meets Tol in the reported metric.</p>
+<p>Sided &quot;two&quot; means the two-sided density S2(f) = S(f)/2 given on f &gt;= 0 only, as arma2psd returns it; it is doubled. Text options accept any letter case. Base MATLAB only. The function does not draw; plotPsd2armaFit draws results (owner decision 2026-09-23, X-02; the Display option is gone).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -38,34 +40,38 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>InputType</code></td><td>1,1</td><td><code>string</code></td><td>&quot;psd&quot;</td><td>&quot;psd&quot; or &quot;asd&quot;.</td></tr>
-<tr><td><code>Sided</code></td><td>1,1</td><td><code>string</code></td><td>&quot;one&quot;</td><td>&quot;one&quot; or &quot;two&quot; (two-sided S is doubled).</td></tr>
-<tr><td><code>Order</code></td><td>1,:</td><td><code>double</code></td><td>&quot;auto&quot;</td><td>[na nb], or &quot;auto&quot; for the sweep.</td></tr>
+<tr><td><code>Sided</code></td><td>1,1</td><td><code>string</code></td><td>&quot;one&quot;</td><td>&quot;one&quot; or &quot;two&quot; (two-sided level on f &gt;= 0, which is doubled).</td></tr>
+<tr><td><code>Order</code></td><td>1,2</td><td><code>double</code></td><td>&quot;auto&quot;</td><td>[na nb], AR order first, non-negative integers; or &quot;auto&quot; for the sweep.</td></tr>
 <tr><td><code>MaxOrder</code></td><td>1,1</td><td><code>double</code></td><td>30</td><td>Largest order of the sweep.</td></tr>
 <tr><td><code>OrderCriterion</code></td><td>1,1</td><td><code>string</code></td><td>&quot;tol&quot;</td><td>&quot;tol&quot; or &quot;aic&quot;.</td></tr>
 <tr><td><code>Tol</code></td><td>1,1</td><td><code>double</code></td><td>0.5</td><td>Target RMS fit error in dB (&quot;tol&quot;).</td></tr>
-<tr><td><code>NFFT</code></td><td>1,1</td><td><code>double</code></td><td>2048</td><td>Size of the uniform grid.</td></tr>
+<tr><td><code>NFrequencies</code></td><td>1,1</td><td><code>double</code></td><td>2048</td><td>Number of intervals of the uniform grid from 0 to Fs/2 (NFrequencies +1 points; the FFT length is 2*NFrequencies), as in arma2psd.</td></tr>
 <tr><td><code>InterpMethod</code></td><td>1,1</td><td><code>string</code></td><td>&quot;pchip&quot;</td><td>interp1 method of the log-log interpolation.</td></tr>
 <tr><td><code>NoiseVariance</code></td><td>1,1</td><td><code>double</code></td><td>1</td><td>Variance of the driving noise.</td></tr>
 <tr><td><code>EnforceStability</code></td><td>1,1</td><td><code>logical</code></td><td>true</td><td>Reflect unstable poles.</td></tr>
 <tr><td><code>EnforceMinPhaseZeros</code></td><td>1,1</td><td><code>logical</code></td><td>true</td><td>Reflect zeros outside the circle.</td></tr>
 <tr><td><code>Method</code></td><td>1,1</td><td><code>string</code></td><td>&quot;invfreqz&quot;</td><td>&quot;invfreqz&quot; or &quot;stmcb&quot;.</td></tr>
 <tr><td><code>MaxIter</code></td><td>1,1</td><td><code>double</code></td><td>30</td><td>Iterations of the SK or SM refinement.</td></tr>
+<tr><td><code>NFFT</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] (deprecated in 2.3.0, removed in 3.0.0) - old name of NFrequencies.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>b</code></td><td>1,nb+1</td><td><code>double</code></td><td>&mdash;</td><td>- Numerator (MA) coefficients.</td></tr>
 <tr><td><code>a</code></td><td>1,na+1</td><td><code>double</code></td><td>&mdash;</td><td>- Denominator (AR) coefficients, a(1) = 1.</td></tr>
-<tr><td><code>results</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: b, a, Fs, NoiseVariance; fGrid (NFFT+1,1) Hz; PSDtarget and PSDfit (NFFT+1,1); RMSErrorDb, MaxErrorDb; OrderInfo (na, nb, searched, rmsErrDb, aic); Poles, Zeros; IsStable, IsMinPhaseZeros.</td></tr>
+<tr><td><code>results</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: b, a, Fs, NoiseVariance; fGrid (NFrequencies+1,1) Hz; PSDtarget and PSDfit (NFrequencies+1,1); RMSErrorDb, MaxErrorDb (the achieved fit, dB); OrderInfo, always with the fields na, nb, searched, rmsErrDb (the sweep&#x27;s score of the chosen order, see step 5; NaN for a fixed Order) and aic (NaN unless OrderCriterion &quot;aic&quot;); Poles, Zeros; IsStable, IsMinPhaseZeros. The PascalCase fields keep their sigtools v1.3.1 names.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>results.RMSErrorDb and MaxErrorDb measure the achieved fit on the grid. For known ARMA targets, sinvfreqz recovers the generating filter to about 1e-15, and a smooth 4th-order low-pass is fitted to 0.0075 dB RMS (sigtools HANDOFF section 3, NumPy re-derivation). The numbers are unchanged from v1.3.1, and TestSigtoolsEquivalence holds them bit for bit.</p>
+<p>results.RMSErrorDb and MaxErrorDb measure the achieved fit on the grid. For known ARMA targets, sinvfreqz recovers the generating filter to about 1e-15, and a smooth 4th-order low-pass is fitted to 0.0075 dB RMS (sigtools HANDOFF section 3, NumPy re-derivation). The numbers are sigtools v1.3.1&#x27;s (TestSigtoolsEquivalence), except the &quot;auto&quot; order of a target whose |H|^2 falls below eps: the old absolute floor scored every order 0 dB there and kept order 1 (2.3.0).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:psd2arma:sizeMismatch</code></td><td>Input</td><td>f and S differ in length.</td></tr>
 <tr><td><code>timeSeriesPreparation:psd2arma:tooFewPoints</code></td><td>Input</td><td>fewer than 2 points lie within [0, Fs/2].</td></tr>
 <tr><td><code>timeSeriesPreparation:psd2arma:zeroPSD</code></td><td>Input</td><td>the target is identically zero.</td></tr>
+<tr><td><code>timeSeriesPreparation:psd2arma:badOption</code></td><td>Options</td><td>InputType, Sided, OrderCriterion or Method is not one of its values (case-insensitive).</td></tr>
+<tr><td><code>timeSeriesPreparation:psd2arma:badOrder</code></td><td>Options</td><td>Order is neither &quot;auto&quot; nor two non-negative integers [na nb].</td></tr>
+<tr><td><code>timeSeriesPreparation:psd2arma:aliasConflict</code></td><td>Options</td><td>NFrequencies and its deprecated alias NFFT were both given, with different values. Other options outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
 <tr><td><code>timeSeriesPreparation:psd2arma:fitDiverged</code></td><td>Fit</td><td>the fit gave non-finite coefficients.</td></tr>
 <tr><td><code>timeSeriesPreparation:psd2arma:fitFailed</code></td><td>Fit</td><td>no order up to MaxOrder could be fitted.</td></tr>
 </table>
@@ -86,6 +92,6 @@ S = 1 ./ (1 + (f/5).^2).^2;
 <p>C. K. Sanathanan, J. Koerner (1963), IEEE Trans. Autom. Control 8(1), 56-58. K. Steiglitz, L. E. McBride (1965), IEEE Trans. Autom. Control 10(4), 461-464. A. V. Oppenheim, R. W. Schafer (2010), Discrete-Time Signal Processing, 3rd ed., section 13 (real cepstrum).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.plotPsd2armaFit</code>, <code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.sinvfreqz</code>, <code>timeSeriesPreparation.spectral.sstmcb</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+spectral/psd2arma.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+spectral/psd2arma.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -3,7 +3,8 @@ function res = regressDrivers(P, Z, options)
 %
 %   SYNTAX
 %     res = timeSeriesPreparation.regressDrivers(P, Z)
-%     res = timeSeriesPreparation.regressDrivers(P, Z, Names = [], DriverNames = [], MaxVif = 10, NBoot = 1000, BlockLength = [], Seed = 0, Stage = "regressDrivers", Level = 0.6827)
+%     res = timeSeriesPreparation.regressDrivers(P, Z, ParameterNames = [], DriverNames = [], MaxVif = 10, NBoot = 1000, BlockLength = [], Seed = 0, Stage = "regressDrivers", Level = 0.6827)
+%     res = timeSeriesPreparation.regressDrivers(P, Z, Names = [])
 %
 %   DESCRIPTION
 %     The regression of CONCEPT 7: gated per-revolution parameters (a bias
@@ -33,18 +34,26 @@ function res = regressDrivers(P, Z, options)
 %                           missing (the row is dropped).
 %
 %   OPTIONS
-%     Names        (1,J) string   ["p1".."pJ"]   Parameter names.
-%     DriverNames  (1,K) string   ["z1".."zK"]   Driver names.
-%     MaxVif       (1,1) double   [10]           VIF gate, >= 1.
-%     NBoot        (1,1) double   [1000]         Bootstrap replicates,
-%                                                integer >= 2.
-%     BlockLength  (1,1) double   [auto]         Block length in rows.
-%     Seed         (1,1) double   [0]            Caller's seed.
-%     Stage        (1,1) string   ["regressDrivers"]  Stage of the seed.
-%     Level        (1,1) double   [0.6827]       Two-sided level of ci.
+%     ParameterNames  (1,J) string   ["p1".."pJ"]   Parameter names, one
+%                                                   per column of P.
+%     DriverNames     (1,K) string   ["z1".."zK"]   Driver names, one per
+%                                                   column of Z.
+%     MaxVif          (1,1) double   [10]           VIF gate, >= 1.
+%     NBoot           (1,1) double   [1000]         Bootstrap replicates,
+%                                                   integer >= 2.
+%     BlockLength     (1,1) double   [auto]         Block length in rows;
+%                                                   [] = Politis-White.
+%     Seed            (1,1) double   [0]            Caller's seed, integer
+%                                                   >= 0.
+%     Stage           (1,1) string   ["regressDrivers"]  Stage of the seed.
+%     Level           (1,1) double   [0.6827]       Two-sided level of ci.
+%     Names           (1,J) string   []             (deprecated in 2.3.0,
+%                                                   removed in 3.0.0) - old
+%                                                   name of ParameterNames.
 %
 %   OUTPUTS
-%     res  (1,1) struct   -   Fields: names (1,J), driverNames (1,K);
+%     res  (1,1) struct   -   Fields: names (1,J) the parameter names,
+%                             driverNames (1,K);
 %                             coef, sigma (K+1,J), unit of P per unit of
 %                             the driver, row 1 the intercept; ci
 %                             (2,K+1,J); vif (1,K); r2, nRows,
@@ -61,7 +70,11 @@ function res = regressDrivers(P, Z, options)
 %   ERRORS
 %     Input:
 %       timeSeriesPreparation:regressDrivers:sizeMismatch - P and Z have
-%           different rows, or Names or DriverNames the wrong length.
+%           different rows, Z has no column (no driver), or
+%           ParameterNames or DriverNames has the wrong length.
+%       timeSeriesPreparation:regressDrivers:aliasConflict -
+%           ParameterNames and its deprecated alias Names are both given
+%           and differ.
 %       timeSeriesPreparation:regressDrivers:tooFewRows - fewer than K + 2
 %           complete rows for a parameter.
 %       timeSeriesPreparation:blockLength:tooShort - BlockLength = []
@@ -86,6 +99,9 @@ function res = regressDrivers(P, Z, options)
 %     percentile interval is first-order accurate. Per-revolution
 %     averaging and gating are the caller's.
 %
+%     Changed in 2.3.0: Names renamed ParameterNames (old name kept until
+%     3.0.0).
+%
 %   REFERENCES
 %     Kutner, M. H., Nachtsheim, C. J., Neter, J., Li, W. (2005). Applied
 %     Linear Statistical Models, 5th ed. McGraw-Hill, sect. 10.5 (VIF).
@@ -95,36 +111,48 @@ function res = regressDrivers(P, Z, options)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.observability, timeSeriesPreparation.partialCorrelation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-24 11:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         P (:,:) double
         Z (:,:) double
-        options.Names (1,:) string = strings(1, 0)
+        options.ParameterNames (1,:) string = strings(1, 0)
         options.DriverNames (1,:) string = strings(1, 0)
         options.MaxVif (1,1) double {mustBeGreaterThanOrEqual(options.MaxVif, 1)} = 10
-        options.NBoot (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
+        options.NBoot (1,1) double {mustBeInteger, ...
+            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
         options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "regressDrivers"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = 0.6827
+        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
+            mustBeLessThan(options.Level, 1)} = 0.6827
+        options.Names (1,:) string = strings(1, 0)
     end
 
+    % Deprecated alias (2.3.0, removed in 3.0.0): Names -> ParameterNames.
+    if ~isempty(options.Names)
+        if ~isempty(options.ParameterNames) && ~isequal(options.Names, options.ParameterNames)
+            error("timeSeriesPreparation:regressDrivers:aliasConflict", ...
+                "ParameterNames and its deprecated alias Names differ; give ParameterNames only.");
+        end
+        options.ParameterNames = options.Names;
+    end
     [R, J] = size(P);
     K = size(Z, 2);
-    names = defaultNames(options.Names, "p", J);
+    names = defaultNames(options.ParameterNames, "p", J);
     driverNames = defaultNames(options.DriverNames, "z", K);
     if size(Z, 1) ~= R || K == 0 || numel(names) ~= J || numel(driverNames) ~= K
         error("timeSeriesPreparation:regressDrivers:sizeMismatch", ...
             "P (%d x %d) and Z (%d x %d) need the same rows and at least one driver; " + ...
-            "Names needs %d and DriverNames %d entries.", R, J, size(Z, 1), K, J, K);
+            "ParameterNames needs %d and DriverNames %d entries.", R, J, size(Z, 1), K, J, K);
     end
 
     okZ = all(isfinite(Z), 2);
     vif = ones(1, K);
     if K > 1
         C = corrcoef(Z(okZ, :));
-        if ~all(isfinite(C), "all") || rcond(C) < 1e-12
+        minRcond = 1e-12;       % below it inv(C) carries no significant digit of the VIF
+        if ~all(isfinite(C), "all") || rcond(C) < minRcond
             error("timeSeriesPreparation:regressDrivers:collinear", ...
                 "The drivers are linearly dependent (or constant) on their complete rows.");
         end

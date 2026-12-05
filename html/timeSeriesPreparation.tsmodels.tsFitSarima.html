@@ -24,17 +24,19 @@ th { background: #f0f0f0; }
 <p>Fit a seasonal ARIMA(p,d,q)(P,D,Q)_s model by CSS or exact ML.</p>
 <h2>Syntax</h2>
 <pre><code>model = timeSeriesPreparation.tsmodels.tsFitSarima(x, order, seasonal, s)
-model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 1], [1 1 0], 12, Method = &quot;exact&quot;, NStart = 5)</code></pre>
+model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 1], [1 1 0], 12, Method = &quot;exact&quot;, NStart = 5)
+model = timeSeriesPreparation.tsmodels.tsFitSarima(x, order, seasonal, s, NCondition = 30)</code></pre>
 <h2>Description</h2>
 <p>Fits the multiplicative seasonal ARIMA model phi(B) PHI(B^s) (1-B)^d (1-B^s)^D (x_t - mu) = theta(B) THETA(B^s) e_t with e_t ~ N(0, sigma^2). x is differenced d times by (1-B) and then D times by (1-B^s); the seeds are kept in diffInfo for tsForecast. The non-seasonal and seasonal operators are multiplied out into one long ARMA polynomial pair in B (arExpanded, maExpanded), which is evaluated by conditional sum of squares (&quot;css&quot;, the default: the first max(p + sP, q + sQ) residuals set to zero) or by exact Gaussian ML (&quot;exact&quot;: a Kalman filter on the companion state space of the expanded ARMA, started from the stationary covariance of the shared doubling solver timeSeriesPreparation.internal.dlyap, tolerance 1e-14, 80 doublings, Kronecker fallback; sigma^2 concentrated out).</p>
 <p>Each of the four operators is optimised in an unconstrained space: tanh maps to partial autocorrelations in (-1, 1), clamped to +/-0.999, and the Durbin-Levinson recursion gives the coefficients, so every trial operator is stationary and invertible by construction. fminsearch (TolX = TolFun = 1e-8, MaxFunEvals 2000 (p+q+P+Q+2)) runs from NStart starts: the white-noise point and NStart - 1 points perturbed by 0.3 randn; the lowest negative log-likelihood wins. AIC = 2 nll + 2 k, BIC = 2 nll + k log(nObs), with k the number of coefficients plus one for sigma^2.</p>
+<p>Defaults differ from tsFitArima on purpose (both kept from sigtools v1.3.1): here Method &quot;css&quot;, MaxIter 3000 and NStart = 3; tsFitArima has Method &quot;exact&quot;, MaxIter 2000 and four fixed starts. In the model, the season period s is model.season and model.diffInfo.s, and the differencing seeds are diffInfo.seeds (tsFitArima: x0).</p>
 <p>A seasonal order needs s &gt;= 2; with P = D = Q = 0 the period is ignored and the fit is a plain ARIMA, matching tsFitArima up to the optimiser. The exact method also accepts NaN gaps on a regular time grid: the Kalman filter only predicts there and accrues no likelihood term, which gives the exact ML estimate on the observed data. Gaps require d = D = 0. Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>x</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- Series (a row is used as a column); NaN marks a gap (exact method, d = D = 0).</td></tr>
+<tr><td><code>x</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- Series (a row is used as a column); NaN marks a gap (exact method, d = D = 0); Inf is refused.</td></tr>
 <tr><td><code>order</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Non-seasonal orders [p d q], integers &gt;= 0.</td></tr>
-<tr><td><code>seasonal</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Seasonal orders [P D Q], integers &gt;= 0.</td></tr>
+<tr><td><code>seasonal</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Seasonal orders [P D Q] (P, Q: the orders of the operators in B^s), integers &gt;= 0.</td></tr>
 <tr><td><code>s</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Seasonal period in samples, integer &gt;= 2 if any seasonal order is nonzero; otherwise max(round(s), 1) and unused.</td></tr>
 </table>
 <h2>Options</h2>
@@ -45,24 +47,26 @@ model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [1 0 1], [1 1 0], 12, Meth
 <tr><td><code>Display</code></td><td>1,1</td><td><code>string</code></td><td>&quot;off&quot;</td><td>fminsearch display: &quot;off&quot;, &quot;iter&quot;, &quot;final&quot; or &quot;notify&quot;.</td></tr>
 <tr><td><code>MaxIter</code></td><td>1,1</td><td><code>double</code></td><td>3000</td><td>fminsearch iteration cap per start, &gt; 0.</td></tr>
 <tr><td><code>NStart</code></td><td>1,1</td><td><code>double</code></td><td>3</td><td>Number of starts, &gt;= 1; rounded.</td></tr>
-<tr><td><code>Condition</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] &quot;css&quot; only: leading residuals set to zero, in [max(p+sP, q+sQ), n-2]; [] = max(p+sP, q+sQ). tsAutoSarima passes one value for the whole grid.</td></tr>
+<tr><td><code>NCondition</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] &quot;css&quot; only: number of leading residuals set to zero, in [max(p+sP, q+sQ), n-2]; [] = max(p+sP, q+sQ). tsAutoSarima passes one value for the whole grid.</td></tr>
+<tr><td><code>Condition</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] (deprecated in 2.3.0, removed in 3.0.0) Old name of NCondition.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>model</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: type (char, e.g. &#x27;SARIMA(1,0,1)(1,1,0)_12&#x27;); p, d, q, P, D, Q, season; const, mu; ar (1,p), ma (1,q), sar (1,P), sma (1,Q); arExpanded and maExpanded (1,:), the expanded polynomials 1 - ... and 1 + ... in B; sigma2; resid (n,1); logL; n, the length of the differenced series; nObs, the samples in the likelihood; condition (&quot;css&quot; only); k; aic; bic; x; xd, the differenced series; diffInfo (struct d, D, s, seeds); method (char); converged, fminsearch exit flag 1; obs (n,1) logical, exact method only. No standard errors.</td></tr>
+<tr><td><code>model</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: type (char, e.g. &#x27;SARIMA(1,0,1)(1,1,0)_12&#x27;); p, d, q, P, D, Q, season; const, mu; ar (1,p), ma (1,q), sar (1,P), sma (1,Q); arExpanded and maExpanded (1,:), the expanded polynomials 1 - ... and 1 + ... in B; sigma2; resid (n,1); logL; n, the length of the differenced series; nObs, the samples in the likelihood; condition (&quot;css&quot; only); k; aic; bic; x; xd, the differenced series; diffInfo (struct d, D, s, seeds); method (char); converged, fminsearch exit flag 1; obs (n,1) logical on the differenced series, aligned with resid, exact method only (tsFitArima&#x27;s obs is (N,1) on x). No standard errors. condition and obs exist only for their method, as in v1.3.1 (TestSigtoolsEquivalence); test them with isfield.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the reparametrisation, the CSS conditioning sample), which TestSigtoolsEquivalence lists as departures. The sigtools HANDOFF (section 3) records that the expanded-ARMA Kalman filter reproduces the direct multivariate-normal concentrated log-likelihood to about 1e-14, both for a complete series and with missing samples (gap filter against the density of the observed subset: exact to 0). The optimum is only as good as fminsearch from NStart starts (TolX 1e-8).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:tsFitSarima:badData</code></td><td>Input</td><td>an observed sample of a gapped series is Inf.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsFitSarima:badData</code></td><td>Input</td><td>an observed sample is Inf (2.3.0: of any series; before only of a gapped one).</td></tr>
 <tr><td><code>timeSeriesPreparation:tsFitSarima:tooShort</code></td><td>Input</td><td>fewer than p + q + s (P + Q) + 3 observed samples after differencing.</td></tr>
 <tr><td><code>timeSeriesPreparation:tsFitSarima:gapsNeedExact</code></td><td>Gaps</td><td>x has NaN gaps and Method is not &quot;exact&quot;.</td></tr>
 <tr><td><code>timeSeriesPreparation:tsFitSarima:gapsWithDiff</code></td><td>Gaps</td><td>x has NaN gaps and d &gt; 0 or D &gt; 0.</td></tr>
 <tr><td><code>timeSeriesPreparation:tsFitSarima:badOption</code></td><td>Options</td><td>Method is not &quot;css&quot; or &quot;exact&quot; (case-insensitive).</td></tr>
-<tr><td><code>timeSeriesPreparation:tsFitSarima:badCondition</code></td><td>Options</td><td>Condition outside [max(p+sP, q+sQ), n-2]. A non-numeric or complex x, an order that is not three nonnegative integers, or a seasonal s that is not an integer &gt;= 2 is refused by validateattributes, and another option outside its domain by the arguments block, with a MATLAB: identifier.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsFitSarima:badCondition</code></td><td>Options</td><td>NCondition outside [max(p+sP, q+sQ), n-2].</td></tr>
+<tr><td><code>timeSeriesPreparation:tsFitSarima:aliasConflict</code></td><td>Options</td><td>NCondition and its deprecated alias Condition are both given and differ. A non-numeric or complex x, an order that is not three nonnegative integers, or a seasonal s that is not an integer &gt;= 2 is refused by validateattributes, and another option outside its domain by the arguments block, with a MATLAB: identifier.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A seasonal AR(1) with period 12 and PHI = 0.5, fitted by CSS.</p>
@@ -74,6 +78,6 @@ model = timeSeriesPreparation.tsmodels.tsFitSarima(x, [0 0 0], [1 0 0], 12, Cons
 <p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, G. M. Ljung (2015), Time Series Analysis: Forecasting and Control, 5th ed., Wiley. J. Durbin, S. J. Koopman (2012), Time Series Analysis by State Space Methods, 2nd ed., Oxford University Press. J. F. Monahan (1984), Biometrika 71(2), 403-404 (PACF reparametrisation). sigtools v1.3.1 HANDOFF, section 3.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsFitArima</code>, <code>timeSeriesPreparation.tsmodels.tsAutoSarima</code>, <code>timeSeriesPreparation.tsmodels.tsForecast</code>, <code>timeSeriesPreparation.tsmodels.tsCheckResiduals</code>, <code>timeSeriesPreparation.tsmodels.tsModelDisp</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsFitSarima.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsFitSarima.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

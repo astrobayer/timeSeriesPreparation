@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.isLogSpacedGrid</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.isLogSpacedGrid</h1>
+<p>True if the positive frequencies of a grid are about evenly spaced in log(f).</p>
+<h2>Syntax</h2>
+<pre><code>tf = timeSeriesPreparation.internal.isLogSpacedGrid(fPositive)</code></pre>
+<h2>Description</h2>
+<p>Internal helper of timeSeriesPreparation.spectral (spec2acv and synthTimeSeries), which then interpolate the spectrum in log-log space. The grid counts as log-spaced when it has more than 4 points and the steps r = diff(log(fPositive)) vary by less than 20 % of their mean: std(r)/mean(r) &lt; 0.2. The 0.2 is sigtools v1.3.1&#x27;s empirical choice; it accepts logspace grids with rounding and rejects linear grids, whose log steps fall by a factor of about the number of points. Moved here in 2.3.0 from the two copies, with the expressions unchanged.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>fPositive</code></td><td>M,1</td><td><code>double</code></td><td>&mdash;</td><td>Hz Positive frequencies, ascending.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>tf</code></td><td>1,1</td><td><code>logical</code></td><td>&mdash;</td><td>- True if log-spaced.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function only classifies.</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>An unsorted grid gives meaningless steps; the callers sort first or refuse it.</p>
+<h2>References</h2>
+<p>sigtools v1.3.1 spec2acv and synthTimeSeries (docs/inputs).</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.spectral.spec2acv</code>, <code>timeSeriesPreparation.spectral.synthTimeSeries</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/isLogSpacedGrid.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

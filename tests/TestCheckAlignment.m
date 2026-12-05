@@ -31,7 +31,7 @@ classdef TestCheckAlignment < matlab.unittest.TestCase
 %     speed          - one day, 3 columns, +/-60 s in under 2 s.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 10:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function reportFields(testCase)
@@ -39,8 +39,9 @@ classdef TestCheckAlignment < matlab.unittest.TestCase
             rep = timeSeriesPreparation.checkAlignment(arcOf(g(t'), "ACT1B", t), ...
                 arcOf(g(t'), "MOD1B", t));
             testCase.verifyEqual(string(fieldnames(rep))', ["lag" "peak" "verdict" ...
-                "names" "lags" "corr" "pairs" "maxLag" "threshold" "step"]);
-            testCase.verifyEqual(rep.lags, (-60:60)');
+                "names" "lagSeconds" "lags" "corr" "pairs" "maxLag" "threshold" "step"]);
+            testCase.verifyEqual(rep.lagSeconds, (-60:60)');
+            testCase.verifyEqual(rep.lags, rep.lagSeconds);         % deprecated alias (2.3.0)
             testCase.verifyEqual(size(rep.corr), [121 1]);
             testCase.verifyEqual(size(rep.pairs), [121 1]);
             testCase.verifyEqual([rep.maxLag rep.threshold rep.step], [60 1 1]);
@@ -157,9 +158,11 @@ classdef TestCheckAlignment < matlab.unittest.TestCase
             t = 0:99;
             obs = arcOf(g(t'), "ACT1B", t);
             ref = arcOf(g(t'), "MOD1B", t);
-            testCase.verifyError(@() timeSeriesPreparation.checkAlignment(obs, ref, Step = 1e-10), ...
+            testCase.verifyError(@() timeSeriesPreparation.checkAlignment(obs, ref, ...
+                Step = 1e-10), ...
                 "timeSeriesPreparation:checkAlignment:badGrid");
-            testCase.verifyError(@() timeSeriesPreparation.checkAlignment(obs, ref, MaxLag = 7.5), ...
+            testCase.verifyError(@() timeSeriesPreparation.checkAlignment(obs, ref, ...
+                MaxLag = 7.5), ...
                 "timeSeriesPreparation:checkAlignment:badGrid");
         end
 
@@ -202,7 +205,8 @@ classdef TestCheckAlignment < matlab.unittest.TestCase
             B = [g(t') g(t') g(t')];
             w = warning("off", "all");
             restore = onCleanup(@() warning(w));
-            whole = timeSeriesPreparation.checkAlignment(arcOf(A, "ACT1B", t), arcOf(B, "MOD1B", t));
+            whole = timeSeriesPreparation.checkAlignment(arcOf(A, "ACT1B", t), ...
+                arcOf(B, "MOD1B", t));
             for j = 1:3
                 one = timeSeriesPreparation.checkAlignment(arcOf(A(:, j), "ACT1B", t), ...
                     arcOf(B(:, j), "MOD1B", t));

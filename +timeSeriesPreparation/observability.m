@@ -3,7 +3,8 @@ function report = observability(arc, X, options)
 %
 %   SYNTAX
 %     report = timeSeriesPreparation.observability(arc, X)
-%     report = timeSeriesPreparation.observability(arc, X, Names = names, MinWeightFraction = 0.5)
+%     report = timeSeriesPreparation.observability(arc, X, RegressorNames = names, MinWeightFraction = 0.5)
+%     report = timeSeriesPreparation.observability(arc, X, Names = names)
 %
 %   DESCRIPTION
 %     The gate stage (CONCEPT 6.1, row 6). An application calls it with
@@ -15,7 +16,9 @@ function report = observability(arc, X, options)
 %     Per axis m (column of arc.obs) the fit weight of a row is
 %       w = arc.weights, times 0 where obs(:, m) or any regressor is not
 %       finite, and 0 where the row was filled (CONCEPT 5),
-%     and the kept weight fraction is sum(w)/N.
+%     and the kept weight fraction is sum(w)/N. An Arc's weights are 0 or
+%     1 (the minimum over its layers), so the fraction lies in [0, 1]: the
+%     share of the rows the fit uses on that axis.
 %
 %     Minimum-data gate (CONCEPT 5.2): if any axis keeps less than
 %     MinWeightFraction, the call refuses with an identifier naming the
@@ -47,14 +50,21 @@ function report = observability(arc, X, options)
 %                             parameter, as the application will fit them.
 %
 %   OPTIONS
-%     Names              (1,P) string   ["x1".."xP"]  Regressor names.
+%     RegressorNames     (1,P) string   ["x1".."xP"]  Regressor names,
+%                                                     one per column of X.
 %     MinWeightFraction  (1,1) double   [preset]      Gate in (0,1]; []
 %                                                     (preset) =
 %                                                     Config(arc).unc.
+%     Names              (1,P) string   []            (deprecated in 2.3.0,
+%                                                     removed in 3.0.0) -
+%                                                     old name of
+%                                                     RegressorNames.
 %
 %   OUTPUTS
 %     report  (1,1) struct   -   Fields: axes (1,M) string, names (1,P)
-%                                string, weightFraction (1,M), threshold,
+%                                string the regressor names,
+%                                weightFraction (1,M), threshold (the
+%                                MinWeightFraction applied),
 %                                cond (1,M), paramCorr (P,P,M), vif (P,M),
 %                                maxAbsCorr (1,M) the largest off-diagonal
 %                                |paramCorr|, nRows (1,M) rows with w > 0.
@@ -71,26 +81,32 @@ function report = observability(arc, X, options)
 %   ERRORS
 %     Input:
 %       timeSeriesPreparation:observability:sizeMismatch - X does not have
-%           one row per epoch of arc, or Names not one name per column.
+%           one row per epoch of arc, or RegressorNames not one name per
+%           column.
 %       timeSeriesPreparation:observability:noThreshold - no
 %           MinWeightFraction given and none in the product's preset.
+%       timeSeriesPreparation:observability:aliasConflict - RegressorNames
+%           and its deprecated alias Names are both given and differ.
+%       Options outside their domain are refused by the arguments block
+%       with a MATLAB: identifier.
 %     Gate:
 %       timeSeriesPreparation:observability:insufficientData - an axis
 %           keeps less than MinWeightFraction of its weight.
-%       Options outside their domain are refused by the arguments block
-%       with a MATLAB: identifier.
 %
 %   EXAMPLE
 %     % Bias and scale on a quiet arc: the estimates correlate near -1.
 %     aux = struct("obsNames", {{'lin_accl_x'}}, "variableNames", {{'lin_accl_x'}}, "variableFieldNames", {{'lin_accl_x'}}, "variableUnits", struct("lin_accl_x", "m/s2"), "fileName", "ACT1B_2020-01-01_C_04.txt", "product", "ACT1B");
 %     t = int64(0:999)' * int64(1e9);
 %     model = 1e-7 + 1e-9 * sin((0:999)' / 100);
-%     report = timeSeriesPreparation.observability(timeSeriesPreparation.Arc(t, model, aux), [ones(1000, 1), model], Names = ["bias" "scale"]);
+%     report = timeSeriesPreparation.observability(timeSeriesPreparation.Arc(t, model, aux), [ones(1000, 1), model], RegressorNames = ["bias" "scale"]);
 %
 %   LIMITATIONS
 %     One design for all axes; per-axis designs need one call each. The
 %     thresholds quoted for cond and vif are rules of thumb and are not
 %     applied here: the application chooses.
+%
+%     Changed in 2.3.0: Names renamed RegressorNames (old name kept until
+%     3.0.0).
 %
 %   REFERENCES
 %     Belsley, D. A., Kuh, E., Welsch, R. E. (1980). Regression
@@ -102,18 +118,29 @@ function report = observability(arc, X, options)
 %   See also timeSeriesPreparation.Config, timeSeriesPreparation.bootstrap, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         X (:,:) double
+        options.RegressorNames string = strings(1, 0)
+        options.MinWeightFraction double {mustBeScalarOrEmpty, mustBePositive, ...
+            mustBeLessThanOrEqual(options.MinWeightFraction, 1)} = []
         options.Names string = strings(1, 0)
-        options.MinWeightFraction double {mustBeScalarOrEmpty, mustBePositive, mustBeLessThanOrEqual(options.MinWeightFraction, 1)} = []
     end
 
+    % Deprecated alias (2.3.0, removed in 3.0.0): Names -> RegressorNames.
+    if ~isempty(options.Names)
+        if ~isempty(options.RegressorNames) ...
+                && ~isequal(reshape(options.Names, 1, []), reshape(options.RegressorNames, 1, []))
+            error("timeSeriesPreparation:observability:aliasConflict", ...
+                "RegressorNames and its deprecated alias Names differ; give RegressorNames only.");
+        end
+        options.RegressorNames = options.Names;
+    end
     N = numel(arc.t);
     P = size(X, 2);
-    names = reshape(options.Names, 1, []);
+    names = reshape(options.RegressorNames, 1, []);
     if isempty(names)
         names = "x" + (1:P);
     end
@@ -133,6 +160,7 @@ function report = observability(arc, X, options)
     end
 
     M = size(arc.obs, 2);
+    % Fit weight per row and axis (N,M); arc.weights is 0 or 1 (Arc).
     W = arc.weights .* all(isfinite(X), 2) .* ~arc.filled .* isfinite(arc.obs);
     frac = sum(W, 1) / N;
     low = frac < thr;

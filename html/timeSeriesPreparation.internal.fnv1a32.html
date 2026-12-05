@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.fnv1a32</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.fnv1a32</h1>
+<p>32-bit FNV-1a hash of a text&#x27;s UTF-8 bytes, exact.</p>
+<h2>Syntax</h2>
+<pre><code>h = timeSeriesPreparation.internal.fnv1a32(text)</code></pre>
+<h2>Description</h2>
+<p>The one FNV-1a loop of the toolbox: start at the offset basis 2166136261, then per UTF-8 byte xor the byte in and multiply by the prime 16777619 modulo 2^32. The arithmetic is uint64, so every step is exact. internal.stageSeed adds the caller&#x27;s seed to it (the RNG seed of a stage); internal.provenance prints it as the option hash of a qc record. Moved out of stageSeed in 2.3.0 with the loop unchanged, so both give the numbers they gave before.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>text</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Text to hash; its UTF-8 bytes are hashed.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>h</code></td><td>1,1</td><td><code>uint64</code></td><td>&mdash;</td><td>- Hash value, integer in [0, 2^32).</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Exact: integer arithmetic. FNV-1a of &quot;a&quot; is 0xE40C292C and of &quot;foobar&quot; 0xBF9CF968, computed from the definition in Python (2026-09-23); TestBootstrap pins both through stageSeed.</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<p>The hash of &quot;a&quot;, as eight hexadecimal digits.</p>
+<pre><code>h = timeSeriesPreparation.internal.fnv1a32(&quot;a&quot;);
+hex = lower(dec2hex(h, 8));</code></pre>
+<h2>Limitations</h2>
+<p>A hash, not an injection: two texts can share a value (probability 2^-32 per pair). Not a cryptographic hash.</p>
+<h2>References</h2>
+<p>Fowler, G., Noll, L. C., Vo, K.-P., Eastlake, D. The FNV Non-Cryptographic Hash Algorithm. IETF Internet-Draft draft-eastlake-fnv (FNV-1a, 32 bit: offset basis 2166136261, prime 16777619).</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.internal.stageSeed</code>, <code>timeSeriesPreparation.internal.provenance</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/fnv1a32.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

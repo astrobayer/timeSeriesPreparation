@@ -53,7 +53,7 @@ function [outs, status] = stageCache(cacheDir, stage, key, nOut, compute)
 %   See also timeSeriesPreparation.internal.contentHash, timeSeriesPreparation.run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-25 23:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         cacheDir (1,1) string
@@ -82,6 +82,7 @@ function [outs, status] = stageCache(cacheDir, stage, key, nOut, compute)
                 return
             end
         catch
+            % an unreadable file is not an error: it is computed and rewritten below
         end
         status = "rewritten";
     end

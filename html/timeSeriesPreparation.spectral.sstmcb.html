@@ -27,6 +27,7 @@ th { background: #f0f0f0; }
 [b, a] = timeSeriesPreparation.spectral.sstmcb(h, nb, na, maxIter)</code></pre>
 <h2>Description</h2>
 <p>Fits B(z)/A(z), a(1) = 1, of orders nb and na so that filter(b, a, delta) approximates the impulse response h. It replaces the Signal Processing Toolbox stmcb (unit-impulse input, internal initial denominator) and is psd2arma&#x27;s Method &quot;stmcb&quot;. The method is the Steiglitz-McBride iteration: each pass prefilters the unit impulse and the target h by 1/A_prev (filter), then re-estimates B and A by linear least squares (backslash). This refines the equation-error fit towards the output-error fit, which gives the method its accuracy on rational systems. Exactly maxIter passes are run; there is no convergence test.</p>
+<p>The numerator order nb comes first (as in the Signal Processing Toolbox); psd2arma&#x27;s Order is [na nb], the denominator order first.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -55,6 +56,6 @@ th { background: #f0f0f0; }
 <p>K. Steiglitz, L. E. McBride (1965), IEEE Trans. Autom. Control 10(4), 461-464. sigtools v1.3.1 HANDOFF (docs/inputs).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.sfreqz</code>, <code>timeSeriesPreparation.spectral.sinvfreqz</code>, <code>timeSeriesPreparation.spectral.psd2arma</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+spectral/sstmcb.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+spectral/sstmcb.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

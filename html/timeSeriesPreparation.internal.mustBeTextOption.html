@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.mustBeTextOption</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.mustBeTextOption</h1>
+<p>Validate a text option against its allowed values, in any letter case.</p>
+<h2>Syntax</h2>
+<pre><code>timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier)</code></pre>
+<h2>Description</h2>
+<p>Internal helper of timeSeriesPreparation.spectral: the one validator of the text options of the package (arguments blocks of arma2acv, arma2psd, powerSpectrum, psd2arma, spec2acv and synthTimeSeries). value passes if it is empty (a deprecated alias that was not given) or a text scalar equal to one of allowed in any letter case, as sigtools v1.3.1&#x27;s strcmpi tests. Otherwise it raises identifier, the caller&#x27;s &lt;function&gt;:badOption, which the caller documents. The caller converts the value to lower case before using it. Added in 2.3.0 in place of four local copies, so that every function applies one rule.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>value</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Option value as given, or [].</td></tr>
+<tr><td><code>allowed</code></td><td>1,K</td><td><code>string</code></td><td>&mdash;</td><td>- Allowed values, lower case.</td></tr>
+<tr><td><code>identifier</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Identifier of the error to raise.</td></tr>
+</table>
+<h2>Outputs</h2>
+<p>(none)</p>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function only validates.</p>
+<h2>Errors</h2>
+<p>(none) The error raised carries the caller&#x27;s identifier.</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>Whitespace is not trimmed.</p>
+<h2>References</h2>
+<p>docs/CONCEPT.md 9 (validation in one arguments block).</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.spec2acv</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/mustBeTextOption.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.suppressPeaks</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.suppressPeaks</h1>
+<p>Greedy peak picking: the strongest sample at or above a threshold claims L-1 samples on each side.</p>
+<h2>Syntax</h2>
+<pre><code>peaks = timeSeriesPreparation.internal.suppressPeaks(strength, threshold, L, isEvent)</code></pre>
+<h2>Description</h2>
+<p>The peak suppression shared by qc.detectImpulses and qc.detectTemplates, moved here in 2.3.0 with its expressions unchanged. The candidates are the samples with strength &gt;= threshold, visited from the strongest down (sort, &quot;descend&quot;). A candidate not yet claimed claims the samples q-L+1..q+L-1 and is a peak when isEvent(q) is true; a claimed candidate is skipped. So a candidate with isEvent false (detectTemplates: an inverted shape) is no peak but still blocks its neighbourhood.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>strength</code></td><td>K,1</td><td><code>double</code></td><td>&mdash;</td><td>- Non-negative detection strength, e.g. |score|.</td></tr>
+<tr><td><code>threshold</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Candidate threshold on strength.</td></tr>
+<tr><td><code>L</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Template length in samples.</td></tr>
+<tr><td><code>isEvent</code></td><td>K,1</td><td><code>logical</code></td><td>&mdash;</td><td>- Whether a peak at a sample counts as an event.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>peaks</code></td><td>P,1</td><td><code>double</code></td><td>&mdash;</td><td>- Sample indices of the peaks, in the order found (strongest first).</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Exact: comparisons only.</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>Ties in strength keep sort&#x27;s order (stable, lowest index first).</p>
+<h2>References</h2>
+<p>(none)</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.detectTemplates</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/suppressPeaks.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

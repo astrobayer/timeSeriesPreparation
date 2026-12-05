@@ -26,11 +26,11 @@ th { background: #f0f0f0; }
 <pre><code>mask = timeSeriesPreparation.qc.hampel(x)
 [mask, info] = timeSeriesPreparation.qc.hampel(x, Window = 61, Threshold = 4, MinSigma = 0)</code></pre>
 <h2>Description</h2>
-<p>Flags sample i of column j when |x(i,j) - med(i,j)| &gt; t * 1.4826 * MAD(i,j), with med and MAD over a centred window of W samples, truncated at the edges. Median and MAD tolerate up to about half the window contaminated, which is why this, not a moving mean and std, is the first pass on residuals with thruster spikes and twangs. NaN samples are never flagged and never enter the window statistics; a window with fewer than three finite samples, or with a robust sigma of 0 after the MinSigma floor (held or quantised data), flags nothing (2.2.0; before, a zero sigma flagged every sample off the median). A row vector is one channel. Ported from NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b, X-16).</p>
+<p>Flags sample i of column j when |x(i,j) - med(i,j)| &gt; t * 1.4826 * MAD(i,j), with med and MAD over a centred window of W samples, truncated at the edges. Median and MAD tolerate up to about half the window contaminated, which is why this, not a moving mean and std, is the first pass on residuals with thruster spikes and twangs. NaN samples are never flagged and never enter the window statistics; a window with fewer than three finite samples, or with a robust sigma of 0 after the MinSigma floor (held or quantised data), flags nothing. A 1 x K row is treated as one channel of K samples; mask and every (K,M) field of info are then K x 1 columns. Ported from NonGravForces.qc 0.12.0 with the numbers unchanged (tests/TestQcEquivalence).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>x</code></td><td>K,M</td><td><code>double</code></td><td>&mdash;</td><td>- K samples of M channels.</td></tr>
+<tr><td><code>x</code></td><td>K,M</td><td><code>double</code></td><td>&mdash;</td><td>- K samples of M channels; a 1 x K row is one channel.</td></tr>
 </table>
 <h2>Options</h2>
 <table>
@@ -43,10 +43,10 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>mask</code></td><td>K,M</td><td><code>logical</code></td><td>&mdash;</td><td>- True = outlier.</td></tr>
-<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: median, sigma (robust), score (|x - med|/sigma), all (K,M); nFlagged (1,M); provenance.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: median; noiseSigma, the robust sigma after the MinSigma floor; score (|x - med|/noiseSigma), all (K,M); sigma (K,M), deprecated in 2.3.0, removed in 3.0.0, old name of noiseSigma; nFlagged (1,M); provenance.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>1.4826 makes the MAD consistent with sigma for Gaussian noise; for 1/f accelerometer noise it overestimates sigma by up to about 10 % inside a 61-sample window, which is conservative. For Gaussian noise the false-alarm rate at Threshold 4 and Window 61 is 5.2e-4 per sample (numerics review of 2.1.0, Monte Carlo), not the 6e-5 of a known sigma: the 61-sample MAD scatters by about 13 %. Impulses wider than Window/2 are not outliers here by design; they go to detectImpulses.</p>
+<p>1.4826 makes the MAD consistent with sigma for Gaussian noise; for 1/f accelerometer noise it overestimates sigma by up to about 10 % inside a 61-sample window, which is conservative. For Gaussian noise the false-alarm rate at Threshold 4 and Window 61 is 5.2e-4 per sample (Monte Carlo), not the 6e-5 of a known sigma: the 61-sample MAD scatters by about 13 %. Impulses wider than Window/2 are not outliers here by design; they go to detectImpulses.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -58,11 +58,11 @@ th { background: #f0f0f0; }
 <pre><code>x = randn(RandStream(&quot;twister&quot;, &quot;Seed&quot;, 2), 1000, 1); x(500) = 12;
 mask = timeSeriesPreparation.qc.hampel(x);</code></pre>
 <h2>Limitations</h2>
-<p>O(K W) per channel, vectorised (X-16). A full, finite window has an odd count, so its median is its middle element: movmedian gives it without arithmetic. The MAD is one median over the windows, gathered in cache-sized blocks of at most 2^16 elements. Edge windows and windows with NaN take median with &quot;omitnan&quot;. The outputs equal the X-05 port&#x27;s per-sample loop bit for bit (TestQcEquivalence).</p>
+<p>O(K W) time per channel. Outliers in runs longer than about half the window are not flagged (the median follows them).</p>
 <h2>References</h2>
 <p>Hampel, F. R. (1974). The influence curve and its role in robust estimation. J. Am. Stat. Assoc. 69, 383-393. Pearson (2002), cited as the port cites it (&quot;EURASIP JASP&quot;), not re-read.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.qc.screen</code>, <code>timeSeriesPreparation.qc.detectImpulses</code>, <code>movmedian</code>, <code>movsum</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+qc/hampel.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+qc/hampel.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>
