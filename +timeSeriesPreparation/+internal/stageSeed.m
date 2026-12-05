@@ -44,7 +44,7 @@ function seed = stageSeed(stage, seed0)
 %   See also timeSeriesPreparation.internal.fnv1a32, timeSeriesPreparation.bootstrap, RandStream.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     h = timeSeriesPreparation.internal.fnv1a32(stage);
     seed = mod(double(h) + seed0, 2^32);

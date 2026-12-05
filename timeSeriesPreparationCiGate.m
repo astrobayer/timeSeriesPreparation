@@ -6,34 +6,40 @@ function results = timeSeriesPreparationCiGate(options)
 %     results = timeSeriesPreparationCiGate(Name = Value)
 %
 %   DESCRIPTION
-%     The gate command of GUIDE section 2. Puts the toolbox on the path for
-%     this session only (Save = false: a gate never writes pathdef.m;
-%     nothing is downloaded, by the gate or by any test, since 2.0.0)
-%     (and gracefoReading, when a checkout sits in deps/gracefoReading, as CI
-%     provides it; lsqvce, a test-only dependency for the Q12 agreement test,
-%     likewise from deps/lsqvce), runs every test class in tests/ and its subfolders, writes JUnit XML and
-%     Cobertura coverage of the package to artifacts/, and prints the verdict
-%     as passed + failed + incomplete = total, overall and per test tag, so the
-%     measured run can be compared with the prediction in the PR body (GUIDE
-%     step 6). A failed test raises an error, which makes "matlab -batch" exit
-%     non-zero and the CI job red. An empty suite is refused: a gate that ran
-%     nothing has not passed. A test file that MATLAB excludes while building
-%     the suite (a syntax error, a class that does not load) is refused
-%     before any test runs, by the identifier of the warning
-%     TestSuite.fromFolder issues for it (2.2.1): fromFolder only warns, and a
-%     run without that class looked complete (run 47436128938: 687 tests
-%     counted, 737 predicted). The fast tier never reads the pool (plan D5),
-%     so for Suite "unit" the gate unsets the environment variable DATAPOOL
-%     for its run and restores it afterwards (2.0.1; only DATAPOOL since
-%     2.0.2, the one variable the toolbox reads): setup then reports the
-%     pool from the preference astrobayer/dataPool or as not set, and a fast
-%     test that reached for the pool through the variable would be
-%     incomplete, not quietly green. The realdata tier reads the pool's
-%     Level-1A/1B days from the archives as downloaded (docs/DATA_POOL.md
-%     sections 2 and 3, 2.1.0) through gracefoReading.poolFiles, so it
-%     needs gracefoReading 2.2.0 or later in deps/gracefoReading; with an
-%     older one those tests are incomplete. Their extractions go to
-%     <pool>/cache/gracefoReading/, never into a product folder.
+%     The gate command of GUIDE section 2. It
+%       1. puts the toolbox on the path for this session only (Save = false:
+%          the gate never writes pathdef.m and downloads nothing), with
+%          gracefoReading from deps/gracefoReading and the test-only lsqvce
+%          from deps/lsqvce when CI provides those checkouts;
+%       2. collects every test class in tests/ and its subfolders, and
+%          refuses before any test runs if MATLAB excluded one of them;
+%       3. keeps the tests of the chosen Suite (see OPTIONS);
+%       4. runs them, writes JUnit XML and Cobertura coverage of the package
+%          to artifacts/, and prints passed + failed + incomplete = total,
+%          overall and per test tag, for comparison with the prediction in
+%          the PR body (GUIDE step 6);
+%       5. raises an error if a test failed, so "matlab -batch" exits
+%          non-zero and the CI job turns red.
+%
+%     Excluded classes. TestSuite.fromFolder only warns when it cannot load
+%     a test file (a syntax error, a class that does not load), and the run
+%     then looks complete without that class. The gate therefore compares
+%     the files with the suite: every classdef file below the tests folder
+%     that has a "methods (Test" block must appear in the suite by its class
+%     name. Classes without test methods (shared base classes) and function
+%     files are not checked. The check reads the files, not MATLAB's
+%     warnings, so it finds every excluded file, also when other warnings
+%     follow (2.3.1).
+%
+%     Pool. The fast tier never reads the data pool (plan D5), so for Suite
+%     "unit" the gate unsets the environment variable DATAPOOL for its run
+%     and restores it afterwards. A fast test that reached for the pool
+%     through the variable is then incomplete, not quietly green. The
+%     realdata tier reads the pool's Level-1A/1B days (docs/DATA_POOL.md
+%     sections 2 and 3) through gracefoReading.poolFiles, which needs
+%     gracefoReading 2.2.0 or later; with an older one those tests are
+%     incomplete. Their extractions go to <pool>/cache/gracefoReading/,
+%     never into a product folder.
 %
 %   INPUTS
 %     (none)
@@ -78,9 +84,9 @@ function results = timeSeriesPreparationCiGate(options)
 %           one test failed.
 %       timeSeriesPreparation:timeSeriesPreparationCiGate:empty - the tests
 %           folder yields no test, or the chosen Suite selects none.
-%       timeSeriesPreparation:timeSeriesPreparationCiGate:excluded - a file
-%           in the tests folder was excluded from the suite; MATLAB's
-%           warnings above it name each file.
+%       timeSeriesPreparation:timeSeriesPreparationCiGate:excluded - a test
+%           class in the tests folder is missing from the suite (MATLAB
+%           excluded it); the message lists every such file.
 %     Removed option value:
 %       Suite = "extended" (before 2.0.0) is refused by the arguments block
 %           with a MATLAB: identifier; it is Suite = "speed" now.
@@ -99,8 +105,10 @@ function results = timeSeriesPreparationCiGate(options)
 %     An incomplete test (a failed assumption, e.g. gracefoReading absent)
 %     does not fail the gate; it is counted and printed, and the PR body's
 %     prediction is where it must have been expected. Suite "unit" hides the
-%     pool variables only: the preference astrobayer/dataPool stays readable,
-%     because hiding it would mean writing the user's matlabprefs.mat.
+%     variable DATAPOOL only: the preference astrobayer/dataPool stays
+%     readable, because hiding it would mean writing the user's
+%     matlabprefs.mat. An abstract class with test methods would be reported
+%     as excluded; the tests folder has none.
 %
 %   REFERENCES
 %     docs/GUIDE.md sections 1 and 2; docs/CONCEPT.md section 9.
@@ -108,14 +116,15 @@ function results = timeSeriesPreparationCiGate(options)
 %   See also setupTimeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.TestsFolder (1,1) string = ""
         options.OutputDir (1,1) string = ""
         options.Coverage (1,1) logical = true
         options.SearchDatabase (1,1) logical = true
-        options.Suite (1,1) string {mustBeMember(options.Suite, ["unit" "realdata" "speed" "all"])} = "unit"
+        options.Suite (1,1) string ...
+            {mustBeMember(options.Suite, ["unit" "realdata" "speed" "all"])} = "unit"
     end
 
     import matlab.unittest.TestRunner
@@ -150,25 +159,22 @@ function results = timeSeriesPreparationCiGate(options)
     if outDir == "", outDir = fullfile(root, "artifacts"); end
     if ~isfolder(outDir), mkdir(outDir); end
 
-    % fromFolder excludes a file it cannot load with a warning only (printed,
-    % one per file, above); its identifier refuses the gate (2.2.1).
-    lastwarn("", "");
     suite = TestSuite.fromFolder(char(testsFolder), "IncludingSubfolders", true);
-    [warnMsg, warnId] = lastwarn;
-    if contains(warnId, "xclude", "IgnoreCase", true)
+    missing = excludedFiles(testsFolder, suite);
+    if ~isempty(missing)
         error("timeSeriesPreparation:timeSeriesPreparationCiGate:excluded", ...
-            "MATLAB excluded test file(s) from the suite; the warnings above name each. Last: %s (%s)", ...
-            warnMsg, warnId);
+            "MATLAB excluded %d test file(s) from the suite: %s", ...
+            numel(missing), strjoin(missing, ", "));
     end
     % The pull-request gate runs the fast tier; the full-data tests
     % ('realdata') and benchmarks and slow studies ('speed', 'extended') run
     % when started by hand. A test with both kinds of tag is realdata.
-    real = arrayfun(@(s) any(ismember(s.Tags, "realdata")), suite);
-    slow = arrayfun(@(s) any(ismember(s.Tags, ["speed" "extended"])), suite) & ~real;
+    isRealdata = arrayfun(@(s) any(ismember(s.Tags, "realdata")), suite);
+    isSlow = arrayfun(@(s) any(ismember(s.Tags, ["speed" "extended"])), suite) & ~isRealdata;
     switch options.Suite
-        case "unit",     suite = suite(~slow & ~real);
-        case "realdata", suite = suite(real);
-        case "speed",    suite = suite(slow);
+        case "unit",     suite = suite(~isSlow & ~isRealdata);
+        case "realdata", suite = suite(isRealdata);
+        case "speed",    suite = suite(isSlow);
     end
     fprintf("suite: %s (%d tests)\n", options.Suite, numel(suite));
     if isempty(suite)
@@ -194,6 +200,8 @@ function results = timeSeriesPreparationCiGate(options)
 
     if options.SearchDatabase
         script = fullfile(root, "html", "buildSearchDatabase.m");
+        % MATLAB's run: this file imports no package, so the package's run
+        % is reachable only as timeSeriesPreparation.run.
         run(script);
         fprintf("search database built by %s\n", script);
     end
@@ -202,6 +210,25 @@ function results = timeSeriesPreparationCiGate(options)
     if nFailed > 0
         error("timeSeriesPreparation:timeSeriesPreparationCiGate:failed", ...
             "%d of %d tests failed.", nFailed, numel(results));
+    end
+end
+
+function missing = excludedFiles(folder, suite)
+% Test class files below FOLDER (classdef with a "methods (Test" block) whose
+% class is not in SUITE, as full paths.
+    inSuite = extractBefore(string({suite.Name}), "/");
+    inSuite = regexprep(inSuite, "^.*\.", "");   % pkg.Class -> Class
+    missing = strings(1, 0);
+    files = dir(fullfile(folder, "**", "*.m"));
+    for k = 1:numel(files)
+        file = fullfile(files(k).folder, files(k).name);
+        src = fileread(file);
+        isTestClass = ~isempty(regexp(src, "^\s*classdef\>", "once", "lineanchors")) && ...
+            ~isempty(regexp(src, "^\s*methods\s*\(\s*Test\s*[,)]", "once", "lineanchors"));
+        [~, name] = fileparts(files(k).name);
+        if isTestClass && ~any(inSuite == name)
+            missing(end+1) = string(file); %#ok<AGROW>
+        end
     end
 end
 

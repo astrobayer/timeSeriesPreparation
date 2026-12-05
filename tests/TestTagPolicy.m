@@ -31,7 +31,7 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %                   silent; an untagged test in an exempt folder stays silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Allowed = ["contract" "reference" "precision" "speed" ...

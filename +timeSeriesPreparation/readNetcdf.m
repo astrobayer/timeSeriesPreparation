@@ -62,7 +62,7 @@ function d = readNetcdf(file)
 %   See also timeSeriesPreparation.exportNetcdf, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.qc.eventTable.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
