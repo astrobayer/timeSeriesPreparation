@@ -1,12 +1,43 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.58 · 2026-12-05 · readability review fixes (A/B/C/D/E findings and the suspected items of its section 11), release 2.3.0**
+**Revision 0.59 · 2026-12-05 · the gate's readability findings and its lastwarn suspect, release 2.3.1**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Gate findings of the readability review, release 2.3.1 — 2026-12-05; scope frozen 2026-12-05
+
+**Owner, 2026-12-05:** "Fix all of them and test the suspects" (the
+readability review of 2.2.1). The gate's part was left out of 2.3.0 because a
+gate change is its own PR (standing rule); this is that PR.
+
+**Scope (frozen):** `timeSeriesPreparationCiGate` and `tests/TestCiGate.m`
+only. PATCH 2.3.1: no interface of the package changes; the gate's options
+and identifiers are unchanged.
+
+| finding | fix | test |
+|---|---|---|
+| suspect: the exclusion check reads `lastwarn`, so an exclusion followed by any other warning passes | defect, fixed: the gate compares the test class files (classdef with a `methods (Test` block, any subfolder) with the suite and names every missing file; no warning is read | TestCiGate/everyExcludedClassIsNamed (two broken classes, one in a subfolder: both named) |
+| the new check must not refuse helpers | base classes without test methods and function files are skipped | TestCiGate/helperFilesAreNotExcluded; the repository's own tests folder (NgfTestCase, data and tool scripts) in this PR's run |
+| B-007 (gate part): LIMITATIONS "pool variables" stale since 2.0.2 | "the variable DATAPOOL only" | review of the diff |
+| E-012: 28-line DESCRIPTION with nested parentheses and release history | five numbered steps, then one paragraph each on excluded classes and the pool; history left to CHANGELOG | review of the diff |
+| Low A: `real` shadows the built-in | `isRealdata`, `slow` -> `isSlow` | gate tests (tier selection) |
+| Low A: the gate's `run` call vs the package's `run` | not a defect: the gate imports no package, so `run` is MATLAB's; commented | — |
+| Low B: the unexplained "xclude" substring | gone with the `lastwarn` check | — |
+| Low E: two code lines over 100 characters | the arguments line wrapped; the other went with the `lastwarn` check | audit |
+
+**Limitation (named):** an abstract class with test methods would be reported
+as excluded; the tests folder has none (gate help, LIMITATIONS).
+
+**Predicted fast tier:** 832 + TestCiGate 2 = **834 + 0 + 0**.
+
+**Measured:** static audit clean (182 files at 2.3.1), docs in sync. CI: see
+the PR.
 
 ---
 

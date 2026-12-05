@@ -3,6 +3,19 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.3.1 — 2026-12-05
+
+PATCH: the gate's findings of the readability review of 2.2.1.
+
+- **`timeSeriesPreparationCiGate`** finds every test class that MATLAB
+  excluded from the suite. Before, it read `lastwarn` after
+  `TestSuite.fromFolder`, so an exclusion followed by any other warning
+  passed. It now compares the test class files with the suite, and the
+  `:excluded` message names each missing file. Help: DESCRIPTION in steps,
+  LIMITATIONS names DATAPOOL only; internal names `isRealdata`, `isSlow`.
+- **Tests:** `TestCiGate/everyExcludedClassIsNamed`,
+  `TestCiGate/helperFilesAreNotExcluded`. Fast tier 832 -> 834.
+
 ## 2.3.0 — 2026-12-05
 
 The fixes of the readability review of 2.2.1 (owner, 2026-12-05: "Fix all of
