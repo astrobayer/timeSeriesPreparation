@@ -84,8 +84,12 @@
 %                                record of a campaign's day files.
 %     internal.fnv1a32         - 32-bit FNV-1a hash of a text's UTF-8 bytes,
 %                                exact (the hash of internal.stageSeed).
+%     internal.isLogSpacedGrid     - True if the positive frequencies are about
+%                                    evenly spaced in log(f) (spectral).
 %     internal.kalmanFilter    - Missing-data Kalman filter of an ARMA state
 %                                space to the end of a record (tsForecast).
+%     internal.mustBeTextOption    - Validate a text option against its allowed
+%                                    values, in any letter case (spectral).
 %     internal.nConditioned    - Number of leading residuals a fit fixes at
 %                                zero (no innovations).
 %     internal.normInv         - Standard-normal quantile (Acklam), no
@@ -101,6 +105,8 @@
 %                                dependency is not on the path.
 %     internal.resampleOnto    - Interpolate a series onto new epochs, never
 %                                across a hole.
+%     internal.resolveRenamedOption - Value of a renamed option, given its
+%                                    deprecated alias (spectral).
 %     internal.stageCache      - A stage's outputs from the cache, or computed
 %                                and stored.
 %     internal.stageSeed       - RNG seed of a stage: its name hashed, plus the
