@@ -1,33 +1,32 @@
-function [best, table] = tsAutoArima(x, maxP, maxQ, d, options)
+function [best, candidates] = tsAutoArima(x, maxAR, maxMA, d, options)
 %TSAUTOARIMA  Grid search over ARIMA(p,d,q) orders minimising AIC or BIC.
 %
 %   SYNTAX
-%     [best, table] = timeSeriesPreparation.tsmodels.tsAutoArima(x)
-%     [best, table] = timeSeriesPreparation.tsmodels.tsAutoArima(x, maxP, maxQ, d)
-%     [best, table] = timeSeriesPreparation.tsmodels.tsAutoArima(x, 3, 3, 0, Criterion = "bic", Method = "css")
+%     [best, candidates] = timeSeriesPreparation.tsmodels.tsAutoArima(x)
+%     [best, candidates] = timeSeriesPreparation.tsmodels.tsAutoArima(x, maxAR, maxMA, d)
+%     [best, candidates] = timeSeriesPreparation.tsmodels.tsAutoArima(x, 3, 3, 0, Criterion = "bic", Method = "css")
 %
 %   DESCRIPTION
-%     Fits every ARIMA(p,d,q) with 0 <= p <= maxP and 0 <= q <= maxQ,
+%     Fits every ARIMA(p,d,q) with 0 <= p <= maxAR and 0 <= q <= maxMA,
 %     except p = q = 0, by timeSeriesPreparation.tsmodels.tsFitArima, and
 %     returns the model with the smallest information criterion. The
 %     options other than Criterion that are given are passed on to
 %     tsFitArima, whose defaults apply otherwise. An order whose fit raises
-%     an error is skipped silently. The table lists every fitted
-%     order, sorted by the criterion (ties keep the grid order: p outer, q
+%     an error is skipped silently. candidates lists every fitted order,
+%     sorted by the criterion (ties keep the grid order: p outer, q
 %     inner). AIC = 2 nll + 2 k and BIC = 2 nll + k log(nObs), with k the
 %     number of coefficients plus one, as tsFitArima computes them; d is
 %     fixed, so all candidates share one differenced series. With Method
-%     "css" every order is conditioned on the first max(maxP, maxQ)
-%     samples (tsFitArima's Condition), so all likelihoods cover the same
-%     samples. Base MATLAB
-%     only.
+%     "css" every order is conditioned on the first max(maxAR, maxMA)
+%     samples (tsFitArima's NCondition), so all likelihoods cover the same
+%     samples. Base MATLAB only.
 %
 %   INPUTS
-%     x     (:,1) double   -   Series; NaN marks a gap (exact method,
-%                              d = 0).
-%     maxP  (1,1) double   -   Largest AR order; [] or omitted: 3.
-%     maxQ  (1,1) double   -   Largest MA order; [] or omitted: 3.
-%     d     (1,1) double   -   Differencing order; [] or omitted: 0.
+%     x      (:,1) double   -   Series; NaN marks a gap (exact method,
+%                               d = 0). Validated by tsFitArima.
+%     maxAR  (1,1) double   -   Largest AR order p; [] or omitted: 3.
+%     maxMA  (1,1) double   -   Largest MA order q; [] or omitted: 3.
+%     d      (1,1) double   -   Differencing order; [] or omitted: 0.
 %
 %   OPTIONS
 %     Criterion  (1,1) string   ["aic"]    "aic" or "bic"
@@ -39,36 +38,41 @@ function [best, table] = tsAutoArima(x, maxP, maxQ, d, options)
 %     MaxIter    (1,1) double   [2000]     Passed to tsFitArima, > 0.
 %
 %   OUTPUTS
-%     best   (1,1) struct   -   The selected model (see tsFitArima).
-%     table  (R,6) double   -   One row per fitted order, sorted by the
-%                               criterion: [p q criterion aic bic logL].
+%     best        (1,1) struct   -   The selected model (see tsFitArima).
+%     candidates  (R,6) double   -   One row per fitted order, sorted by
+%                                    the criterion: [p q criterion aic bic
+%                                    logL]. (tsAutoSarima's table has 9
+%                                    columns [p d q P D Q criterion aic
+%                                    bic] and no logL.) Named table before
+%                                    2.3.0, which shadowed the built-in.
 %
 %   ACCURACY
-%     Each candidate is a tsFitArima fit; unchanged from sigtools v1.3.1;
-%     TestSigtoolsEquivalence holds it bit for bit. The selection is only
+%     Each candidate is a tsFitArima fit, so sigtools v1.3.1's numbers but
+%     for tsFitArima's fixes of 2.2.0 (TestSigtoolsEquivalence lists them
+%     as departures). The selection is only
 %     as good as the individual optima (fminsearch from four starts).
 %
 %   ERRORS
 %     Options:
 %       timeSeriesPreparation:tsAutoArima:badOption - Criterion is not
 %           "aic" or "bic" (case-insensitive).
-%       timeSeriesPreparation:tsAutoArima:unknownCriterion - a criterion
-%           other than "aic" or "bic" reaches the grid loop; raised inside
-%           the per-order try, so it skips the order. The arguments block
-%           refuses such a Criterion first, so it is a guard only.
-%     When no order can be fitted (also when tsFitArima refuses a
-%     forwarded option, since every order then fails), the call fails in
-%     sortrows or in the indexing of the empty result with a MATLAB:
-%     identifier. maxP, maxQ or d outside their domain are refused by the
-%     arguments block with a MATLAB: identifier.
+%       timeSeriesPreparation:tsAutoArima:unknownCriterion - internal
+%           guard, unreachable: the arguments block refuses such a
+%           Criterion first (badOption).
+%     Fit:
+%       timeSeriesPreparation:tsAutoArima:noFit - no order of the grid
+%           could be fitted, also when tsFitArima refuses a forwarded
+%           option (2.3.0; before an incidental MATLAB: error).
+%     maxAR, maxMA or d outside their domain are refused by the arguments
+%     block with a MATLAB: identifier.
 %
 %   EXAMPLE
 %     % An AR(1) series: the lowest-BIC order with p <= 2, q <= 1, by CSS.
 %     x = filter(1, [1 -0.6], randn(RandStream("twister", "Seed", 8), 300, 1));
-%     [best, table] = timeSeriesPreparation.tsmodels.tsAutoArima(x, 2, 1, 0, Criterion = "bic", Method = "css");
+%     [best, candidates] = timeSeriesPreparation.tsmodels.tsAutoArima(x, 2, 1, 0, Criterion = "bic", Method = "css");
 %
 %   LIMITATIONS
-%     The cost is (maxP + 1)(maxQ + 1) - 1 fits; exact ML makes a large
+%     The cost is (maxAR + 1)(maxMA + 1) - 1 fits; exact ML makes a large
 %     grid slow. d is not searched. A failing order is skipped without a
 %     message. Options passed as one struct are not accepted; pass
 %     name-value pairs.
@@ -82,12 +86,12 @@ function [best, table] = tsAutoArima(x, maxP, maxQ, d, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
-        maxP {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
-        maxQ {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
+        maxAR {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
+        maxMA {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
         d {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 0
         options.Criterion {mustBeTextScalar, mustBeCriterion} = 'aic'
         % Forwarded to tsFitArima only when given, so that its own
@@ -97,41 +101,49 @@ function [best, table] = tsAutoArima(x, maxP, maxQ, d, options)
         options.Display
         options.MaxIter
     end
-    if isempty(maxP), maxP = 3; end
-    if isempty(maxQ), maxQ = 3; end
-    if isempty(d),    d = 0;    end
+    if isempty(maxAR), maxAR = 3; end
+    if isempty(maxMA), maxMA = 3; end
+    if isempty(d),     d = 0;     end
 
     crit = lower(options.Criterion);
     keep = namedargs2cell(rmfield(options, 'Criterion'));
-    % N-008: CSS conditions every order on the same first max(maxP, maxQ)
-    % samples, so that the likelihoods share one sample and compare.
+    % CSS conditions every order on the same first max(maxAR, maxMA)
+    % samples, so that the likelihoods share one sample and compare
+    % (N-008).
     if isfield(options, 'Method') && strcmpi(string(options.Method), "css")
-        keep = [keep, {'Condition', max(maxP, maxQ)}];
+        keep = [keep, {'NCondition', max(maxAR, maxMA)}];
     end
 
     rows = [];
     models = {};
-    for p = 0:maxP
-        for q = 0:maxQ
+    for p = 0:maxAR
+        for q = 0:maxMA
             if p==0 && q==0, continue; end
             try
                 mdl = timeSeriesPreparation.tsmodels.tsFitArima(x, p, d, q, keep{:});
                 switch crit
-                    case 'aic', c = mdl.aic;
-                    case 'bic', c = mdl.bic;
-                    otherwise, error('timeSeriesPreparation:tsAutoArima:unknownCriterion', 'Unknown criterion');
+                    case 'aic', critValue = mdl.aic;
+                    case 'bic', critValue = mdl.bic;
+                    otherwise   % internal guard: mustBeCriterion refuses this first
+                        error('timeSeriesPreparation:tsAutoArima:unknownCriterion', ...
+                            'Criterion must be "aic" or "bic"; got "%s".', crit);
                 end
-                rows(end+1,:) = [p q c mdl.aic mdl.bic mdl.logL]; %#ok<AGROW>
+                rows(end+1,:) = [p q critValue mdl.aic mdl.bic mdl.logL]; %#ok<AGROW>
                 models{end+1} = mdl; %#ok<AGROW>
             catch
-                % skip non-converging orders
+                % skip orders whose fit fails (too short, not estimable)
             end
         end
     end
 
+    if isempty(rows)
+        error('timeSeriesPreparation:tsAutoArima:noFit', ...
+            ['No ARIMA order of the grid p <= %d, q <= %d could be fitted ', ...
+             '(series too short, or an option tsFitArima refuses).'], maxAR, maxMA);
+    end
     [~, ix] = sortrows(rows, 3);
-    table = rows(ix,:);
-    best  = models{ix(1)};
+    candidates = rows(ix,:);
+    best = models{ix(1)};
 end
 
 % ----------------------------------------------------------------------
@@ -139,6 +151,6 @@ function mustBeCriterion(v)
 % Case-insensitive "aic" or "bic".
     if ~any(strcmpi(v, {'aic','bic'}))
         error('timeSeriesPreparation:tsAutoArima:badOption', ...
-            'Criterion must be ''aic'' or ''bic''.');
+            'Criterion must be ''aic'' or ''bic'' (case-insensitive).');
     end
 end

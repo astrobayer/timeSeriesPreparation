@@ -160,6 +160,9 @@ function d = departure(name)
             d = mk("N-008 CSS condition (field added)", 0, "condition", strings(0));
         case "tsLjungBox"
             d = mk("S-001 upper-tail p-value", 1e-10, strings(0), strings(0));
+        case "tsFitArima_yw"
+            % 2.3.0: the yw BIC counts the n - p likelihood terms.
+            d = mk("yw BIC log(n - p) (readability review 2.3.0)", 0, strings(0), "bic");
         case "arma2psd_options"
             d = mk("N-014 info.variance one-sided with Sided two", 0, strings(0), "variance");
         case "synthTimeSeries_psd"

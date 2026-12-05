@@ -7,8 +7,8 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %
 %   DESCRIPTION
 %     The sample ACF is the first look at a series before an ARMA model is
-%     identified: rho(k) = c(k)/c(0) at lags 0..maxLag, rho(1) = 1, with
-%     the observed-sample mean removed.
+%     identified: rho(k+1) = c(k)/c(0) for the lags k = 0..maxLag, so
+%     rho(1) = 1, with the observed-sample mean removed.
 %
 %     A complete series gets the textbook biased estimator,
 %     c(k) = sum x(t) x(t+k) / N. A series with NaN at missing epochs of an
@@ -20,7 +20,8 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %
 %   INPUTS
 %     x       (:,1) double   -   Series; NaN marks a missing sample, Inf is
-%                                refused. A matrix is read as x(:).
+%                                refused, at least one sample must be
+%                                observed. A matrix is read as x(:).
 %     maxLag  (1,1) double   -   Largest lag; [] or omitted:
 %                                min(N - 1, 40). Rounded and capped at N - 1.
 %
@@ -41,6 +42,9 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %   ERRORS
 %     Input:
 %       timeSeriesPreparation:tsAcf:badData - an observed sample is Inf.
+%       timeSeriesPreparation:tsAcf:noData - x has no observed sample (empty
+%           or all NaN; 2.3.0, before it returned a NaN mean and an
+%           infinite band).
 %       A non-numeric or complex x, or a maxLag that is not a numeric
 %       scalar or [], is refused by the arguments block with a MATLAB:
 %       identifier.
@@ -64,7 +68,7 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %   See also timeSeriesPreparation.tsmodels.tsPacf, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
@@ -75,7 +79,12 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
     N   = numel(x);
     obs = ~isnan(x);
     if any(~isfinite(x(obs)))
-        error('timeSeriesPreparation:tsAcf:badData','Observed samples must be finite (Inf not allowed).');
+        error('timeSeriesPreparation:tsAcf:badData', ...
+            'Observed samples must be finite (Inf not allowed).');
+    end
+    if ~any(obs)
+        error('timeSeriesPreparation:tsAcf:noData', ...
+            'x has no observed sample (%d samples, all NaN); pass a series with data.', N);
     end
     if isempty(maxLag), maxLag = min(N-1, 40); end
     maxLag = min(round(maxLag), N-1);
@@ -108,5 +117,5 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
         end
     end
     lags = (0:maxLag)';
-    conf = 1.96 / sqrt(max(nPairs(min(2, end)), 1));   % R-010: maxLag 0 has no lag-1 pairs
+    conf = 1.96 / sqrt(max(nPairs(min(2, end)), 1));   % maxLag 0 has no lag-1 pairs (R-010)
 end

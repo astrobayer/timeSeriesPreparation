@@ -1,9 +1,10 @@
-function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
+function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD, options)
 %TSPACF  Sample partial autocorrelation function (Durbin-Levinson, gap-aware).
 %
 %   SYNTAX
 %     [pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x)
 %     [pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x, maxLag)
+%     [pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x, maxLag, MakePSD = true)
 %     [pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x, maxLag, makePSD)
 %
 %   DESCRIPTION
@@ -13,7 +14,7 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
 %
 %     With NaN gaps the ACF is estimated pairwise-complete (see tsAcf), and
 %     such an ACF need not be positive-definite; the recursion can then
-%     return |PACF| > 1, and a warning says so. makePSD = true first
+%     return |PACF| > 1, and a warning says so. MakePSD = true first
 %     projects the ACF onto the nearest positive-semidefinite
 %     autocorrelation, by alternating projection (at most 100 sweeps, to
 %     1e-10) between the PSD cone (eigenvalues clipped at 0) and unit-
@@ -29,9 +30,16 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
 %     maxLag   (1,1) double    -   Largest lag; [] or omitted:
 %                                  min(N - 1, 40). Rounded and capped at
 %                                  N - 1.
-%     makePSD  (1,1) logical   -   Project the ACF onto the nearest PSD
-%                                  autocorrelation first; [] or omitted:
-%                                  false.
+%     makePSD  (1,1) logical   -   (deprecated in 2.3.0, removed in 3.0.0)
+%                                  Positional form of the option MakePSD;
+%                                  [] or omitted: not set.
+%
+%   OPTIONS
+%     MakePSD  (1,1) logical  [false]  Project the ACF onto the nearest
+%                                      positive-semidefinite
+%                                      autocorrelation before the
+%                                      recursion (2.3.0; before only the
+%                                      positional makePSD).
 %
 %   OUTPUTS
 %     pacf  (L,1) double   -   Sample PACF at lags 1..L.
@@ -49,9 +57,12 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
 %       timeSeriesPreparation:tsPacf:unobservableLag - a lag up to maxLag
 %           has no complete pair.
 %     Input:
-%       A non-numeric or complex x, or a maxLag or makePSD that is not a
-%       scalar or [], is refused by the arguments block with a MATLAB:
-%       identifier.
+%       timeSeriesPreparation:tsPacf:aliasConflict - the positional
+%           makePSD and the option MakePSD are both given and differ.
+%       timeSeriesPreparation:tsAcf:noData passes through when x has no
+%       observed sample. A non-numeric or complex x, or a maxLag, makePSD
+%       or MakePSD that is not a scalar or [], is refused by the arguments
+%       block with a MATLAB: identifier.
 %
 %   WARNINGS
 %     Gaps:
@@ -77,13 +88,22 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
 %   See also timeSeriesPreparation.tsmodels.tsAcf, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
         maxLag {mustBeScalarOrEmpty, mustBeNumeric} = []
-        makePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = false
+        makePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
+        options.MakePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
     end
+    % The positional makePSD is the deprecated form of MakePSD (2.3.0).
+    if ~isempty(makePSD) && ~isempty(options.MakePSD) ...
+            && logical(makePSD) ~= logical(options.MakePSD)
+        error('timeSeriesPreparation:tsPacf:aliasConflict', ...
+            ['The positional makePSD (%d) and the option MakePSD (%d) differ; ', ...
+             'pass only MakePSD.'], logical(makePSD), logical(options.MakePSD));
+    end
+    if ~isempty(options.MakePSD), makePSD = options.MakePSD; end
 
     x = x(:);
     N = numel(x);
@@ -103,7 +123,7 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
     % alternating projection between the PSD cone and the unit-diagonal
     % Toeplitz set. Guarantees |PACF|<=1 and a well-posed Durbin-Levinson.
     if makePSD
-        r = local_nearestPDacf([1; r(:)]);
+        r = local_nearestPsdAcf([1; r(:)]);
         r = r(2:end);
     end
 
@@ -124,12 +144,12 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD)
              'interpret with caution or fill gaps before identification.']);
     end
     lags = (1:maxLag)';
-    np = nPairs(2:end); if isempty(np), np = nPairs(1); end   % R-010: maxLag 0
+    np = nPairs(2:end); if isempty(np), np = nPairs(1); end   % maxLag 0 (R-010)
     conf = 1.96 / sqrt(max(min(np), 1));
 end
 
 % ======================================================================
-function r = local_nearestPDacf(r0)
+function r = local_nearestPsdAcf(r0)
 % Nearest positive-semidefinite autocorrelation sequence to r0 (r0(1)=1)
 % by alternating projection: (i) clip eigenvalues of the Toeplitz matrix
 % to >= 0, (ii) restore Toeplitz structure by averaging each diagonal and

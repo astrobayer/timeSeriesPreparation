@@ -19,7 +19,8 @@ function x = tsIntegrate(y, x0)
 %                            returned by tsDiff; [] for d = 0.
 %
 %   OUTPUTS
-%     x  (M+d,1) double   -   Reconstructed series on the original scale.
+%     x  (M+d,1) double   -   Reconstructed series on the original scale,
+%                             M = numel(y), d = numel(x0).
 %
 %   ACCURACY
 %     Exact up to rounding in the cumulative sums; tsIntegrate(tsDiff(x, d))
@@ -48,7 +49,7 @@ function x = tsIntegrate(y, x0)
 %   See also timeSeriesPreparation.tsmodels.tsDiff, timeSeriesPreparation.tsmodels.tsForecast.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         y {mustBeNumeric, mustBeReal, mustBeFinite}

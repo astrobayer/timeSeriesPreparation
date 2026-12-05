@@ -8,7 +8,7 @@ function h = plotResiduals(out)
 %     The drawing half of sigtools' tsCheckResiduals, which always drew in
 %     v1.3.1, split at X-02 (owner decision 2026-09-23). It draws the
 %     figure v1.3.1 drew, in four panels:
-%       - the standardised residuals over time;
+%       - the standardised residuals over the sample index;
 %       - the residual ACF with the +/- white-noise band;
 %       - the normal Q-Q plot, titled with the Jarque-Bera p-value;
 %       - the Ljung-Box p-value ladder with the 5 % line.
@@ -43,7 +43,7 @@ function h = plotResiduals(out)
 %   See also timeSeriesPreparation.tsmodels.tsCheckResiduals, timeSeriesPreparation.tsmodels.tsLjungBox.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         out (1,1) struct
@@ -60,7 +60,7 @@ function h = plotResiduals(out)
 
     h.axes(1) = subplot(2,2,1, 'Parent', h.figure);
     plot(h.axes(1), out.resid, 'k-'); hold(h.axes(1), 'on'); yline(h.axes(1), 0, ':');
-    title(h.axes(1), 'Standardized residuals'); xlabel(h.axes(1), 't');
+    title(h.axes(1), 'Standardized residuals'); xlabel(h.axes(1), 'sample');
     ylabel(h.axes(1), 'z'); grid(h.axes(1), 'on');
 
     h.axes(2) = subplot(2,2,2, 'Parent', h.figure);
