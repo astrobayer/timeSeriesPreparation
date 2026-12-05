@@ -98,7 +98,7 @@ PATCH 2.1.1): new options `Condition` (`tsFitArima`, `tsFitSarima`),
 | L-006 only regression oracles | independent oracles added for the claims of the fixes | the tests above, l006ForecastVarianceClosedForm |
 | L-007 tolerances wider than the claims | the Monte-Carlo claim checks added at the claims' bands | l007* |
 | P-001 Kalman loop cost | fixed: steady gain once P converges (rounding-level change) | equivalence departures of tsFitArima |
-| P-002 PELT quadratic on quiet data | option `MaxSegment` (default Inf, exact); **not changed by default: making `run` use a finite cap changes the segmentation and is the owner's decision** | p002MaxSegmentConstrainedOptimum |
+| P-002 PELT quadratic on quiet data | option `MaxSegment` (default Inf, exact); **not changed by default. Owner, 2026-12-05: "No, keep it at the exact default": `run` keeps `MaxSegment` Inf (exact segmentation, quadratic on quiet days)** | p002MaxSegmentConstrainedOptimum |
 | S-001 p-values by series | fixed: gammainc upper / exp(-Q/2) | s001PValuesClosedForm |
 | S-002 nObs of exact/CSS | fixed | equivalence departure tsFitArima_css |
 | S-003 CSS leading residuals in diagnostics | fixed: NaN | n008CssConditionRecorded |
