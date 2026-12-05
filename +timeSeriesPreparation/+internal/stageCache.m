@@ -53,7 +53,7 @@ function [outs, status] = stageCache(cacheDir, stage, key, nOut, compute)
 %   See also timeSeriesPreparation.internal.contentHash, timeSeriesPreparation.run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         cacheDir (1,1) string
