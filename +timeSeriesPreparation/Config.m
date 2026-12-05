@@ -9,11 +9,17 @@ classdef Config
 %
 %   DESCRIPTION
 %     The settings of every stage, in the sections of CONCEPT 5: mask, qc,
-%     crn, align, fill, noise, unc, drivers, run, export. Each section has a schema,
-%     the list of fields it knows; set refuses a section or a field outside
-%     it, so a misspelt option fails instead of being silently ignored.
-%     Config(arc) records the arc's mission and product and returns the
-%     preset for that product (CONCEPT 5).
+%     crn, align, fill, noise, unc, drivers, run, export. Each section has
+%     a schema, the list of fields it knows (the fields of its default
+%     struct); set refuses a section or a field outside it, so a misspelt
+%     option fails instead of being silently ignored. Config(arc) records
+%     the arc's mission and product and returns the preset for that
+%     product (CONCEPT 5).
+%
+%     Units. The lag and gap fields keep their names, but their units
+%     differ by section: align.maxLag and every maxGap are in seconds;
+%     noise.maxLag, noise.lags and drivers.maxLag are in samples. Each
+%     field below states its unit.
 %
 %     Each section holds the options of its stage (X-10: every section
 %     has its fields; run passes them on). An option whose default
@@ -23,8 +29,8 @@ classdef Config
 %
 %     mask (X-05): fields removeBits (qualflg bits that remove), snrFraction
 %     (the "snr" threshold as a fraction of the median), thrMargin and
-%     eclipseMargin ([] = half the CRN fit interval of the crn preset) and
-%     crnEdge (false). Presets (owner decisions 2026-09-24, from the RL04
+%     eclipseMargin (s; [] = half the CRN fit interval of the crn preset)
+%     and crnEdge (false). Presets (owner decisions 2026-09-24, from the RL04
 %     file headers): ACT1B removes bits 5-7, the L1B fill flags; KBR1B and
 %     LRI1B remove bit 0 (phase break) and bits 6-7 (fill flags) and set
 %     snrFraction 0.5, provisional until real data refine it. Every other
@@ -43,24 +49,26 @@ classdef Config
 %     1 Hz CRN output. Any other product removes no bit and has no snr
 %     layer unless told.
 %
-%     crn (X-04): field preset, the crnKernel preset the product was filtered
-%     with in L1B processing - "ACC" for ACC1B (GRACE), ACT1B and ACH1B
-%     (GRACE-FO), "KBR" for KBR1B (R-1 App. B; R-2 PDF p. 20). Any other product leaves
-%     it "" (not known, so not assumed).
+%     crn (X-04): field preset, the crnKernel preset the product was
+%     filtered with in L1B processing - "ACC" for ACC1B (GRACE and
+%     GRACE-FO alike), ACT1B and ACH1B (GRACE-FO), "KBR" for KBR1B (R-1
+%     App. B; R-2 PDF p. 20). Any other product leaves it "" (not known,
+%     so not assumed). mask derives its default margins from it.
 %
-%     align (X-06): fields method ("pchip"), maxGap ([] = 1.5 x the median
-%     reference step), maxLag (60 s) and threshold (1 s), the options of
-%     align and checkAlignment (CONCEPT 6.1, row 3). maxLag and threshold
+%     align (X-06): fields method ("pchip"), maxGap (s; [] = 1.5 x the
+%     median reference step), maxLag (60 s) and threshold (1 s), the
+%     options of align and checkAlignment (CONCEPT 6.1, row 3). maxLag and threshold
 %     are CONCEPT's numbers; pchip is v2's measured choice (see align).
 %
-%     fill (X-08): fields method ("none", CONCEPT Q3), maxGap ([] s: no
-%     default, a collocation without it refuses) and window ([] = the
-%     largest the covariance model allows), the options of fill.
+%     fill (X-08): fields method ("none", CONCEPT Q3), maxGap (s, fill's
+%     MaxGapDuration; [] = no default, a collocation without it refuses)
+%     and window ([] = the largest the covariance model allows), the
+%     options of fill.
 %
-%     drivers (X-09): fields method ("pchip") and maxGap ([] = 1.5 x each
-%     driver's median step), the options of drivers, and maxLag ([] in
-%     samples, no default: correlate needs it given), and maxVif (10, the
-%     VIF gate of regressDrivers; owner decision 2026-09-24, provisional
+%     drivers (X-09): fields method ("pchip") and maxGap (s; [] = 1.5 x
+%     each driver's median step), the options of drivers, and maxLag
+%     (samples; [] = no default: correlate needs it given), and maxVif
+%     (10, the VIF gate of regressDrivers; owner decision 2026-09-24, provisional
 %     until real data refine it), CONCEPT 7.
 %
 %     unc (X-07): the gate and the uncertainty stages (CONCEPT 6.1, rows 6
@@ -84,7 +92,8 @@ classdef Config
 %
 %     noise (X-10): order ([p q], no default, R5: without it run skips the
 %     noise stage) and noise's options method ("exact"), maxLag (100
-%     samples), lags (20) and welchAverages (32), with noise's defaults.
+%     samples, noise's AcvMaxLag), lags (20 samples, noise's
+%     LjungBoxLags) and welchAverages (32), with noise's defaults.
 %
 %     run (X-10): filterReference ([] = not stated; true filters the
 %     reference with the crn preset before align, false leaves it; see
@@ -108,7 +117,8 @@ classdef Config
 %     arc      (1,1) Arc      -   The arc whose product selects the preset.
 %     section  (1,1) string   -   One of Config.Sections.
 %     field    (1,1) string   -   A field of that section's schema.
-%     value    (1,1) any      -   The setting.
+%     value    (:,:) any      -   The setting, of the size the field
+%                                 holds (removeBits is 1 x K).
 %
 %   OUTPUTS
 %     cfg  (1,1) Config   -   Properties: mission, product, and one struct
@@ -132,19 +142,20 @@ classdef Config
 %     s = toStruct(cfg);
 %
 %   LIMITATIONS
-%     Presets exist for ACC1B, ACT1B, ACH1B, KBR1B and LRI1B; any other product
-%     gets the defaults. The crn preset of classic ACC1B ("ACC", 140.7 s)
+%     Presets exist for ACC1B, ACT1B, ACH1B, KBR1B and LRI1B; any other
+%     product gets the defaults. The crn preset of classic ACC1B ("ACC", 140.7 s)
 %     is GRACE-FO's; whether classic L1B used the handbook's 70.7 s is
 %     open (V-1), there being no public classic ACC1A to test it on.
 %
 %   REFERENCES
-%     docs/CONCEPT.md section 5 (Config), R5 (no assumed defaults). R-1: GRACE
-%     L1B ATBD, JPL D-27672, App. B. R-2: GRACE-FO L1 Handbook, JPL D-56935.
+%     docs/CONCEPT.md section 5 (Config), R5 (no assumed defaults). R-1:
+%     GRACE L1B ATBD, JPL D-27672, App. B. R-2: GRACE-FO L1 Handbook, JPL
+%     D-56935.
 %
 %   See also timeSeriesPreparation.Arc, timeSeriesPreparation.run, timeSeriesPreparation.mask, timeSeriesPreparation.crnKernel, timeSeriesPreparation.align, timeSeriesPreparation.fill, timeSeriesPreparation.observability, timeSeriesPreparation.drivers.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Sections = ["mask" "qc" "crn" "align" "fill" "noise" "unc" "drivers" "run" "export"]
@@ -156,8 +167,8 @@ classdef Config
         mask = struct("removeBits", zeros(1, 0), "snrFraction", [], "thrMargin", [], ...
             "eclipseMargin", [], "crnEdge", false)
         qc = struct("whitening", "none", "window", [], "hampelWindow", 61, ...
-            "hampelThreshold", 4, "hampelMinSigma", 0, "impulseThreshold", 5, "jumpModel", "level", ...
-            "jumpPenalty", [], "jumpMinSegment", 30, "templates", false)
+            "hampelThreshold", 4, "hampelMinSigma", 0, "impulseThreshold", 5, ...
+            "jumpModel", "level", "jumpPenalty", [], "jumpMinSegment", 30, "templates", false)
         crn = struct("preset", "")
         align = struct("method", "pchip", "maxGap", [], "maxLag", 60, "threshold", 1)
         fill = struct("method", "none", "maxGap", [], "window", [])
@@ -220,11 +231,9 @@ classdef Config
             end
             known = schema(section);
             if ~any(field == known)
-                list = "(none yet)";
-                if ~isempty(known), list = strjoin(known, ", "); end
                 error("timeSeriesPreparation:Config:unknownField", ...
                     "Section ""%s"" has no field ""%s""; known: %s.", ...
-                    section, field, list);
+                    section, field, strjoin(known, ", "));
             end
             cfg.(section).(field) = value;
         end
@@ -242,31 +251,8 @@ classdef Config
 end
 
 function known = schema(section)
-% Fields SECTION accepts; each stage adds its own case in its work package.
-    switch section
-        case "mask"
-            known = ["removeBits" "snrFraction" "thrMargin" "eclipseMargin" "crnEdge"];
-        case "crn"
-            known = "preset";
-        case "align"
-            known = ["method" "maxGap" "maxLag" "threshold"];
-        case "fill"
-            known = ["method" "maxGap" "window"];
-        case "drivers"
-            known = ["method" "maxGap" "maxLag" "maxVif"];
-        case "unc"
-            known = ["minWeightFraction" "blockLength" "nBoot" "level" "folds"];
-        case "qc"
-            known = ["whitening" "window" "hampelWindow" "hampelThreshold" "hampelMinSigma" ...
-                "impulseThreshold" "jumpModel" "jumpPenalty" "jumpMinSegment" "templates"];
-        case "noise"
-            known = ["order" "method" "maxLag" "lags" "welchAverages"];
-        case "run"
-            known = ["filterReference" "seed" "cacheDir" "parallel" "outDir" "overwrite" "mixedRelease" "format"];
-        case "export"
-            known = ["creator" "creatorOrcid" "creatorEmail" "institution" "publisher" ...
-                "license" "title" "project"];
-        otherwise
-            known = strings(1, 0);
-    end
+% Fields SECTION accepts: the fields of its default struct, in their order,
+% so a new field is declared once, in the properties block. set calls it
+% only for a section of Config.Sections.
+    known = string(fieldnames(timeSeriesPreparation.Config().(section)))';
 end

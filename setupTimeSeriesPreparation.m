@@ -48,7 +48,8 @@ function info = setupTimeSeriesPreparation(options)
 %
 %   OUTPUTS
 %     info  (1,1) struct   -   Fields: root (1,1) string, the repository
-%                              root; version (1,1) string, from Contents.m;
+%                              root; version (1,1) string, from Contents.m
+%                              (internal.toolboxVersion);
 %                              gracefoReading (1,1) logical, true when the
 %                              optional dependency resolves; saved
 %                              (1,1) logical, true when savepath wrote
@@ -97,7 +98,7 @@ function info = setupTimeSeriesPreparation(options)
 %   See also timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport, timeSeriesPreparationCiGate.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.GracefoReading (1,1) string = ""
@@ -128,9 +129,7 @@ function info = setupTimeSeriesPreparation(options)
     end
     addpath(char(root), char(fullfile(root, "demos")));
 
-    head = regexp(fileread(fullfile(root, "+timeSeriesPreparation", "Contents.m")), ...
-        "% Version (\d+\.\d+\.\d+)", "tokens", "once");
-    info = struct("root", root, "version", string(head{1}), ...
+    info = struct("root", root, "version", timeSeriesPreparation.internal.toolboxVersion(), ...
         "gracefoReading", ~isempty(meta.package.fromName('gracefoReading')), ...
         "saved", false, "dataPool", "", "data", []);
 
@@ -144,10 +143,12 @@ function info = setupTimeSeriesPreparation(options)
             fprintf("  gracefoReading: resolves (%s)\n", ...
                 fileparts(fileparts(which("gracefoReading.findGaps"))));
             if isempty(which("gracefoReading.poolFiles"))
-                fprintf("  gracefoReading: no poolFiles (before 2.2.0); the realdata tests cannot read the pool's archives\n");
+                fprintf("  gracefoReading: no poolFiles (before 2.2.0); " + ...
+                    "the realdata tests cannot read the pool's archives\n");
             end
         else
-            fprintf("  gracefoReading: not on the path (optional; L1B-specific functions refuse)\n");
+            fprintf("  gracefoReading: not on the path " + ...
+                "(optional; L1B-specific functions refuse)\n");
         end
         if info.saved
             fprintf("  path saved (savepath)\n");
@@ -169,9 +170,9 @@ function info = setupTimeSeriesPreparation(options)
             rethrow(err);
         end
     end
-    [text, info.data] = timeSeriesPreparation.internal.poolReport(info.dataPool);
+    [poolText, info.data] = timeSeriesPreparation.internal.poolReport(info.dataPool);
     if options.Verbose
-        fprintf("%s", text);
+        fprintf("%s", poolText);
     end
 end
 

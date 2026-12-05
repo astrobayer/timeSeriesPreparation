@@ -114,7 +114,7 @@ function [asd, info] = noiseReference(model, f, options)
 %   See also timeSeriesPreparation.noise, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.crnKernel.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 22:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) string
@@ -176,11 +176,11 @@ function [asd, info] = noiseReference(model, f, options)
         names = ["acceleration" "jerk" "acceleration, second derivative"];
         units = ["m/s^2" "m/s^3" "m/s^4"];
     end
-    axis = "";
+    axisName = "";
     if hasAxis
-        axis = options.Axis;
+        axisName = options.Axis;
     end
-    info = struct("model", model, "axis", axis, "quantity", names(n + 1), ...
+    info = struct("model", model, "axis", axisName, "quantity", names(n + 1), ...
         "unit", units(n + 1) + "/sqrt(Hz)", "status", status, "band", band, ...
         "inBand", f >= band(1) & f <= band(2), "source", source);
 end

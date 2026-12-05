@@ -11,9 +11,16 @@
 %     Arc        - One instrument time series on int64 GPS-ns epochs, with
 %                  weights, layers and provenance.
 %     Config     - Instrument settings in ten sections.
-%     crnKernel  - The CRN-class digital filter of the GRACE L1B ATBD, as printed.
-%     noiseReference - Published noise ASDs of the GRACE-FO instruments (LRI,
-%                  KBR, ACC).
+%
+%   Reference models and time (L1)
+%     crnKernel      - The CRN-class digital filter of the GRACE L1B ATBD, as
+%                      printed.
+%     noiseReference - Published noise ASDs of the GRACE-FO instruments
+%                      (LRI, KBR, ACC).
+%     gpsnsToUtc     - UTC datetimes of int64 GPS nanoseconds, leap seconds
+%                      counted, whole seconds exact.
+%     utcToGpsns     - int64 GPS nanoseconds of UTC datetimes, exact to the
+%                      nanosecond.
 %
 %   Stages (L2)
 %     mask            - Named removal layers from qualflg, SNR, THR1B,
@@ -59,16 +66,32 @@
 %     tsmodels   - help timeSeriesPreparation.tsmodels
 %
 %   Internal
+%     internal.armaStateSpace  - Harvey state-space form of an ARMA model
+%                                (tsmodels).
+%     internal.assignPriors    - Each event gets the source of the nearest
+%                                prior within a window (qc detectors).
 %     internal.blockLength     - Automatic block length for block resampling
 %                                (Politis-White, Patton correction).
 %     internal.contentHash     - SHA-256 of the content of values, the key of
 %                                the stage cache.
 %     internal.dataCatalogue   - The products the realdata tests read from the
 %                                pool, and the owner documenting each.
+%     internal.dataPool        - The data pool root, resolved by the data
+%                                pool convention (docs/DATA_POOL.md 1).
 %     internal.dlyap           - Stationary covariance P = T P T' + Q, the one
 %                                Lyapunov solver of the toolbox.
 %     internal.fileSha256      - SHA-256 of a file's bytes, the integrity
 %                                record of a campaign's day files.
+%     internal.fnv1a32         - 32-bit FNV-1a hash of a text's UTF-8 bytes,
+%                                exact (the hash of internal.stageSeed).
+%     internal.kalmanFilter    - Missing-data Kalman filter of an ARMA state
+%                                space to the end of a record (tsForecast).
+%     internal.nConditioned    - Number of leading residuals a fit fixes at
+%                                zero (no innovations).
+%     internal.normInv         - Standard-normal quantile (Acklam), no
+%                                Statistics Toolbox needed.
+%     internal.pacf2coef       - Durbin-Levinson map from partial
+%                                autocorrelations to coefficients.
 %     internal.poolReport      - Which catalogued products are in the pool;
 %                                the message setup prints.
 %     internal.provenance      - Metadata record of the qc units.
@@ -82,6 +105,12 @@
 %                                and stored.
 %     internal.stageSeed       - RNG seed of a stage: its name hashed, plus the
 %                                caller's seed.
+%     internal.suppressPeaks   - Greedy peak picking above a threshold (qc
+%                                detectors).
 %     internal.toolboxVersion  - The version stated in this file.
+%     internal.validateEpoch   - Refuse an Epoch that is not a K x 1 UTC
+%                                datetime (qc detectors).
+%     internal.validatePriors  - The priors as a qc.eventTable, or a
+%                                refusal (qc detectors).
 %
 %   Demos: demos/sigtoolsDemo lists the sigtools demos.

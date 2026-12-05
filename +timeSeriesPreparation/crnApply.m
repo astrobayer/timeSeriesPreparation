@@ -6,12 +6,12 @@ function out = crnApply(arc, kernel, options)
 %     out = timeSeriesPreparation.crnApply(arc, kernel, OutputEpochs = t1Hz, Derivative = 1)
 %
 %   DESCRIPTION
-%     Computes out_i = sum_{n=-Nh..Nh} K_n x_{i-n}, the filter of the GRACE
-%     L1B ATBD App. B with K the kernel's F, dF or ddF (crnKernel), on the
-%     raw-rate grid of the arc, and evaluates the sum ONLY at the requested
-%     output epochs (CONCEPT 6.1, item 11). ACC1B at 1 Hz from 10 Hz input
-%     needs a tenth of the multiply-adds of convolving at the full rate and
-%     sampling afterwards - about 3.6e8 instead of 3.6e9 per day for three
+%     Computes out_i = sum_{n=-Nh..Nh} w_n x_{i-n}, the filter of the GRACE
+%     L1B ATBD App. B with the taps w_n the kernel's F, dF or ddF
+%     (crnKernel), on the raw-rate grid of the arc, and evaluates the sum
+%     ONLY at the requested output epochs (CONCEPT 6.1, item 11). ACC1B at
+%     1 Hz from 10 Hz input needs a tenth of the multiply-adds of
+%     convolving at the full rate and sampling afterwards - about 3.6e8 instead of 3.6e9 per day for three
 %     axes - and the numbers are the same bit for bit, because every output
 %     is the same sum over n in the same order whichever epochs are asked
 %     for. For the same reason a long arc evaluated in pieces with half-span
@@ -24,10 +24,11 @@ function out = crnApply(arc, kernel, options)
 %     removed by a layer of the input and were not filled (2.2.0): edges,
 %     gaps, masked and filled samples never leak into a filtered value. The
 %     derivatives sum the window minus its centre value (their kernels sum
-%     to 0), which keeps the absolute precision of a large offset. Those samples form the layer "crnWindow" of
-%     the result, so a fit weights them zero. The result keeps names, mission,
-%     product, release and provenance (Arc.derive); units gain "/s" or "/s^2"
-%     for the derivatives.
+%     to 0), which keeps the absolute precision of a large offset. The
+%     NaN outputs form the layer "crnWindow" of the result, so a fit
+%     weights them zero. The result keeps names, mission, product, release
+%     and provenance (Arc.derive); units gain "/s" or "/s^2" for the
+%     derivatives.
 %
 %   INPUTS
 %     arc     (1,1) Arc      -   Input on the raw-rate grid, e.g. 10 Hz ACC1A.
@@ -90,7 +91,7 @@ function out = crnApply(arc, kernel, options)
 %   See also timeSeriesPreparation.crnKernel, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-27 10:45 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
@@ -99,10 +100,10 @@ function out = crnApply(arc, kernel, options)
         options.Derivative (1,1) double {mustBeMember(options.Derivative, [0 1 2])} = 0
     end
 
-    taps = ["F" "dF" "ddF"];
-    need = ["fs" "Nh" "preset" "dcGain" "source" taps];
+    tapNames = ["F" "dF" "ddF"];
+    need = ["fs" "Nh" "preset" "dcGain" "source" tapNames];
     if ~all(isfield(kernel, need)) || any(arrayfun(@(f) ...
-            ~isequal(size(kernel.(f)), [2 * kernel.Nh + 1, 1]), taps))
+            ~isequal(size(kernel.(f)), [2 * kernel.Nh + 1, 1]), tapNames))
         error("timeSeriesPreparation:crnApply:badKernel", ...
             "kernel must come from timeSeriesPreparation.crnKernel " + ...
             "(fields fs, Nh, preset, dcGain, source, F, dF, ddF with Nf x 1 taps).");
@@ -115,44 +116,47 @@ function out = crnApply(arc, kernel, options)
         error("timeSeriesPreparation:crnApply:rate", ...
             "1e9/fs = %.17g ns is not a whole number of nanoseconds.", step);
     end
-    step = int64(step);
-    K = kernel.(taps(options.Derivative + 1));
+    step = int64(step);                         % ns per raw sample
+    taps = kernel.(tapNames(options.Derivative + 1));
     Nh = kernel.Nh;
 
     t0 = arc.t(1);
-    j = arc.t - t0;
-    if any(mod(j, step) ~= 0)
+    offsetNs = arc.t - t0;                      % int64 ns past the first input epoch
+    if any(mod(offsetNs, step) ~= 0)
         error("timeSeriesPreparation:crnApply:notOnGrid", ...
             "Input epoch %d is not a whole number of %d ns steps from the first.", ...
-            find(mod(j, step) ~= 0, 1), step);
+            find(mod(offsetNs, step) ~= 0, 1), step);
     end
     tOut = options.OutputEpochs;
-    jOut = tOut - t0;
-    if any(mod(jOut, step) ~= 0) || any(diff(tOut) <= 0)
+    outOffsetNs = tOut - t0;
+    if any(mod(outOffsetNs, step) ~= 0) || any(diff(tOut) <= 0)
         error("timeSeriesPreparation:crnApply:epochNotOnGrid", ...
             "OutputEpochs must be strictly increasing and on the input grid " + ...
             "(t0 + j * %d ns).", step);
     end
 
     % The raw series on its full grid; gaps and removed samples are NaN.
-    L = double(j(end) / step) + 1;
+    L = double(offsetNs(end) / step) + 1;
     x = NaN(L, size(arc.obs, 2));
-    x(double(j / step) + 1, :) = arc.obs;
-    x(double(j(arc.weights == 0) / step) + 1, :) = NaN;
-    x(double(j(arc.filled) / step) + 1, :) = NaN;   % L-005: a filled row is no measurement (CONCEPT 5.2)
+    x(double(offsetNs / step) + 1, :) = arc.obs;
+    x(double(offsetNs(arc.weights == 0) / step) + 1, :) = NaN;
+    % a filled row is no measurement (CONCEPT 5.2; L-005)
+    x(double(offsetNs(arc.filled) / step) + 1, :) = NaN;
 
     % Only output epochs whose whole window lies on the grid are summed.
-    i = double(jOut / step) + 1;
-    inside = i - Nh >= 1 & i + Nh <= L;
-    iv = i(inside);
+    outRow = double(outOffsetNs / step) + 1;    % row of each output epoch in x
+    inside = outRow - Nh >= 1 & outRow + Nh <= L;
+    iv = outRow(inside);
     y = zeros(numel(iv), size(x, 2));
-    % S-005: a derivative kernel sums to 0, so the window's centre value can
-    % be subtracted first; a large offset (an LRI range) then keeps its
-    % absolute precision. The filter (Derivative 0) sums to dcGain.
+    % A derivative kernel sums to 0, so the window's centre value can be
+    % subtracted first; a large offset (an LRI range) then keeps its
+    % absolute precision (S-005). The filter (Derivative 0) sums to dcGain.
     xc = zeros(numel(iv), size(x, 2));
-    if options.Derivative > 0, xc = x(iv, :); end
+    if options.Derivative > 0
+        xc = x(iv, :);
+    end
     for n = -Nh:Nh
-        y = y + K(n + Nh + 1) * (x(iv - n, :) - xc);
+        y = y + taps(n + Nh + 1) * (x(iv - n, :) - xc);
     end
     obs = NaN(numel(tOut), size(x, 2));
     obs(inside, :) = y;

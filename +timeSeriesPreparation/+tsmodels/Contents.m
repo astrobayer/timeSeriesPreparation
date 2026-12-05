@@ -45,6 +45,7 @@
 %                          tsCheckResiduals.
 %
 %   The discrete Lyapunov solver shared with spectral is
-%   timeSeriesPreparation.internal.dlyap. Helpers shared inside the
-%   package (not public) live in +tsmodels/private: armaStateSpace,
-%   kalmanFilter, nConditioned, normInv, pacf2coef.
+%   timeSeriesPreparation.internal.dlyap. The helpers shared by the
+%   fitters and forecasters are internal too: internal.armaStateSpace,
+%   internal.kalmanFilter, internal.nConditioned, internal.normInv and
+%   internal.pacf2coef.

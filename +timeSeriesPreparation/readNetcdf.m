@@ -11,7 +11,8 @@ function d = readNetcdf(file)
 %     attributes observation_variables and residual_variables, in that
 %     order; layers decoded from their bits by flag_masks and
 %     flag_meanings; the events, when event_count is not -1, rebuilt as a
-%     qc.eventTable with UTC epochs (GPS minus the leap seconds, as run).
+%     qc.eventTable with UTC epochs (gpsnsToUtc: GPS minus the leap
+%     seconds, as run).
 %     It returns a struct, not an Arc: an Arc is built from the L1B reader's
 %     metadata, which the file keeps only as attributes.
 %
@@ -30,8 +31,9 @@ function d = readNetcdf(file)
 %
 %   ACCURACY
 %     Exact for t, obs, weights, filled, layers and the residual (the
-%     values are read as stored). Event epochs to about 1 microsecond (see
-%     exportNetcdf).
+%     values are read as stored). Event epochs: the stored int64 GPS
+%     nanoseconds are exact, and gpsnsToUtc keeps them to well below 1 ns
+%     (files written before 2.3.0 hold them to about 1 microsecond).
 %
 %   ERRORS
 %     Input:
@@ -57,16 +59,17 @@ function d = readNetcdf(file)
 %     docs/CONCEPT.md 5.2; HANDOVER X-18; CF Conventions 1.12 section 3.5
 %     (flags).
 %
-%   See also timeSeriesPreparation.exportNetcdf, timeSeriesPreparation.qc.eventTable.
+%   See also timeSeriesPreparation.exportNetcdf, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.qc.eventTable.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
     end
     if ~isfile(file)
-        error("timeSeriesPreparation:readNetcdf:fileNotFound", "%s does not exist -> check the path", file);
+        error("timeSeriesPreparation:readNetcdf:fileNotFound", ...
+            "%s does not exist -> check the path", file);
     end
     f = char(file);
     info = ncinfo(f);
@@ -74,7 +77,9 @@ function d = readNetcdf(file)
     for g = info.Attributes
         name = matlab.lang.makeValidName(g.Name);
         v = g.Value;
-        if ischar(v), v = string(v); end
+        if ischar(v)
+            v = string(v);
+        end
         a.(name) = v;
     end
     if ~isfield(a, "schema_version") || a.schema_version ~= "1"
@@ -126,9 +131,11 @@ function d = readNetcdf(file)
             meanings = split(string(ncreadatt(f, char(v), "flag_meanings")));
             cols{k} = meanings(double(ncread(f, char(v))));
         end
-        d.events = timeSeriesPreparation.qc.eventTable(utcOf(ncread(f, "event_start")), ...
-            utcOf(ncread(f, "event_end")), cols{1}, cols{2}, ncread(f, "event_amplitude"), ...
-            ncread(f, "event_sigma"), cols{3}, ncread(f, "event_confidence"));
+        d.events = timeSeriesPreparation.qc.eventTable( ...
+            timeSeriesPreparation.gpsnsToUtc(ncread(f, "event_start")), ...
+            timeSeriesPreparation.gpsnsToUtc(ncread(f, "event_end")), cols{1}, cols{2}, ...
+            ncread(f, "event_amplitude"), ncread(f, "event_sigma"), cols{3}, ...
+            ncread(f, "event_confidence"));
     end
 end
 
@@ -140,11 +147,4 @@ function w = words(a, name)
     if isfield(a, name) && strlength(a.(name)) > 0
         w = split(a.(name))';
     end
-end
-
-function e = utcOf(t)
-% UTC datetimes of int64 GPS nanoseconds, as run.
-    t0 = datetime(2000, 1, 1, 11, 59, 47, "TimeZone", "UTCLeapSeconds");
-    e = t0 + seconds(double(t) * 1e-9);
-    e.TimeZone = "UTC";
 end

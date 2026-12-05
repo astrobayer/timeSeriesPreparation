@@ -30,7 +30,8 @@ function info = exportNetcdf(file, arc, options)
 %                         event_axis, event_source (byte codes with
 %                         flag_values and flag_meanings), event_amplitude,
 %                         event_sigma, event_confidence.
-%     Global attributes: the ACDD 1.3 set (title, summary, keywords, id, history,
+%     Global attributes: the ACDD 1.3 set (title, summary, keywords - the
+%     arc's mission, product and topic -, id, history,
 %     source, platform, instrument, processing_level, product_version,
 %     date_created, creator_name/_email/_url/_type/_institution,
 %     institution, publisher_name, license, project, time_coverage_start/
@@ -51,12 +52,16 @@ function info = exportNetcdf(file, arc, options)
 %     Residual   (1,1) Arc      []       The residual on arc.t (run's
 %                                        diagnostics.residual).
 %     Events     (N,8) table    []       qc.eventTable rows (run's
-%                                        flags.events).
-%     Metadata   (1,1) struct   -        Config.export: creator
+%                                        flags.events); tStart, tEnd UTC
+%                                        datetimes, stored as int64 GPS
+%                                        ns (utcToGpsns).
+%     Metadata   (1,1) struct   [none]   Config.export: creator
 %                                        (required), creatorOrcid,
 %                                        creatorEmail, institution,
 %                                        publisher, license, title,
-%                                        project.
+%                                        project. Required in effect:
+%                                        without a creator the call
+%                                        refuses (metadataMissing).
 %     Overwrite  (1,1) logical  [false]  Replace an existing file and
 %                                        sidecar.
 %     Created    (1,1) string   [now]    date_created, ISO 8601 UTC.
@@ -69,8 +74,8 @@ function info = exportNetcdf(file, arc, options)
 %   ACCURACY
 %     time, the observations, weights, filled, layers and the residual
 %     are written as stored: readNetcdf returns them bit for bit
-%     (TestExport). Event epochs are UTC datetimes; their GPS nanoseconds
-%     come from a duration and are exact to about 1 microsecond.
+%     (TestExport). Event epochs are UTC datetimes; utcToGpsns stores
+%     their GPS nanoseconds exactly (before 2.3.0: to about 1 microsecond).
 %
 %   ERRORS
 %     Input:
@@ -109,10 +114,10 @@ function info = exportNetcdf(file, arc, options)
 %     (time, units_metadata); CF 1.13 (2025-12-17) Appendix M. ACDD 1.3
 %     (ESIP, 2015). W3C PROV-O (2013). docs/CONCEPT.md 5.2; HANDOVER X-18.
 %
-%   See also timeSeriesPreparation.readNetcdf, timeSeriesPreparation.internal.provJsonLd, timeSeriesPreparation.run, timeSeriesPreparation.Config.
+%   See also timeSeriesPreparation.readNetcdf, timeSeriesPreparation.utcToGpsns, timeSeriesPreparation.internal.provJsonLd, timeSeriesPreparation.run, timeSeriesPreparation.Config.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
@@ -123,6 +128,8 @@ function info = exportNetcdf(file, arc, options)
         options.Overwrite (1,1) logical = false
         options.Created (1,1) string = ""
     end
+
+    %% validation
     m = metadata(options.Metadata);
     names = arc.names;
     reserved = ["time" "weights" "filled" "layers"];
@@ -130,7 +137,8 @@ function info = exportNetcdf(file, arc, options)
         | ismember(names, reserved) | startsWith(names, ["residual_" "event_"]);
     if any(bad)
         error("timeSeriesPreparation:exportNetcdf:inputName", ...
-            "observation name '%s' is not a NetCDF-safe identifier or is reserved -> rename the column", ...
+            "observation name '%s' is not a NetCDF-safe identifier or is reserved " + ...
+            "-> rename the column", ...
             names(find(bad, 1)));
     end
     res = options.Residual;
@@ -148,7 +156,8 @@ function info = exportNetcdf(file, arc, options)
     layerNames = string(fieldnames(arc.layers))';
     if numel(layerNames) > 32
         error("timeSeriesPreparation:exportNetcdf:tooManyLayers", ...
-            "the arc has %d layers; the layers variable holds 32 -> merge layers before export", numel(layerNames));
+            "the arc has %d layers; the layers variable holds 32 -> merge layers before export", ...
+            numel(layerNames));
     end
     [folder, stem, ext] = fileparts(file);
     prov = fullfile(folder, stem + ".prov.jsonld");
@@ -156,8 +165,12 @@ function info = exportNetcdf(file, arc, options)
         error("timeSeriesPreparation:exportNetcdf:fileExists", ...
             "%s or its sidecar exists -> pass Overwrite = true or choose another name", file);
     end
-    if isfile(file), delete(file); end
-    if folder ~= "" && ~isfolder(folder), mkdir(folder); end
+    if isfile(file)
+        delete(file);
+    end
+    if folder ~= "" && ~isfolder(folder)
+        mkdir(folder);
+    end
 
     created = options.Created;
     if created == ""
@@ -168,7 +181,8 @@ function info = exportNetcdf(file, arc, options)
     f = char(file);
     variables = strings(1, 0);
 
-    put(f, "time", arc.t, "int64", {'time', K}, [], true);
+    %% time, observations, weights, filled (the first variable creates the file)
+    put(f, "time", arc.t, "int64", {'time', K}, [], CreateFile = true);
     att(f, "time", "units", "nanoseconds since 2000-01-01 12:00:00");
     att(f, "time", "calendar", "standard");
     att(f, "time", "units_metadata", "leap_seconds: none");
@@ -177,49 +191,59 @@ function info = exportNetcdf(file, arc, options)
     att(f, "time", "axis", "T");
     variables(end+1) = "time";
     for k = 1:numel(names)
-        put(f, names(k), arc.obs(:, k), "double", {'time', K}, NaN, false);
+        put(f, names(k), arc.obs(:, k), "double", {'time', K}, NaN);
         att(f, names(k), "units", arc.units(k));
         att(f, names(k), "long_name", names(k) + " (" + arc.product + ")");
         variables(end+1) = names(k); %#ok<AGROW>
     end
-    put(f, "weights", arc.weights, "double", {'time', K}, [], false);
+    put(f, "weights", arc.weights, "double", {'time', K}, []);
     att(f, "weights", "units", "1");
-    att(f, "weights", "long_name", "sample weight, the minimum over the layers (1 kept, 0 removed)");
-    put(f, "filled", int8(arc.filled), "int8", {'time', K}, [], false);
+    att(f, "weights", "long_name", ...
+        "sample weight, the minimum over the layers (1 kept, 0 removed)");
+    put(f, "filled", int8(arc.filled), "int8", {'time', K}, []);
     att(f, "filled", "flag_values", int8([0 1]));
     att(f, "filled", "flag_meanings", "measured filled");
     att(f, "filled", "long_name", "sample filled by the gap stage");
     variables = [variables "weights" "filled"];
+
+    %% layers, one bit each
     if ~isempty(layerNames)
         bits = zeros(K, 1, "uint32");
         for j = 1:numel(layerNames)
             bits = bitor(bits, uint32(arc.layers.(layerNames(j))) * uint32(2^(j - 1)));
         end
-        put(f, "layers", bits, "uint32", {'time', K}, [], false);
+        put(f, "layers", bits, "uint32", {'time', K}, []);
         att(f, "layers", "flag_masks", uint32(2 .^ (0:numel(layerNames) - 1)));
         att(f, "layers", "flag_meanings", strjoin(layerNames, " "));
         att(f, "layers", "long_name", "removal layers, one bit each");
         variables(end+1) = "layers";
     end
+
+    %% residual
     resNames = strings(1, 0);
     if ~isempty(res)
         for k = 1:numel(res.names)
             v = "residual_" + res.names(k);
-            put(f, v, res.obs(:, k), "double", {'time', K}, NaN, false);
+            put(f, v, res.obs(:, k), "double", {'time', K}, NaN);
             att(f, v, "units", res.units(k));
-            att(f, v, "long_name", "residual of " + res.names(k) + ": obs - (bias + scale x reference)");
+            att(f, v, "long_name", "residual of " + res.names(k) + ...
+                ": obs - (bias + scale x reference)");
             resNames(end+1) = v; %#ok<AGROW>
         end
         variables = [variables resNames];
     end
+
+    %% events
     nEvents = -1;                                       % -1: no Events given
     if given
         nEvents = height(ev);
     end
     if nEvents > 0
         N = nEvents;
-        put(f, "event_start", gpsOf(ev.tStart), "int64", {'event', N}, [], false);
-        put(f, "event_end", gpsOf(ev.tEnd), "int64", {'event', N}, [], false);
+        put(f, "event_start", timeSeriesPreparation.utcToGpsns(ev.tStart), "int64", ...
+            {'event', N}, []);
+        put(f, "event_end", timeSeriesPreparation.utcToGpsns(ev.tEnd), "int64", ...
+            {'event', N}, []);
         for v = ["event_start" "event_end"]
             att(f, v, "units", "nanoseconds since 2000-01-01 12:00:00");
             att(f, v, "calendar", "standard");
@@ -229,36 +253,38 @@ function info = exportNetcdf(file, arc, options)
         for c = ["class" "axis" "source"]
             [~, code] = ismember(ev.(c), codes.(c));
             v = "event_" + c;
-            put(f, v, int8(code), "int8", {'event', N}, [], false);
+            put(f, v, int8(code), "int8", {'event', N}, []);
             att(f, v, "flag_values", int8(1:numel(codes.(c))));
             att(f, v, "flag_meanings", strjoin(codes.(c), " "));
         end
-        put(f, "event_amplitude", ev.amplitude, "double", {'event', N}, NaN, false);
-        put(f, "event_sigma", ev.sigma, "double", {'event', N}, NaN, false);
-        put(f, "event_confidence", ev.confidence, "double", {'event', N}, [], false);
+        put(f, "event_amplitude", ev.amplitude, "double", {'event', N}, NaN);
+        put(f, "event_sigma", ev.sigma, "double", {'event', N}, NaN);
+        put(f, "event_confidence", ev.confidence, "double", {'event', N}, []);
         att(f, "event_confidence", "units", "1");
         variables = [variables "event_start" "event_end" "event_class" "event_axis" ...
             "event_source" "event_amplitude" "event_sigma" "event_confidence"];
     end
 
+    %% global attributes and the PROV-O sidecar
     id = timeSeriesPreparation.internal.contentHash(struct("t", arc.t, "obs", arc.obs));
     txt = timeSeriesPreparation.internal.provJsonLd(arc.provenance, Inputs = arc.files, ...
         Output = stem + ext, Creator = m.creator, CreatorOrcid = m.creatorOrcid, Created = created);
-    utc = utcOf(arc.t([1 end]));
+    utc = timeSeriesPreparation.gpsnsToUtc(arc.t([1 end]));
     utc.Format = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
     platform = strtrim(strjoin([arc.mission arc.satellite], " "));
-    title = m.title;
-    if title == ""
-        title = strjoin([arc.product platform string(utc(1), "yyyy-MM-dd")], " ") + ", prepared";
+    datasetTitle = m.title;
+    if datasetTitle == ""
+        datasetTitle = strjoin([arc.product platform string(utc(1), "yyyy-MM-dd")], " ") + ...
+            ", prepared";
     end
     g = struct( ...
         "Conventions", "CF-1.12, ACDD-1.3", ...
-        "title", title, ...
+        "title", datasetTitle, ...
         "summary", "Instrument time series prepared by timeSeriesPreparation " + here + ...
             ": observations with weights, removal layers and fills" + ...
             ternary(isempty(res), "", ", the residual to the reference") + ...
             ternary(~given, "", " and the QC events") + ".", ...
-        "keywords", keywords(arc.product), ...
+        "keywords", keywords(arc.mission, arc.product), ...
         "id", id, ...
         "history", created + " timeSeriesPreparation " + here + " exportNetcdf; stages: " + ...
             strjoin(string({arc.provenance.stage}), ", "), ...
@@ -291,7 +317,9 @@ function info = exportNetcdf(file, arc, options)
     for a = string(fieldnames(g))'
         value = g.(a);
         if isstring(value)
-            if value == "", continue, end
+            if value == ""
+            continue
+        end
             value = char(value);
         end
         ncwriteatt(f, '/', char(a), value);
@@ -321,15 +349,26 @@ function m = metadata(s)
     end
 end
 
-function put(f, name, data, type, dims, fill, first)
-% Create a variable (the first one creates the NetCDF-4 file) and write it.
+function put(f, name, data, type, dims, fillValue, options)
+% Create a variable and write it. fillValue [] disables the _FillValue.
+% CreateFile = true for the first variable, which creates the NetCDF-4
+% file.
+    arguments
+        f
+        name
+        data
+        type
+        dims
+        fillValue
+        options.CreateFile (1,1) logical = false
+    end
     args = {'Dimensions', dims, 'Datatype', type, 'DeflateLevel', 4, 'Shuffle', true};
-    if isempty(fill)
+    if isempty(fillValue)
         args = [args, {'FillValue', 'disable'}];
     else
-        args = [args, {'FillValue', fill}];
+        args = [args, {'FillValue', fillValue}];
     end
-    if first
+    if options.CreateFile
         args = [args, {'Format', 'netcdf4'}];
     end
     nccreate(f, char(name), args{:});
@@ -338,8 +377,12 @@ end
 
 function att(f, var, name, value)
 % A variable attribute; an empty text (a unit not stated) is left out.
-    if isstring(value), value = char(value); end
-    if ischar(value) && isempty(value), return, end
+    if isstring(value)
+        value = char(value);
+    end
+    if ischar(value) && isempty(value)
+        return
+    end
     ncwriteatt(f, char(var), char(name), value);
 end
 
@@ -349,20 +392,6 @@ function c = eventCodes()
         "source", ["THR1B" "MAS1B" "eclipse" "heater" "magnetorquer" "unassigned"]);
 end
 
-function n = gpsOf(t)
-% int64 GPS nanoseconds of UTC datetimes: the inverse of utcOf.
-    t0 = datetime(2000, 1, 1, 11, 59, 47, "TimeZone", "UTCLeapSeconds");
-    t.TimeZone = "UTCLeapSeconds";
-    n = int64(round(milliseconds(t - t0) * 1e6));
-end
-
-function e = utcOf(t)
-% UTC datetimes of int64 GPS nanoseconds, as run: GPS minus the leap seconds.
-    t0 = datetime(2000, 1, 1, 11, 59, 47, "TimeZone", "UTCLeapSeconds");
-    e = t0 + seconds(double(t) * 1e-9);
-    e.TimeZone = "UTC";
-end
-
 function u = orcidUrl(orcid)
     u = orcid;
     if u ~= "" && ~startsWith(u, "https://")
@@ -370,12 +399,17 @@ function u = orcidUrl(orcid)
     end
 end
 
-function k = keywords(product)
-% ACDD keywords: the mission family, the product (when known), the topic.
-    k = ["GRACE-FO" product "satellite gravimetry" "time series preparation"];
+function k = keywords(mission, product)
+% ACDD keywords: the arc's mission (GRACE or GRACE-FO) and product, each
+% when known, and the topic.
+    k = [mission product "satellite gravimetry" "time series preparation"];
     k = strjoin(k(k ~= ""), ", ");
 end
 
-function v = ternary(c, a, b)
-    if c, v = a; else, v = b; end
+function v = ternary(condition, valueIfTrue, valueIfFalse)
+    if condition
+        v = valueIfTrue;
+    else
+        v = valueIfFalse;
+    end
 end
