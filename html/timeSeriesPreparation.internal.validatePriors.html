@@ -23,13 +23,14 @@ th { background: #f0f0f0; }
 <h1>timeSeriesPreparation.internal.validatePriors</h1>
 <p>The priors as a qc.eventTable: [] becomes the empty table, anything else is refused.</p>
 <h2>Syntax</h2>
-<pre><code>priors = timeSeriesPreparation.internal.validatePriors(priors, idPriors)</code></pre>
+<pre><code>priors = timeSeriesPreparation.internal.validatePriors(priors, emptyTable, idPriors)</code></pre>
 <h2>Description</h2>
-<p>The Priors check shared by qc.detectImpulses, qc.detectJumps and qc.detectTemplates, moved here in 2.3.0 with its tests unchanged. An empty value becomes qc.eventTable() (no priors); a value that is not a table with the variables of qc.eventTable, in its order, is refused with the caller&#x27;s identifier.</p>
+<p>The Priors check shared by qc.detectImpulses, qc.detectJumps and qc.detectTemplates, moved here in 2.3.0 with its tests unchanged. An empty value becomes emptyTable, which the caller passes as qc.eventTable() (no priors); a value that is not a table with the variables of emptyTable, in its order, is refused with the caller&#x27;s identifier. The caller passes the empty table because qc (L2) sits above internal (L0), which may not call it (CONCEPT 3.2).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>- The caller&#x27;s Priors option, or [].</td></tr>
+<tr><td><code>emptyTable</code></td><td>0,8</td><td><code>table</code></td><td>&mdash;</td><td>- qc.eventTable(), the schema.</td></tr>
 <tr><td><code>idPriors</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Identifier for a value that is not a qc.eventTable.</td></tr>
 </table>
 <h2>Outputs</h2>

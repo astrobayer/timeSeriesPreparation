@@ -474,7 +474,8 @@ function [nll, e, s2] = local_negLL_exact(th, w, p, q, hasConst, obs, usePenalty
     % internal.dlyap falls back to the Kronecker solve, and the KF F>0 guard
     % below catches any genuinely degenerate case.
     y = w - mu;
-    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(ar, ma);       % Harvey form, r = max(p, q+1)
+    % Harvey form, r = max(p, q+1)
+    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(ar, ma);
 
     % Stationary initial state covariance: P = T P T' + RR  (units of s2)
     P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);

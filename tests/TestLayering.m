@@ -9,7 +9,8 @@ classdef TestLayering < matlab.unittest.TestCase
 %           binnedMap report exportNetcdf readNetcdf, and checkAlignment
 %           (stage 3 of CONCEPT 6.1 with align)
 %       L1  Arc Config crnKernel noiseReference
-%       L0  +spectral +tsmodels (sigtools), and +internal helpers
+%       L0  +spectral +tsmodels (sigtools), +internal helpers, and the
+%           time conversions gpsnsToUtc and utcToGpsns (2.3.0)
 %     and says calls go downward only. Calls within one layer are allowed
 %     (sigtools functions call each other, Config reads an Arc); a call to a
 %     higher layer is a finding. Further findings, each from CONCEPT 3.1 or
@@ -30,7 +31,7 @@ classdef TestLayering < matlab.unittest.TestCase
 %                   the healthy tree is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.0 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function repositoryPackageIsLayered(testCase)
@@ -104,8 +105,8 @@ function layers = layerMap()
          "bootstrap" "crossval" "drivers" "correlate" "regressDrivers" ...
          "partialCorrelation" "binnedMap" "report" "noise" "exportNetcdf" "readNetcdf", ...
          "Arc" "Config" "crnKernel" "noiseReference", ...
-         "spectral" "tsmodels" "internal"], ...
-        [3, 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2, 1 1 1 1, 0 0 0]);
+         "spectral" "tsmodels" "internal" "gpsnsToUtc" "utcToGpsns"], ...
+        [3, 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2, 1 1 1 1, 0 0 0 0 0]);
 end
 
 function findings = layerFindings(root)

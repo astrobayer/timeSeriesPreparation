@@ -154,7 +154,8 @@ if ~ismatrix(r) || M ~= 3
         "r must be K x 3 (x, y, z) -> got %s", mat2str(size(r)));
 end
 t = options.Epoch;
-timeSeriesPreparation.internal.validateEpoch(t, K, "timeSeriesPreparation:detectTemplates:inputEpoch", ...
+timeSeriesPreparation.internal.validateEpoch(t, K, ...
+    "timeSeriesPreparation:detectTemplates:inputEpoch", ...
     "timeSeriesPreparation:detectTemplates:inputShape");
 bank = options.Bank;
 if isempty(bank), bank = timeSeriesPreparation.qc.templateBank(); end
@@ -172,7 +173,8 @@ if ~(options.Threshold > 0) || ~(options.PriorWindow_s > 0)
         "Threshold and PriorWindow_s must be > 0 -> got %g, %g", ...
         options.Threshold, options.PriorWindow_s);
 end
-priors = timeSeriesPreparation.internal.validatePriors(options.Priors, "timeSeriesPreparation:detectTemplates:inputPriors");
+priors = timeSeriesPreparation.internal.validatePriors(options.Priors, ...
+    timeSeriesPreparation.qc.eventTable(), "timeSeriesPreparation:detectTemplates:inputPriors");
 spacing = median(seconds(diff(t)));
 if K >= 2 && ~(abs(spacing - 1) <= 1e-3)
     warning("timeSeriesPreparation:detectTemplates:notOneHertz", ...
@@ -216,7 +218,8 @@ for className = templateClasses
     lag = find(max(abs(h), [], 2) >= supportFraction * max(abs(h), [], "all"));
     support = [lag(1) lag(end)] - half - 1;
     % an inverted shape (negative score) is no event but blocks its sidelobes
-    q = sort(timeSeriesPreparation.internal.suppressPeaks(abs(score), options.Threshold, L, score > 0));
+    q = sort(timeSeriesPreparation.internal.suppressPeaks(abs(score), options.Threshold, ...
+        L, score > 0));
     mask = false(K, 1);
     for k = 1:numel(q)
         mask(max(1, q(k) + support(1)):min(K, q(k) + support(2))) = true;
@@ -237,7 +240,8 @@ for className = templateClasses
 end
 n = numel(tStartAll);
 confidence = erf(scoreAll / sqrt(2));
-[source, confidence] = timeSeriesPreparation.internal.assignPriors(tPeakAll, confidence, priors, options.PriorWindow_s);
+[source, confidence] = timeSeriesPreparation.internal.assignPriors( ...
+    tPeakAll, confidence, priors, options.PriorWindow_s);
 events = timeSeriesPreparation.qc.eventTable(tStartAll, tEndAll, repmat("impulse", n, 1), ...
     repmat("all", n, 1), amplitudeAll, sigmaAll, source, confidence);
 [events, o] = sortrows(events, 'tStart');

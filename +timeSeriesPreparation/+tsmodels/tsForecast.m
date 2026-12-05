@@ -420,7 +420,8 @@ function [yhat, se] = local_projectState(arCoef, maCoef, mu, s2, y, obs, h)
 %   Filter y (missing samples: obs false) and project the state h steps:
 %   yhat = a(1) + mu, se = sqrt(s2 P(1,1)) at each step.
     [T, RR] = timeSeriesPreparation.internal.armaStateSpace(arCoef, maCoef);
-    [a, P] = timeSeriesPreparation.internal.kalmanFilter(T, RR, y, obs);   % state already holds 1-step prediction
+    % the state already holds the 1-step prediction
+    [a, P] = timeSeriesPreparation.internal.kalmanFilter(T, RR, y, obs);
     yhat = zeros(h,1); vv = zeros(h,1);
     for step = 1:h
         yhat(step) = a(1) + mu;

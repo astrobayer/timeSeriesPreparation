@@ -148,7 +148,8 @@ if ~ismatrix(r) || ~(M == 1 || M == 3)
         "r must be Kx1 or Kx3 -> got %s (samples down the columns)", mat2str(size(r)));
 end
 t = options.Epoch;
-timeSeriesPreparation.internal.validateEpoch(t, K, "timeSeriesPreparation:detectJumps:inputEpoch", ...
+timeSeriesPreparation.internal.validateEpoch(t, K, ...
+    "timeSeriesPreparation:detectJumps:inputEpoch", ...
     "timeSeriesPreparation:detectJumps:inputShape");
 isSlopeModel = options.Model == "slope";            % logical, used as 0/1 below
 p = 1 + isSlopeModel;                               % parameters per segment
@@ -172,7 +173,8 @@ if options.PriorWindow_s <= 0
     error("timeSeriesPreparation:detectJumps:inputRange", ...
         "PriorWindow_s must be > 0 -> got %g", options.PriorWindow_s);
 end
-priors = timeSeriesPreparation.internal.validatePriors(options.Priors, "timeSeriesPreparation:detectJumps:inputPriors");
+priors = timeSeriesPreparation.internal.validatePriors(options.Priors, ...
+    timeSeriesPreparation.qc.eventTable(), "timeSeriesPreparation:detectJumps:inputPriors");
 axisNames = "all"; if M == 3, axisNames = ["x","y","z"]; end
 changePoints = cell(1, M); segments = cell(1, M);
 penalty = nan(1, M); noiseSigma = nan(1, M); cost = nan(1, M);
@@ -226,7 +228,8 @@ for m = 1:M
 end
 n = numel(tStartAll);
 confidence = erf(abs(amplitudeAll) ./ max(sigmaAll, realmin) / sqrt(2));
-[source, confidence] = timeSeriesPreparation.internal.assignPriors(tStartAll, confidence, priors, options.PriorWindow_s);
+[source, confidence] = timeSeriesPreparation.internal.assignPriors( ...
+    tStartAll, confidence, priors, options.PriorWindow_s);
 events = timeSeriesPreparation.qc.eventTable(tStartAll, tStartAll, repmat("jump", n, 1), ...
     axisAll, amplitudeAll, sigmaAll, source, confidence);
 events = sortrows(events, 'tStart');

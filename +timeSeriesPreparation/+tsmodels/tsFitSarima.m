@@ -356,7 +356,8 @@ function [nll, e, s2, coef] = local_exactSarima(psi, w, p, q, P, Q, s, hasConst,
     if nargin < 9 || isempty(obs), obs = true(n,1); end
     y = w - mu;
 
-    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(arc, mac);     % companion form of the expanded ARMA
+    % companion form of the expanded ARMA
+    [T, RR] = timeSeriesPreparation.internal.armaStateSpace(arc, mac);
     stateCov = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 80);   % stationary, units s2
     a = zeros(size(T, 1), 1);
 
@@ -402,9 +403,11 @@ function [mu, arc, mac, coef] = local_unpackSarima(psi, p, q, P, Q, s, hasConst)
     if hasConst, mu = psi(1); i = 2; else, mu = 0; end
     cl  = @(r) min(max(r, -0.999), 0.999);          % strict (-1,1) clamp
     ar  = timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+p-1))));  i = i + p;
-    ma  = -timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;   % 1 + ma B: sign flip (N-003)
+    % 1 + ma B: sign flip (N-003)
+    ma  = -timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+q-1))));  i = i + q;
     sar = timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+P-1))));  i = i + P;
-    sma = -timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+Q-1))));   % 1 + sma B^s: sign flip (N-003)
+    % 1 + sma B^s: sign flip (N-003)
+    sma = -timeSeriesPreparation.internal.pacf2coef(cl(tanh(psi(i:i+Q-1))));
 
     arExp = local_expandAR(ar, sar, s);             % 1 - ... in B
     maExp = local_expandMA(ma, sma, s);             % 1 + ... in B

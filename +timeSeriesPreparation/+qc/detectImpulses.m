@@ -123,7 +123,8 @@ if ~ismatrix(r) || ~(M == 1 || M == 3)
         "r must be Kx1 or Kx3 -> got %s (samples down the columns)", mat2str(size(r)));
 end
 t = options.Epoch;
-timeSeriesPreparation.internal.validateEpoch(t, K, "timeSeriesPreparation:detectImpulses:inputEpoch", ...
+timeSeriesPreparation.internal.validateEpoch(t, K, ...
+    "timeSeriesPreparation:detectImpulses:inputEpoch", ...
     "timeSeriesPreparation:detectImpulses:inputShape");
 h = options.Response(:);
 if numel(h) < 2 || numel(h) > K || any(~isfinite(h)) || ~any(h - h(1))
@@ -136,7 +137,8 @@ if options.Threshold <= 0 || options.PriorWindow_s <= 0
         "Threshold and PriorWindow_s must be > 0 -> got %g, %g", ...
         options.Threshold, options.PriorWindow_s);
 end
-priors = timeSeriesPreparation.internal.validatePriors(options.Priors, "timeSeriesPreparation:detectImpulses:inputPriors");
+priors = timeSeriesPreparation.internal.validatePriors(options.Priors, ...
+    timeSeriesPreparation.qc.eventTable(), "timeSeriesPreparation:detectImpulses:inputPriors");
 L = numel(h);
 hCentred = h - mean(h);
 hUnit = hCentred / norm(hCentred);                  % zero-mean, unit-norm matched filter
@@ -171,7 +173,8 @@ for m = 1:M
     amp(:, m) = c / templateGain;
     % local maxima of |score| above the threshold, greedy suppression within L samples
     a = abs(score(:, m)); a(bad) = 0;
-    q = timeSeriesPreparation.internal.suppressPeaks(a, options.Threshold, L, true(K, 1));   % in the order found (X-16)
+    % in the order found (X-16)
+    q = timeSeriesPreparation.internal.suppressPeaks(a, options.Threshold, L, true(K, 1));
     tStartAll = [tStartAll; t(q)]; tEndAll = [tEndAll; t(min(K, q + L - 1))]; %#ok<AGROW>
     axisAll = [axisAll; repmat(axisNames(m), numel(q), 1)]; %#ok<AGROW>
     amplitudeAll = [amplitudeAll; amp(q, m)]; %#ok<AGROW>
@@ -180,7 +183,8 @@ for m = 1:M
 end
 n = numel(tStartAll);
 confidence = erf(scoreAll / sqrt(2));
-[source, confidence, matched] = timeSeriesPreparation.internal.assignPriors(tStartAll, confidence, priors, options.PriorWindow_s);
+[source, confidence, matched] = timeSeriesPreparation.internal.assignPriors( ...
+    tStartAll, confidence, priors, options.PriorWindow_s);
 events = timeSeriesPreparation.qc.eventTable(tStartAll, tEndAll, repmat("impulse", n, 1), ...
     axisAll, amplitudeAll, sigmaAll, source, confidence);
 events = sortrows(events, 'tStart');
