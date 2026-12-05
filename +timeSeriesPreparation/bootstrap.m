@@ -11,8 +11,9 @@ function [stat, info] = bootstrap(x, statFcn, options)
 %     GRACE residuals (CONCEPT 8), because resampling single samples
 %     destroys the correlation. The moving-block bootstrap (Kuensch 1989)
 %     resamples blocks of BlockLength consecutive rows instead: each
-%     replicate joins ceil(N/b) blocks, whose starts are drawn uniformly
-%     from 1..N-b+1, and keeps the first N rows. Rows move together, so
+%     replicate joins ceil(N/b) blocks of b = BlockLength rows, whose
+%     starts are drawn uniformly from 1..N-b+1, and keeps the first N
+%     rows. Rows move together, so
 %     the correlation between columns is kept.
 %
 %     BlockLength [] takes the automatic rule of internal.blockLength
@@ -102,39 +103,41 @@ function [stat, info] = bootstrap(x, statFcn, options)
 %   See also timeSeriesPreparation.crossval, timeSeriesPreparation.internal.blockLength, timeSeriesPreparation.internal.stageSeed.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 20:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x (:,:) double
         statFcn (1,1) function_handle
-        options.NBoot (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
+        options.NBoot (1,1) double {mustBeInteger, ...
+            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
         options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "bootstrap"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = 0.6827
+        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
+            mustBeLessThan(options.Level, 1)} = 0.6827
     end
 
     N = size(x, 1);
     stat = callStat(statFcn, x, []);
     K = numel(stat);
 
-    b = options.BlockLength;
-    if isempty(b)
-        b = max(ceil(timeSeriesPreparation.internal.blockLength(x)));
+    blockLen = options.BlockLength;
+    if isempty(blockLen)
+        blockLen = max(ceil(timeSeriesPreparation.internal.blockLength(x)));
     end
-    if b > N
+    if blockLen > N
         error("timeSeriesPreparation:bootstrap:blockTooLong", ...
-            "BlockLength %d exceeds the %d rows.", b, N);
+            "BlockLength %d exceeds the %d rows.", blockLen, N);
     end
 
     seed = timeSeriesPreparation.internal.stageSeed(options.Stage, options.Seed);
     stream = RandStream("mrg32k3a", "Seed", seed);
-    nb = ceil(N / b);
-    offsets = 0:b-1;
+    nBlocks = ceil(N / blockLen);
+    offsets = 0:blockLen-1;
     reps = zeros(options.NBoot, K);
     for r = 1:options.NBoot
         stream.Substream = r;
-        starts = randi(stream, N - b + 1, nb, 1);
+        starts = randi(stream, N - blockLen + 1, nBlocks, 1);
         idx = reshape((starts + offsets)', [], 1);
         reps(r, :) = callStat(statFcn, x(idx(1:N), :), K);
     end
@@ -153,7 +156,7 @@ function [stat, info] = bootstrap(x, statFcn, options)
     end
 
     info = struct("sigma", sigma, "ci", ci, "replicates", reps, ...
-        "nFinite", nFinite, "blockLength", b, "nBoot", options.NBoot, ...
+        "nFinite", nFinite, "blockLength", blockLen, "nBoot", options.NBoot, ...
         "seed", seed, "stage", options.Stage, "level", options.Level);
 end
 

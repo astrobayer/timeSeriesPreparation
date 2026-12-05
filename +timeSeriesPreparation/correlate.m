@@ -3,7 +3,9 @@ function res = correlate(arc, drv, model, maxLag, options)
 %
 %   SYNTAX
 %     res = timeSeriesPreparation.correlate(arc, drv, model, maxLag)
-%     res = timeSeriesPreparation.correlate(arc, drv, model, maxLag, AcfLags = [], BootLags = 0, NBoot = 1000, BlockLength = [], Seed = 0, Stage = "correlate", Level = 0.6827)
+%     res = timeSeriesPreparation.correlate(arc, drv, model, MaxLag = maxLag)
+%     res = timeSeriesPreparation.correlate(arc, drv, model, maxLag, AcfMaxLag = [], BootLags = 0, NBoot = 1000, BlockLength = [], Seed = 0, Stage = "correlate", Level = 0.6827)
+%     res = timeSeriesPreparation.correlate(arc, drv, model, MaxLag = maxLag, AcfMaxLag = [], BootLags = 0, NBoot = 1000, BlockLength = [], Seed = 0, Stage = "correlate", Level = 0.6827)
 %
 %   DESCRIPTION
 %     The lagged correlation of CONCEPT 7, respecting autocorrelation.
@@ -20,7 +22,7 @@ function res = correlate(arc, drv, model, maxLag, options)
 %         complete pairs, for l = -maxLag..maxLag samples; a positive l
 %         means the driver leads the residual by l samples.
 %       - Effective sample size (Bartlett) per axis and driver:
-%         nEff = n / (1 + 2 sum_(k=1..AcfLags) rho_x'(k) rho_d'(k)), n the
+%         nEff = n / (1 + 2 sum_(k=1..AcfMaxLag) rho_x'(k) rho_d'(k)), n the
 %         lag-0 pairs and rho the gap-aware tsmodels.tsAcf of the whitened
 %         series. With the residual white, rho_x'(k) is near 0 and nEff
 %         near n whatever the driver's own memory; that is why one model
@@ -31,7 +33,8 @@ function res = correlate(arc, drv, model, maxLag, options)
 %       - At BootLags: a moving-block bootstrap of the pair rows (bootstrap,
 %         automatic block length unless BlockLength, seed from Stage and
 %         Seed), its sigma and percentile interval.
-%     maxLag has no default (R5).
+%     maxLag has no default (R5): give it either as the fourth argument or
+%     as the option MaxLag, not both.
 %
 %   INPUTS
 %     arc     (1,1) Arc      -   Residuals on a uniform grid, M axes.
@@ -40,12 +43,18 @@ function res = correlate(arc, drv, model, maxLag, options)
 %     model   (1,1) struct   -   Per-axis ARMA model, noise's output:
 %                                fields a (M, p+1), b (M, q+1), mu (1, M),
 %                                a(:,1) = b(:,1) = 1.
-%     maxLag  (1,1) double   -   Largest lag in samples, integer >= 0.
+%     maxLag  (1,1) double   -   Largest lag in samples, integer >= 0;
+%                                optional when MaxLag is given.
 %
 %   OPTIONS
-%     AcfLags      (1,1) double   [maxLag]   Lags of the nEff sum; 0 =
-%                                            nEff = n.
-%     BootLags     (1,:) double   [0]        Lags bootstrapped, |l| <=
+%     MaxLag       (1,1) double   []         Largest lag in samples,
+%                                            integer >= 0; the name-value
+%                                            form of maxLag. Exactly one
+%                                            of the two is required.
+%     AcfMaxLag    (1,1) double   [maxLag]   Largest ACF lag in samples of
+%                                            the nEff sum; 0 = nEff = n.
+%     BootLags     (1,:) double   [0]        List of lags in samples that
+%                                            are bootstrapped, |l| <=
 %                                            maxLag; [] = none.
 %     NBoot        (1,1) double   [1000]     Bootstrap replicates,
 %                                            integer >= 2.
@@ -55,6 +64,9 @@ function res = correlate(arc, drv, model, maxLag, options)
 %     Stage        (1,1) string   ["correlate"]  Stage name of the seed.
 %     Level        (1,1) double   [0.6827]   Two-sided level of ci and of
 %                                            the bootstrap interval.
+%     AcfLags      (1,1) double   []         (deprecated in 2.3.0, removed
+%                                            in 3.0.0) - old name of
+%                                            AcfMaxLag.
 %
 %   OUTPUTS
 %     res  (1,1) struct   -   Fields: axes (1,M), drivers (1,K) string;
@@ -74,8 +86,13 @@ function res = correlate(arc, drv, model, maxLag, options)
 %
 %   ERRORS
 %     Input:
-%       timeSeriesPreparation:correlate:irregularGrid - the epochs are not
-%           uniformly spaced.
+%       timeSeriesPreparation:correlate:maxLagMissing - neither maxLag
+%           nor MaxLag is given (it has no default, R5).
+%       timeSeriesPreparation:correlate:aliasConflict - maxLag and MaxLag,
+%           or AcfMaxLag and its deprecated alias AcfLags, are both given
+%           and differ.
+%       timeSeriesPreparation:correlate:irregularGrid - the arc has fewer
+%           than 2 epochs, or the epochs are not uniformly spaced.
 %       timeSeriesPreparation:correlate:epochMismatch - drv is not drivers'
 %           output on arc.t.
 %       timeSeriesPreparation:correlate:modelMismatch - model lacks a, b
@@ -108,13 +125,16 @@ function res = correlate(arc, drv, model, maxLag, options)
 %     arc = timeSeriesPreparation.Arc(t, randn(rs, 2000, 1) + 0.5 * d(1:2000), aux);
 %     drv = timeSeriesPreparation.drivers(arc, struct("name", "d", "t", t, "value", d(6:2005), "unit", "1"));
 %     white = struct("a", 1, "b", 1, "mu", 0);
-%     res = timeSeriesPreparation.correlate(arc, drv, white, 10, BootLags = [], AcfLags = 5);
+%     res = timeSeriesPreparation.correlate(arc, drv, white, MaxLag = 10, BootLags = [], AcfMaxLag = 5);
 %
 %   LIMITATIONS
 %     Linear, pairwise and stationary. The interval at each lag ignores the
 %     search over 2 maxLag + 1 lags; pick the lag of interest beforehand
-%     or correct the level. Correlation is not attribution: partial
-%     correlation and regression are X-09's second part.
+%     or correct the level. Correlation is not attribution: see
+%     partialCorrelation and regressDrivers for that.
+%
+%     Changed in 2.3.0: AcfLags renamed AcfMaxLag (old name kept until
+%     3.0.0); maxLag may be given as the option MaxLag.
 %
 %   REFERENCES
 %     Box, G. E. P., Jenkins, G. M., Reinsel, G. C., Ljung, G. M. (2015).
@@ -125,23 +145,38 @@ function res = correlate(arc, drv, model, maxLag, options)
 %     Fisher, R. A. (1921). Metron 1, 3-32 (the z transform).
 %     docs/CONCEPT.md section 7.
 %
-%   See also timeSeriesPreparation.drivers, timeSeriesPreparation.noise, timeSeriesPreparation.bootstrap, timeSeriesPreparation.tsmodels.tsAcf.
+%   See also timeSeriesPreparation.drivers, timeSeriesPreparation.noise, timeSeriesPreparation.bootstrap, timeSeriesPreparation.partialCorrelation, timeSeriesPreparation.regressDrivers, timeSeriesPreparation.tsmodels.tsAcf.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-24 10:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         drv (1,1) struct
         model (1,1) struct
-        maxLag (1,1) double {mustBeInteger, mustBeNonnegative}
-        options.AcfLags double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+        maxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+        options.MaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+        options.AcfMaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
         options.BootLags double {mustBeInteger} = 0
-        options.NBoot (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
+        options.NBoot (1,1) double {mustBeInteger, ...
+            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
         options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
         options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
         options.Stage (1,1) string = "correlate"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = 0.6827
+        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
+            mustBeLessThan(options.Level, 1)} = 0.6827
+        options.AcfLags double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+    end
+
+    maxLag = resolveMaxLag(maxLag, options.MaxLag);
+    % Deprecated alias (2.3.0, removed in 3.0.0): AcfLags -> AcfMaxLag.
+    if ~isempty(options.AcfLags)
+        if ~isempty(options.AcfMaxLag) && ~isequal(options.AcfLags, options.AcfMaxLag)
+            error("timeSeriesPreparation:correlate:aliasConflict", ...
+                "AcfMaxLag (%d) and its deprecated alias AcfLags (%d) differ; " + ...
+                "give AcfMaxLag only.", options.AcfMaxLag, options.AcfLags);
+        end
+        options.AcfMaxLag = options.AcfLags;
     end
 
     N = numel(arc.t);
@@ -149,7 +184,7 @@ function res = correlate(arc, drv, model, maxLag, options)
     step = diff(arc.t);
     if N < 2 || any(step ~= step(1))
         error("timeSeriesPreparation:correlate:irregularGrid", ...
-            "correlate needs uniformly spaced epochs; resample with align first.");
+            "correlate needs at least 2 uniformly spaced epochs; resample with align first.");
     end
     dt = double(step(1)) / 1e9;
     if ~all(isfield(drv, ["t" "names" "values"])) || ~isequal(drv.t, arc.t) ...
@@ -163,9 +198,9 @@ function res = correlate(arc, drv, model, maxLag, options)
         error("timeSeriesPreparation:correlate:badBootLag", ...
             "BootLags must lie within -maxLag..maxLag (%d).", maxLag);
     end
-    acfLags = options.AcfLags;
-    if isempty(acfLags)
-        acfLags = maxLag;
+    acfMaxLag = options.AcfMaxLag;
+    if isempty(acfMaxLag)
+        acfMaxLag = maxLag;
     end
 
     K = numel(drv.names);
@@ -175,7 +210,7 @@ function res = correlate(arc, drv, model, maxLag, options)
     X = arc.obs;
     X(arc.weights == 0 | arc.filled, :) = NaN;
     D = drv.values - mean(drv.values, 1, "omitnan");
-    z = sqrt(2) * erfinv(options.Level);
+    zLevel = sqrt(2) * erfinv(options.Level);   % two-sided standard normal quantile at Level
 
     res = struct("axes", arc.names, "drivers", drv.names, "lags", lags, ...
         "lagSeconds", lags * dt, "r", NaN(nL, M, K), "n", zeros(nL, M, K), ...
@@ -193,47 +228,91 @@ function res = correlate(arc, drv, model, maxLag, options)
         end
         rhoX = [];
         for k = 1:K
-            dw = Dw(:, k);
-            for i = 1:nL
-                [xa, da] = pairsAt(xw, dw, lags(i));
-                [res.r(i, m, k), res.n(i, m, k)] = pearson(xa, da);
-            end
-            n0 = res.n(lags == 0, m, k);
-            if n0 < 10
-                error("timeSeriesPreparation:correlate:tooFewPairs", ...
-                    "Axis %s and driver %s share %d whitened samples at lag 0; at least 10 are needed.", ...
-                    arc.names(m), drv.names(k), n0);
-            end
-            if isempty(rhoX)
-                rhoX = acfOf(xw, acfLags);
-            end
-            rhoD = acfOf(dw, acfLags);
-            res.nEff(m, k) = n0 / (1 + 2 * sum(rhoX(2:end) .* rhoD(2:end), "omitnan"));
-            if ~(res.nEff(m, k) > 3 && isfinite(res.nEff(m, k)))
-                % R-012: a Bartlett sum <= -1/2 (or nEff <= 3) gives no
-                % Fisher-z interval; NaN, not a silent [-1, 1].
-                warning("timeSeriesPreparation:correlate:nEffInvalid", ...
-                    "Axis %s, driver %s: effective sample size %.6g from %d pairs is not a finite number above 3; the Fisher-z interval is NaN.", ...
-                    arc.names(m), drv.names(k), res.nEff(m, k), n0);
-            end
-            half = z / sqrt(res.nEff(m, k) - 3);
-            if ~(res.nEff(m, k) > 3 && isfinite(res.nEff(m, k))), half = NaN; end
-            zr = atanh(res.r(:, m, k));
-            res.ci(:, :, m, k) = tanh([zr - half, zr + half]');
-            for j = 1:B
-                [xa, da] = pairsAt(xw, dw, bootLags(j));
-                [~, info] = timeSeriesPreparation.bootstrap([xa, da], @pearsonRows, ...
-                    NBoot = options.NBoot, BlockLength = options.BlockLength, ...
-                    Seed = options.Seed, Stage = options.Stage, Level = options.Level);
-                res.boot.sigma(j, m, k) = info.sigma;
-                res.boot.ci(:, j, m, k) = info.ci;
-                res.boot.blockLength(j, m, k) = info.blockLength;
+            [pair, rhoX] = correlatePair(xw, Dw(:, k), lags, rhoX, acfMaxLag, ...
+                bootLags, zLevel, options, arc.names(m), drv.names(k));
+            res.r(:, m, k) = pair.r;
+            res.n(:, m, k) = pair.n;
+            res.nEff(m, k) = pair.nEff;
+            res.ci(:, :, m, k) = pair.ci;
+            if ~isempty(bootLags)
+                res.boot.sigma(:, m, k) = pair.bootSigma;
+                res.boot.ci(:, :, m, k) = pair.bootCi;
+                res.boot.blockLength(:, m, k) = pair.bootBlockLength;
             end
         end
     end
 end
 
 % ------------------------------------------------------------------------
+
+function maxLag = resolveMaxLag(positional, nameValue)
+% maxLag from the fourth argument or the option MaxLag: exactly one is
+% needed (equal values in both are accepted).
+    if isempty(positional) && isempty(nameValue)
+        error("timeSeriesPreparation:correlate:maxLagMissing", ...
+            "correlate needs maxLag in samples, as the fourth argument or as " + ...
+            "MaxLag = ...; it has no default (R5).");
+    end
+    if ~isempty(positional) && ~isempty(nameValue) && ~isequal(positional, nameValue)
+        error("timeSeriesPreparation:correlate:aliasConflict", ...
+            "maxLag (%d) and MaxLag (%d) differ; give one of them.", positional, nameValue);
+    end
+    maxLag = positional;
+    if isempty(maxLag)
+        maxLag = nameValue;
+    end
+end
+
+function [pair, rhoX] = correlatePair(xw, dw, lags, rhoX, acfMaxLag, bootLags, zLevel, ...
+        options, axisName, driverName)
+% One axis and one driver, both whitened: r and n at every lag, nEff, the
+% Fisher-z ci and the bootstrap at bootLags. rhoX, the axis' ACF, is
+% computed on the first call ([] in) and reused for the other drivers.
+    minPairs = 10;                    % lag-0 pairs needed for any statistic
+    nL = numel(lags);
+    B = numel(bootLags);
+    pair = struct("r", NaN(nL, 1), "n", zeros(nL, 1), "nEff", NaN, ...
+        "ci", NaN(2, nL), "bootSigma", NaN(B, 1), "bootCi", NaN(2, B), ...
+        "bootBlockLength", NaN(B, 1));
+    for i = 1:nL
+        [xa, da] = pairsAt(xw, dw, lags(i));
+        [pair.r(i), pair.n(i)] = pearson(xa, da);
+    end
+    n0 = pair.n(lags == 0);
+    if n0 < minPairs
+        error("timeSeriesPreparation:correlate:tooFewPairs", ...
+            "Axis %s and driver %s share %d whitened samples at lag 0; " + ...
+            "at least %d are needed.", axisName, driverName, n0, minPairs);
+    end
+    if isempty(rhoX)
+        rhoX = acfOf(xw, acfMaxLag);
+    end
+    rhoD = acfOf(dw, acfMaxLag);
+    pair.nEff = n0 / (1 + 2 * sum(rhoX(2:end) .* rhoD(2:end), "omitnan"));
+    nEffOk = pair.nEff > 3 && isfinite(pair.nEff);
+    if nEffOk
+        half = zLevel / sqrt(pair.nEff - 3);
+    else
+        % A Bartlett sum <= -1/2 (or nEff <= 3) gives no Fisher-z
+        % interval; NaN, not a silent [-1, 1] (R-012).
+        warning("timeSeriesPreparation:correlate:nEffInvalid", ...
+            "Axis %s, driver %s: effective sample size %.6g from %d pairs is not a " + ...
+            "finite number above 3; the Fisher-z interval is NaN.", ...
+            axisName, driverName, pair.nEff, n0);
+        half = NaN;
+    end
+    zr = atanh(pair.r);
+    pair.ci = tanh([zr - half, zr + half]');
+    for j = 1:B
+        [xa, da] = pairsAt(xw, dw, bootLags(j));
+        [~, info] = timeSeriesPreparation.bootstrap([xa, da], @pearsonRows, ...
+            NBoot = options.NBoot, BlockLength = options.BlockLength, ...
+            Seed = options.Seed, Stage = options.Stage, Level = options.Level);
+        pair.bootSigma(j) = info.sigma;
+        pair.bootCi(:, j) = info.ci;
+        pair.bootBlockLength(j) = info.blockLength;
+    end
+end
 
 function checkModel(model, M)
 % noise's a, b, mu for M axes, monic.
@@ -247,8 +326,8 @@ function checkModel(model, M)
     end
     if ~ok
         error("timeSeriesPreparation:correlate:modelMismatch", ...
-            "model needs a (%d x p+1) and b (%d x q+1) with leading 1, and mu (1 x %d), as noise returns.", ...
-            M, M, M);
+            "model needs a (%d x p+1) and b (%d x q+1) with leading 1, and mu (1 x %d), " + ...
+            "as noise returns.", M, M, M);
     end
 end
 

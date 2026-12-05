@@ -3,7 +3,7 @@ function report = checkAlignment(obs, ref, options)
 %
 %   SYNTAX
 %     report = timeSeriesPreparation.checkAlignment(obs, ref)
-%     report = timeSeriesPreparation.checkAlignment(obs, ref, MaxLag = 60, Threshold = 1)
+%     report = timeSeriesPreparation.checkAlignment(obs, ref, MaxLag = 60, Threshold = 1, Step = 1, Method = "pchip", MaxGap = [])
 %
 %   DESCRIPTION
 %     A diagnostic for timing between two series (CONCEPT 6.1, row 3; v3
@@ -20,7 +20,7 @@ function report = checkAlignment(obs, ref, options)
 %     anchored at the first observation epoch over the common span. The
 %     rule is the one align uses: no interpolation across a hole. Each
 %     column is AC-coupled (its mean over the common valid rows removed).
-%     For every lag L = -K..K (K = MaxLag/Step) the normalised
+%     For every lag L = -K..K samples (K = MaxLag/Step) the normalised
 %     cross-correlation is taken over the valid pairs:
 %
 %       r(L) = sum a_i b_(i-L) / sqrt(sum a_i^2 * sum b_(i-L)^2)
@@ -33,9 +33,15 @@ function report = checkAlignment(obs, ref, options)
 %       "aligned"       |lag| <= Threshold (1 s).
 %       "offset"        Threshold < |lag| <= MaxLag/2; warns.
 %       "gross"         |lag| > MaxLag/2, or the peak lies on the edge of
-%                       the search; warns. Fix the time systems.
-%       "undetermined"  no positive peak, or fewer valid pairs than lags
-%                       searched (e.g. no common span); warns.
+%                       the search; warns (identifier grossOffset). Fix
+%                       the time systems.
+%       "undetermined"  no positive peak, or fewer valid pairs at the peak
+%                       lag than the 2K+1 lags searched (e.g. no common
+%                       span, or a common span shorter than 2 MaxLag); warns.
+%     The pair count guards the peak against a correlation over too few
+%     samples to tell one lag from another: a verdict needs at least 2K+1
+%     valid pairs at the peak lag, so a common valid span of at least
+%     2 MaxLag (2K+1 grid samples), more when the peak lag is not 0.
 %
 %   INPUTS
 %     obs  (1,1) Arc   -   Observation.
@@ -43,16 +49,22 @@ function report = checkAlignment(obs, ref, options)
 %                          same order.
 %
 %   OPTIONS
-%     MaxLag     (1,1) double   [60]       Search bound in s, a whole
-%                                          multiple of Step.
+%     MaxLag     (1,1) double   [60]       Search bound in s (not
+%                                          samples), a whole multiple of
+%                                          Step.
 %     Threshold  (1,1) double   [1]        Largest lag in s reported as
 %                                          aligned.
 %     Step       (1,1) double   [1]        Grid spacing in s, a whole
 %                                          number of nanoseconds.
-%     Method     (1,1) string   ["pchip"]  Interpolation onto the grid.
+%     Method     (1,1) string   ["pchip"]  Interpolation onto the grid
+%                                          (interp1): "pchip", "makima",
+%                                          "spline" or "linear".
 %     MaxGap     (1,1) double   [auto]     Widest spacing in s interpolated
 %                                          across, both series; [] (auto) =
 %                                          1.5 x each series' median step.
+%                                          A spacing, (k+1)*dt for k
+%                                          missing samples, not fill's
+%                                          MaxGapDuration k*dt.
 %
 %   OUTPUTS
 %     report  (1,1) struct   -   Fields:
@@ -61,8 +73,11 @@ function report = checkAlignment(obs, ref, options)
 %                                  peak (1,M) double: r at the grid peak;
 %                                  verdict (1,M) string;
 %                                  names (1,M) string: obs column names;
-%                                  lags (2K+1,1) double s: the lags
-%                                      searched;
+%                                  lagSeconds (2K+1,1) double s: the
+%                                      lags searched;
+%                                  lags (2K+1,1) double s: deprecated in
+%                                      2.3.0, removed in 3.0.0; equals
+%                                      lagSeconds;
 %                                  corr (2K+1,M) double: r(L);
 %                                  pairs (2K+1,1) double: valid pairs per
 %                                      lag;
@@ -98,7 +113,8 @@ function report = checkAlignment(obs, ref, options)
 %       timeSeriesPreparation:checkAlignment:grossOffset - a column lags by
 %           more than MaxLag/2, or its peak lies on the search edge.
 %       timeSeriesPreparation:checkAlignment:undetermined - a column has no
-%           positive peak or too few valid pairs.
+%           positive peak, or fewer valid pairs at the peak lag than the
+%           2K+1 lags searched.
 %
 %   EXAMPLE
 %     % Two identical 1 Hz series: lag 0, verdict "aligned", no warning.
@@ -118,6 +134,9 @@ function report = checkAlignment(obs, ref, options)
 %     Units are not compared, because the correlation is scale-free; align
 %     compares them.
 %
+%     Changed in 2.3.0: report.lags renamed report.lagSeconds (old name
+%     kept until 3.0.0).
+%
 %   REFERENCES
 %     docs/CONCEPT.md section 6.1 (row 3); v3 F2 and WP-02 item 3
 %     (docs/inputs/HANDOVER_AccelCal_v3.md); v2 crossCorrLag.
@@ -125,7 +144,7 @@ function report = checkAlignment(obs, ref, options)
 %   See also timeSeriesPreparation.align, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 10:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         obs (1,1) timeSeriesPreparation.Arc
@@ -176,11 +195,35 @@ function report = checkAlignment(obs, ref, options)
         b(vb, j) = b(vb, j) - mean(b(both, j));
     end
 
-    n = numel(tg);
-    lags = (-K:K)';
-    r = NaN(2 * K + 1, M);
-    pairs = zeros(2 * K + 1, 1);
-    for i = 1:2 * K + 1
+    lags = (-K:K)';                               % in grid steps
+    [r, pairs] = laggedCorrelation(a, b, va, vb, lags, numel(tg), M);
+    [lag, peak, verdict] = classifyPeaks(r, pairs, lags, M, options);
+
+    report = struct("lag", lag, "peak", peak, "verdict", verdict, ...
+        "names", obs.names, "lagSeconds", lags * options.Step, ...
+        "lags", lags * options.Step, "corr", r, ...
+        "pairs", pairs, "maxLag", options.MaxLag, ...
+        "threshold", options.Threshold, "step", options.Step);
+    warnFor(report, "offset", "timeSeriesPreparation:checkAlignment:offset", ...
+        "lag above the %g s threshold; nothing was shifted", options.Threshold);
+    warnFor(report, "gross", "timeSeriesPreparation:checkAlignment:grossOffset", ...
+        "lag above %g s or at the search edge; check the time systems, nothing was shifted", ...
+        options.MaxLag / 2);
+    warnFor(report, "undetermined", "timeSeriesPreparation:checkAlignment:undetermined", ...
+        "no lag could be determined (no positive peak, or fewer valid pairs at the " + ...
+        "peak than lags searched)", []);
+end
+
+% ------------------------------------------------------------------------
+
+function [r, pairs] = laggedCorrelation(a, b, va, vb, lags, n, M)
+% The normalised cross-correlation r(L) of the AC-coupled columns of a and
+% b ((n,M), zero where not valid) over the valid pairs at each lag L
+% (grid steps), and the number of valid pairs per lag.
+    nLags = numel(lags);
+    r = NaN(nLags, M);
+    pairs = zeros(nLags, 1);
+    for i = 1:nLags
         L = lags(i);
         ia = max(1, 1 + L):min(n, n + L);        % a_i pairs with b_(i-L)
         m = va(ia) & vb(ia - L);
@@ -191,27 +234,32 @@ function report = checkAlignment(obs, ref, options)
             r(i, j) = sum(x .* y) / sqrt(sum(x .^ 2) * sum(y .^ 2));
         end
     end
+end
 
+function [lag, peak, verdict] = classifyPeaks(r, pairs, lags, M, options)
+% Per column: the grid peak of r, its lag in s refined by a parabola
+% through the peak and its neighbours, and the verdict.
+    nLags = numel(lags);
     lag = NaN(1, M);
     peak = NaN(1, M);
     verdict = repmat("undetermined", 1, M);
     for j = 1:M
-        [p, i] = max(r(:, j));
-        if isnan(p) || p <= 0 || pairs(i) < 2 * K + 1
+        [p, iPeak] = max(r(:, j));
+        if isnan(p) || p <= 0 || pairs(iPeak) < nLags
             continue
         end
         peak(j) = p;
-        if i == 1 || i == 2 * K + 1
-            lag(j) = lags(i) * options.Step;
+        if iPeak == 1 || iPeak == nLags
+            lag(j) = lags(iPeak) * options.Step;
             verdict(j) = "gross";
             continue
         end
-        den = r(i - 1, j) - 2 * p + r(i + 1, j);
+        den = r(iPeak - 1, j) - 2 * p + r(iPeak + 1, j);
         delta = 0;
         if den < 0
-            delta = 0.5 * (r(i - 1, j) - r(i + 1, j)) / den;
+            delta = 0.5 * (r(iPeak - 1, j) - r(iPeak + 1, j)) / den;
         end
-        lag(j) = (lags(i) + delta) * options.Step;
+        lag(j) = (lags(iPeak) + delta) * options.Step;
         if abs(lag(j)) <= options.Threshold
             verdict(j) = "aligned";
         elseif abs(lag(j)) <= options.MaxLag / 2
@@ -220,20 +268,7 @@ function report = checkAlignment(obs, ref, options)
             verdict(j) = "gross";
         end
     end
-
-    report = struct("lag", lag, "peak", peak, "verdict", verdict, ...
-        "names", obs.names, "lags", lags * options.Step, "corr", r, ...
-        "pairs", pairs, "maxLag", options.MaxLag, ...
-        "threshold", options.Threshold, "step", options.Step);
-    warnFor(report, "offset", "timeSeriesPreparation:checkAlignment:offset", ...
-        "lag above the %g s threshold; nothing was shifted");
-    warnFor(report, "gross", "timeSeriesPreparation:checkAlignment:grossOffset", ...
-        "lag above %g s or at the search edge; check the time systems, nothing was shifted");
-    warnFor(report, "undetermined", "timeSeriesPreparation:checkAlignment:undetermined", ...
-        "no lag could be determined (no positive peak or too few pairs; threshold %g s)");
 end
-
-% ------------------------------------------------------------------------
 
 function y = onGrid(arc, tg, options)
 % The arc's usable rows resampled onto the grid, NaN where not covered.
@@ -242,18 +277,19 @@ function y = onGrid(arc, tg, options)
         tg, options.Method, options.MaxGap);
 end
 
-function warnFor(report, which, id, what)
-% One warning naming every column with this verdict.
+function warnFor(report, which, id, what, bound)
+% One warning naming every column with this verdict; bound (s) fills the
+% %g of what, [] when what has none.
     hit = report.verdict == which;
     if ~any(hit)
         return
     end
-    bound = report.threshold;
-    if which == "gross"
-        bound = report.maxLag / 2;
-    end
     % compose, not string(): string(NaN) is <missing>, which warning refuses.
-    lags = compose("%.4g", reshape(report.lag(hit), [], 1))';   % one per row
-    list = strjoin(report.names(hit) + " (" + lags + " s)", ", ");
-    warning(id, "checkAlignment: %s: " + what + ".", list, bound);
+    lagText = compose("%.4g", reshape(report.lag(hit), [], 1))';   % one per row
+    list = strjoin(report.names(hit) + " (" + lagText + " s)", ", ");
+    args = {list};
+    if ~isempty(bound)
+        args{end + 1} = bound;
+    end
+    warning(id, "checkAlignment: %s: " + what + ".", args{:});
 end

@@ -3,6 +3,7 @@ function [loss, info] = crossval(x, lossFcn, options)
 %
 %   SYNTAX
 %     [loss, info] = timeSeriesPreparation.crossval(x, lossFcn)
+%     [loss, info] = timeSeriesPreparation.crossval(x, lossFcn, Folds = 5, Buffer = [])
 %     [loss, info] = timeSeriesPreparation.crossval(x, lossFcn, Folds = 5, Gap = [])
 %
 %   DESCRIPTION
@@ -12,7 +13,7 @@ function [loss, info] = crossval(x, lossFcn, options)
 %     the rows are cut into Folds contiguous blocks of near-equal length
 %     (the first rem(N, Folds) blocks one row longer). For fold k the
 %     test rows are block k; the training rows are all others except the
-%     Gap rows on either side of the block, which neither set uses
+%     Buffer rows on either side of the block, which neither set uses
 %     (hv-block cross-validation, Racine 2000, with v = 0).
 %
 %     lossFcn(xTrain, xTest) returns a 1 x L row. Both arguments are N x M,
@@ -21,7 +22,7 @@ function [loss, info] = crossval(x, lossFcn, options)
 %     5.2). lossFcn must treat NaN. No least-squares estimator lives here
 %     (CONCEPT 3.2): the application fits on xTrain and scores on xTest.
 %
-%     Gap [] takes the automatic block length of internal.blockLength
+%     Buffer [] takes the automatic block length of internal.blockLength
 %     (Politis & White 2004, Patton et al. 2009) per column, rounded up,
 %     the largest over the columns: the range over which rows are still
 %     dependent (owner decision 2026-09-23). No random numbers are used.
@@ -33,21 +34,26 @@ function [loss, info] = crossval(x, lossFcn, options)
 %                                          double.
 %
 %   OPTIONS
-%     Folds  (1,1) double   [5]       Number of blocks, integer >= 2.
-%     Gap    (1,1) double   [auto]    Rows left out on each side of the
-%                                     test block, integer >= 0; [] (auto)
-%                                     = the Politis-White block length.
+%     Folds   (1,1) double   [5]       Number of blocks, integer >= 2.
+%     Buffer  (1,1) double   [auto]    Rows left out on each side of the
+%                                      test block, integer >= 0; [] (auto)
+%                                      = the Politis-White block length.
+%     Gap     (1,1) double   []        (deprecated in 2.3.0, removed in
+%                                      3.0.0) - old name of Buffer.
 %
 %   OUTPUTS
 %     loss  (1,L) double   -   Mean over the folds whose loss is finite.
 %     info  (1,1) struct   -   Fields: foldLoss (Folds,L), se (1,L)
-%                              standard error of loss, std/sqrt(folds);
-%                              testRows (Folds,2) first and last row of
-%                              each test block; gap, folds.
+%                              standard error of loss, std(v)/sqrt(n) over
+%                              the n folds whose loss is finite (NaN for
+%                              n < 2); testRows (Folds,2) first and last
+%                              row of each test block; buffer (rows, as
+%                              applied); gap (deprecated in 2.3.0, removed
+%                              in 3.0.0; equals buffer); folds.
 %
 %   ACCURACY
 %     Exact partition: every row is tested exactly once, and no training
-%     row lies within Gap rows of its test block (TestCrossval checks
+%     row lies within Buffer rows of its test block (TestCrossval checks
 %     both). se treats the fold losses as independent, which the buffer
 %     makes approximately true; it is a guide, not a confidence bound.
 %
@@ -55,10 +61,12 @@ function [loss, info] = crossval(x, lossFcn, options)
 %     Input:
 %       timeSeriesPreparation:crossval:badLoss - lossFcn does not return a
 %           1 x L double row of the same L for every fold.
-%       timeSeriesPreparation:crossval:noTraining - Folds and Gap leave a
-%           fold without a training row or without a test row.
-%       timeSeriesPreparation:blockLength:tooShort - automatic Gap on too
-%           few rows.
+%       timeSeriesPreparation:crossval:noTraining - Folds and Buffer leave
+%           a fold without a training row or without a test row.
+%       timeSeriesPreparation:crossval:aliasConflict - Buffer and its
+%           deprecated alias Gap are both given and differ.
+%       timeSeriesPreparation:blockLength:tooShort - automatic Buffer on
+%           too few rows.
 %       Options outside their domain are refused by the arguments block
 %       with a MATLAB: identifier.
 %
@@ -74,6 +82,9 @@ function [loss, info] = crossval(x, lossFcn, options)
 %     only. The training set is not required to precede the test block
 %     (no forward-chaining).
 %
+%     Changed in 2.3.0: Gap renamed Buffer, info.gap renamed info.buffer
+%     (old names kept until 3.0.0).
+%
 %   REFERENCES
 %     Racine, J. (2000). Consistent cross-validatory model-selection for
 %     dependent data: hv-block cross-validation. J. Econometrics 99(1),
@@ -87,20 +98,31 @@ function [loss, info] = crossval(x, lossFcn, options)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.internal.blockLength.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 20:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x (:,:) double
         lossFcn (1,1) function_handle
-        options.Folds (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(options.Folds, 2)} = 5
+        options.Folds (1,1) double {mustBeInteger, ...
+            mustBeGreaterThanOrEqual(options.Folds, 2)} = 5
+        options.Buffer double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
         options.Gap double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
     end
 
+    % Deprecated alias (2.3.0, removed in 3.0.0): Gap -> Buffer.
+    if ~isempty(options.Gap)
+        if ~isempty(options.Buffer) && ~isequal(options.Gap, options.Buffer)
+            error("timeSeriesPreparation:crossval:aliasConflict", ...
+                "Buffer (%d) and its deprecated alias Gap (%d) differ; give Buffer only.", ...
+                options.Buffer, options.Gap);
+        end
+        options.Buffer = options.Gap;
+    end
     N = size(x, 1);
     F = options.Folds;
-    gap = options.Gap;
-    if isempty(gap)
-        gap = max(ceil(timeSeriesPreparation.internal.blockLength(x)));
+    buffer = options.Buffer;
+    if isempty(buffer)
+        buffer = max(ceil(timeSeriesPreparation.internal.blockLength(x)));
     end
 
     len = floor(N / F) * ones(F, 1);
@@ -109,14 +131,14 @@ function [loss, info] = crossval(x, lossFcn, options)
     first = last - len + 1;
     rows = (1:N)';
 
-    foldLoss = [];
+    foldLoss = [];                  % (F,L), allocated once L is known
     for k = 1:F
         test = rows >= first(k) & rows <= last(k);
-        train = rows < first(k) - gap | rows > last(k) + gap;
+        train = rows < first(k) - buffer | rows > last(k) + buffer;
         if ~any(train) || ~any(test)
             error("timeSeriesPreparation:crossval:noTraining", ...
-                "Fold %d has no training or no test row with Folds = %d and Gap = %d on %d rows.", ...
-                k, F, gap, N);
+                "Fold %d has no training or no test row with Folds = %d and Buffer = %d " + ...
+                "on %d rows; lower Folds or Buffer.", k, F, buffer, N);
         end
         xTrain = x;
         xTrain(~train, :) = NaN;
@@ -146,5 +168,5 @@ function [loss, info] = crossval(x, lossFcn, options)
         end
     end
     info = struct("foldLoss", foldLoss, "se", se, "testRows", [first last], ...
-        "gap", gap, "folds", F);
+        "buffer", buffer, "gap", buffer, "folds", F);
 end
