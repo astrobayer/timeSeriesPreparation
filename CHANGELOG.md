@@ -3,6 +3,90 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.3.0 — 2026-12-05
+
+The fixes of the readability review of 2.2.1 (owner, 2026-12-05: "Fix all of
+them and test the suspects"). MINOR: new options, functions and fields; every
+renamed option keeps its old name as a deprecated alias until 3.0.0, and every
+renamed output field is returned under both names. No error identifier is
+renamed. Readability fixes leave the numbers bit-identical; numbers change only
+where a suspected defect was confirmed. The record, finding by finding, is in
+HANDOVER ("Readability review fixes, release 2.3.0").
+
+- **New functions.** `gpsnsToUtc` and `utcToGpsns` (exact to the nanosecond;
+  they replace four private copies of the conversion);
+  `spectral.synthFromPsd` and `spectral.synthFromArma` (the two forms of
+  `synthTimeSeries`); internal helpers moved out of repeated code
+  (`internal.fnv1a32`, `armaStateSpace`, `kalmanFilter`, `nConditioned`,
+  `normInv`, `pacf2coef`, `assignPriors`, `suppressPeaks`, `validateEpoch`,
+  `validatePriors`, `isLogSpacedGrid`, `mustBeTextOption`,
+  `resolveRenamedOption`).
+- **Renamed options (old name accepted until 3.0.0; both names given and
+  different -> `<function>:aliasConflict`).** `fill` MaxGap -> MaxGapDuration;
+  `noise` MaxLag -> AcvMaxLag, Lags -> LjungBoxLags; `observability` Names ->
+  RegressorNames; `regressDrivers` Names -> ParameterNames; `crossval` Gap ->
+  Buffer; `correlate` AcfLags -> AcfMaxLag; `qc.screen` Priors -> JumpPriors,
+  Thrusters -> ImpulsePriors; `tsFitArima`/`tsFitSarima` Condition ->
+  NCondition; `powerSpectrum` NBootstrap -> NBoot, NAvg -> WelchAverages,
+  UniformTol -> UniformGridTolerance, WindowParam -> WindowParameter;
+  `spec2acv` Window -> Taper, WindowParam -> TaperParameter, GridTol ->
+  UniformGridTolerance; `plotAllanVariance` CiLevel and `plotPowerSpectrum`
+  Confidence -> Level; `arma2psd` NFreq and `psd2arma` NFFT -> NFrequencies.
+- **New options.** `correlate` MaxLag and `binnedMap` EdgesA/EdgesB by name
+  (the positional forms stay); `tsPacf` MakePSD by name; `mask` CrnPreset.
+- **New fields beside the old ones.** `fill` info.maxGapDuration and
+  gaps.window; `noise` lagSeconds; `checkAlignment` lagSeconds; `crossval`
+  info.buffer; qc `noiseSigma`, `screen` info.impulsesSkipped,
+  `detectTemplates` info.perClass, templateClasses, templateClassOfEvent;
+  `arma2acv` info.integralTimescale; `spec2acv` and `synthTimeSeries`
+  info.variance; `allanVariance` info.level; `powerSpectrum` fapLevels.power
+  and .amplitude; `psd2arma` OrderInfo always carries rmsErrDb and aic.
+- **Help and comments.** Stale texts corrected (run on report, fill
+  "reference", the Yule-Walker and penalty comments, the Seed help of
+  synthTimeSeries, the pairwise-ACF claim of tsLjungBox, the contentHash byte
+  stream, the FAP formula, the "centred" detrend); units of every lag and gap
+  stated (seconds or samples); one meaning of `Sided` "two"; the README quick
+  start no longer masks twice; long functions split with the expressions
+  unchanged; built-in names no longer shadowed.
+- **Confirmed defects (tested, fixed).**
+  - `spectral.spec2acv` with Sided "two" on a grid without negative
+    frequencies folds the level, so `arma2psd(Sided="two")` -> `spec2acv`
+    gives the variance (it gave half).
+  - `spectral.powerSpectrum` reads an int64 time vector as GPS ns (it read
+    seconds, off by 1e9).
+  - `spectral.synthTimeSeries` refuses unsorted frequencies
+    (`:unsortedFrequencies`).
+  - `spectral.psd2arma` "tol" order search: the score floor is relative to the
+    target, so the chosen order meets Tol in the reported metric.
+  - `tsmodels.tsCheckResiduals` on an exact-ML fit with d > 0 aligns obs with
+    resid (it failed with a size error).
+  - `tsmodels.tsLjungBox` keeps inner gaps, so the ACF is pairwise as
+    documented (it joined the samples across a gap).
+  - `tsmodels.tsForecast` refuses alpha outside (0, 1) (`:badAlpha`);
+    `tsFitSarima` refuses Inf in a complete series; `tsAcf` and `tsLjungBox`
+    refuse a series without an observed sample (`:noData`); `tsAutoArima`
+    refuses with `:noFit` when no order fits.
+  - "yw" fits: BIC counts the n - p likelihood terms, and the p leading
+    residuals are not innovations in tsCheckResiduals and the forecast
+    bootstrap.
+  - `internal.contentHash` length-prefixes struct field names, which could
+    alias. Every stage-cache key of 2.2.1 misses once; the NetCDF dataset id
+    and the manifest config hash change for the same data.
+  - `qc.detectImpulses`/`detectTemplates` warn on a zero robust scale
+    (`:zeroScale`), `detectTemplates` on a grid that is not 1 Hz
+    (`:notOneHertz`); `qc.eventTable` checks its times (`:inputTime`).
+  - `mask` uses the caller's CRN preset (run passes `cfg.crn.preset`); a Soe
+    table needs no `line` column; `exportNetcdf` keywords follow the mission;
+    UTC epochs are exact to the nanosecond (they were off by about 1e-7 s).
+  - `run` checks Statistic and Loss are function handles (`:inputHandle`).
+- **Not changed.** `timeSeriesPreparationCiGate` (its findings follow in their
+  own PR, by the rule on gate changes); option names whose rename the review
+  did not settle (listed in HANDOVER).
+- **Tests.** TestReadabilityStages (21), TestReadabilityQc (17),
+  TestReadabilityTsmodels (17), TestReadabilityRoot (13),
+  TestReadabilitySpectral (21); TestHelpExamples 73 -> 78. Fast tier 738 ->
+  832.
+
 ## 2.2.1 — 2026-12-04
 
 PATCH: the gate refuses a test file that MATLAB excludes from the suite.

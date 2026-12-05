@@ -32,6 +32,69 @@ readability review of 2.2.1, full mode, run in session the same day).
   E-012, the `lastwarn` suspect and two Low names). The standing rule makes a
   gate change its own PR; it follows once this one merges.
 
+**Findings (IDs of the review report; T text, R rename, S structure, I interface):**
+
+| ID | what was done | held by |
+|---|---|---|
+| A-001 | fill MaxGap -> MaxGapDuration (alias); spacing vs duration stated in fill, align, drivers, checkAlignment | TestReadabilityStages |
+| A-002 | noise AcvMaxLag; lagSeconds in noise and checkAlignment; units of every lag in correlate, Config, run | TestReadabilityStages, TestCheckAlignment |
+| A-003 | RegressorNames, ParameterNames (aliases) | TestReadabilityStages |
+| A-004 | gpsnsToUtc/utcToGpsns public; mask/run Events and every qc Epoch help name the time scale | TestReadabilityRoot |
+| A-005 | scalar lag positional is maxLag in tsAcf, tsPacf, tsLjungBox, tsCheckResiduals | TestReadabilityTsmodels |
+| A-006 | integralTimescale, variance beside the old fields | TestReadabilitySpectral |
+| A-007..A-011 | NBoot, Level, WelchAverages, UniformGridTolerance, Taper/TaperParameter (aliases) | TestReadabilitySpectral |
+| A-012, A-013 | crossval Buffer; LjungBoxLags, AcfMaxLag (aliases) | TestReadabilityStages |
+| A-014 | built-in shadowing removed (upper, cond, table, mode, full, eps, axes, det, text, i, j, and the Low ones) | review of the diff |
+| A-015..A-017 | Fs spelling, spec.fs documented; fapLevels.power/.amplitude; field case: decided fields only, the other sigtools fields keep their v1.3.1 names (documented) | TestReadabilitySpectral |
+| A-018 | tsAutoArima maxAR/maxMA, candidates | TestReadabilityTsmodels |
+| A-019..A-023 | internal renames (tsmodels, qc accumulators, noiseSigma/templateClass fields, provenance/arcProvenance, fnv1a32, run's Config aliases, blockLength nCol, allanVariance nClusters) | TestReadabilityQc, TestTemplates |
+| B-001..B-007 | stale help and comments corrected (run, orNaN, fill, Yule-Walker, penalty, detrend, Arc, tsFitSarima); the gate's text is in the gate PR | review of the diff |
+| B-008..B-013 | magic numbers named; dead screen line removed; outlier confidence documented as 1; psd2arma "dropped"; crnKernel dF/ddF; ticket ids as suffixes with the reason in words | TestReadabilityQc (confidence) |
+| C-001..C-019 | long functions split, repeated code moved to internal helpers, expressions unchanged; Config schema from the defaults; OrderInfo fields always present | the existing suites (numbers unchanged) |
+| D-001..D-003 | one meaning of Sided "two"; NFrequencies; powerSpectrum int64 time | TestReadabilitySpectral |
+| D-004 | tsCheckResiduals aligns obs with resid | TestReadabilityTsmodels |
+| D-005..D-018 | MaxLag/EdgesA/EdgesB by name, synthFrom*; case-insensitive text options; [] sentinels; Order validated; tsAutoArima noFit; NCondition, MakePSD; qc required inputs marked; JumpPriors/ImpulsePriors; impulsesSkipped; eventTable messages and time check; mask and tsDiff messages. D-012: identifiers kept (callers may catch them), messages fixed | TestReadability* |
+| E-001..E-013 | README quick start runs run on the unmasked arc; tsForecast alpha validated; help corrected (Seed, tsLjungBox, contentHash, FAP M, segments, run, tsForecast, tsCheckResiduals); Contents lists every function | TestHelpExamples, TestReadability* |
+| Low | done in each folder (long lines wrapped, history out of DESCRIPTION, names); not done: crnKernel Fs/F0 vs fs/f0, ThrMargin, the three output-folder names, Config.set, checkAlignment Threshold and report.names, the noise model's three names, regressDrivers P/Z (formula symbols), the two chi2inv helpers (a merge would change numbers), plotPsd2armaFit Axes (two panels) | — |
+
+**Suspected items (review section 11):**
+
+| item | verdict | test |
+|---|---|---|
+| tsCheckResiduals obs/resid with d > 0 | defect, fixed | TestReadabilityTsmodels/checkResidualsExactWithDifferencing |
+| tsLjungBox joins across gaps | defect, fixed (pairwise) | ljungBoxPairwiseAcrossGap, ljungBoxDependsOnGapLength |
+| spec2acv Sided two on f >= 0 | defect, fixed | TestReadabilitySpectral/spec2acvTwoSidedOnPositiveGrid |
+| powerSpectrum int64 time | defect, fixed (GPS ns) | powerSpectrumInt64GpsNs |
+| tsForecast alpha | defect, fixed | forecastAlphaOutsideUnitIntervalRefused |
+| tsFitSarima Inf in a complete series | defect, fixed | sarimaInfRefusedInCompleteSeries |
+| yw BIC and leading residuals | defect, fixed | ywBicOnLikelihoodTerms, ywLeadingResidualsAreNoInnovations |
+| synthTimeSeries unsorted f | defect, refused | synthTimeSeriesRefusesUnsortedFrequencies |
+| psd2arma tol scored before the gain correction | defect, fixed (relative floor) | psd2armaTolMetInReportedMetric |
+| screen outlier confidence always 1 | by design, documented | TestReadabilityQc/screenOutlierConfidenceIsOne |
+| contentHash field names can alias | defect, fixed (cache keys miss once) | contentHashFieldNamesCannotAlias |
+| zero robust scale gives NaN scores silently | defect, warning added | detectImpulsesZeroScaleWarns, detectTemplatesZeroScaleWarns |
+| mask rows.line not required | defect, fixed | TestReadabilityRoot/soeWithoutLineColumn |
+| mask margin from Config(arc), not the caller's cfg | defect, fixed (CrnPreset) | marginFollowsCallerCrnPreset |
+| exportNetcdf keywords always GRACE-FO | defect, fixed | graceKeywordForClassicArc |
+| observability weight fraction > 1 | not a defect (weights are 0 or 1) | TestReadabilityStages/observabilityWeightFractionIsKeptRowFraction |
+| binnedMap Inf ignored | by design, documented | binnedMapIgnoresInfValues |
+| CiGate lastwarn sees only the last warning | gate PR | — |
+| tsAcf all-NaN | defect, refused | acfWithoutObservedSampleRefused |
+| UTC conversion through double | defect, fixed (exact int64) | roundTripSubSecondExact, netcdfEventEpochsExact |
+| correlate complex half-width before the NaN | not a defect (result was NaN); guard first | correlateNEffInvalidGivesRealNaNInterval |
+| checkAlignment undetermined criterion | documented, unchanged | checkAlignmentUndeterminedBelowTwoKPlusOnePairs |
+| CONCEPT 7 names plotPowerSpectrum as estimator | fixed (CONCEPT 0.34) | — |
+
+**Moved by the coordinator:** the helpers the implementers placed in
+`private/` folders live in `+internal` (no audit profile covers `private/`, and
+a profile change is a `.github` change, its own PR by the standing rule).
+Every footer carries 2.3.0 (the audit's authority rule); version only where the
+file did not change.
+
+**Measured:** static audit clean (182 files at 2.3.0), docs in sync. CI: see
+the PR. **Debt:** the gate findings (B-007 part, E-012, lastwarn, two Low
+names), in the next PR.
+
 ## Gate refuses excluded test files, release 2.2.1 — 2026-12-04; scope frozen 2026-12-04
 
 **Owner, 2026-12-04:** "Make the gate fail on excluded test classes" (the
