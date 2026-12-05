@@ -91,9 +91,11 @@ a profile change is a `.github` change, its own PR by the standing rule).
 Every footer carries 2.3.0 (the audit's authority rule); version only where the
 file did not change.
 
-**Measured:** static audit clean (182 files at 2.3.0), docs in sync. CI: see
-the PR. **Debt:** the gate findings (B-007 part, E-012, lastwarn, two Low
-names), in the next PR.
+**Measured:** static audit clean (182 files at 2.3.0), docs in sync. CI run
+47503237229 on f2f7b5d (R2026a): **832 + 0 + 0** as predicted. Run
+47501610145 before it failed one test (TestLayering: the time conversions had
+no layer, validatePriors called up into qc), fixed in f2f7b5d. **Debt:** the
+gate findings (B-007 part, E-012, lastwarn, two Low names), in the next PR.
 
 ## Gate refuses excluded test files, release 2.2.1 — 2026-12-04; scope frozen 2026-12-04
 
