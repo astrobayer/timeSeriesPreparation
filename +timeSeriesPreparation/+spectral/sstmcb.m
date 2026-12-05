@@ -17,6 +17,9 @@ function [b, a] = sstmcb(h, nb, na, maxIter)
 %     method its accuracy on rational systems. Exactly maxIter passes are
 %     run; there is no convergence test.
 %
+%     The numerator order nb comes first (as in the Signal Processing
+%     Toolbox); psd2arma's Order is [na nb], the denominator order first.
+%
 %   INPUTS
 %     h        (L,1) double   -   Target impulse response samples (real).
 %     nb       (1,1) double   -   Numerator (zero) order, integer >= 0; b
@@ -58,7 +61,7 @@ function [b, a] = sstmcb(h, nb, na, maxIter)
 %   See also timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.sinvfreqz, timeSeriesPreparation.spectral.psd2arma.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         h {mustBeNumeric}

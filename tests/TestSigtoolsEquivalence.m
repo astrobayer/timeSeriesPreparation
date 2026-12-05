@@ -42,7 +42,7 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 %                   departure that no longer departs is reported.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case
@@ -119,7 +119,7 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'robustness'})
         function oneUlpFires(testCase)
-            c = caseDef("arma2acv_lyapunov");
+            c = caseDef("arma2psd_default");      % a case without departure
             old = c.old();
             new = old;
             new{1}(3) = new{1}(3) + eps(new{1}(3));
@@ -165,20 +165,39 @@ function d = departure(name)
             d = mk("yw BIC log(n - p) (readability review 2.3.0)", 0, strings(0), "bic");
         case "arma2psd_options"
             d = mk("N-014 info.variance one-sided with Sided two", 0, strings(0), "variance");
+        % 2.3.0 (readability review): renamed fields are added next to the
+        % old ones; the values stay bit-identical (tol 0).
+        case {"arma2acv_lyapunov", "arma2acv_psiAcf"}
+            d = mk("info.integralTimescale added (2.3.0)", 0, "integralTimescale", strings(0));
+        case {"spec2acv_ifft", "spec2acv_direct"}
+            d = mk("info.variance added (2.3.0)", 0, "variance", strings(0));
+        case "synthTimeSeries_arma"
+            d = mk("info.variance added (2.3.0)", 0, "variance", strings(0));
+        case "psd2arma_fixedOrder"
+            d = mk("OrderInfo fields always present (2.3.0)", 0, ["rmsErrDb" "aic"], strings(0));
+        case "psd2arma_autoOrder"
+            d = mk("OrderInfo fields always present (2.3.0)", 0, "aic", strings(0));
+        case "powerSpectrum_lombGaps"
+            d = mk("fapLevels.power/.amplitude added (2.3.0)", 0, ["power" "amplitude"], ...
+                strings(0));
         case "synthTimeSeries_psd"
             % The DC and Nyquist bins change every sample: structure only.
-            d = mk("N-015 DC and Nyquist bin amplitude", Inf, strings(0), strings(0));
+            d = mk("N-015 DC and Nyquist bin amplitude; info.variance (2.3.0)", Inf, ...
+                "variance", strings(0));
         case "allanVariance_default"
             % N - 2m + 1 terms: up to 1/9 relative at the largest m (N/2).
-            d = mk("S-006 Riley term count, R-007 mean removed", Inf, strings(0), strings(0));
+            d = mk("S-006 Riley term count, R-007 mean removed; info.level (2.3.0)", Inf, ...
+                "level", strings(0));
         case "allanVariance_mCi"
             % m <= 16 of N = 5000: about 1/(N - 2m) relative.
-            d = mk("S-006 Riley term count, R-007 mean removed", 1e-3, strings(0), strings(0));
+            d = mk("S-006 Riley term count, R-007 mean removed; info.level (2.3.0)", 1e-3, ...
+                "level", strings(0));
         case "powerSpectrum_welch"
             d = mk("N-013 Welch EDOF with overlap", 0, strings(0), "dof");
         case "powerSpectrum_lombBootstrap"
             % Linear detrend on t - t(1): rounding only.
-            d = mk("R-014 centred detrend", 1e-8, strings(0), strings(0));
+            d = mk("R-014 centred detrend; fapLevels.power/.amplitude (2.3.0)", 1e-8, ...
+                ["power" "amplitude"], strings(0));
         otherwise
             d = [];
     end

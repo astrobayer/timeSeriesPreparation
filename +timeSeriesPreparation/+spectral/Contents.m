@@ -1,5 +1,5 @@
 % timeSeriesPreparation.spectral - spectral analysis and noise models
-% sigtools v1.3.1, conventions of X-02
+% sigtools v1.3.1, converted to the package conventions (X-02)
 %
 %   Base MATLAB only. Call as timeSeriesPreparation.spectral.<name>.
 %
@@ -14,12 +14,16 @@
 %   ARMA noise models
 %     psd2arma           - Fit a discrete-time ARMA (IIR) process to a target
 %                          PSD or ASD.
-%     arma2psd           - One-sided PSD (or ASD) of a discrete-time ARMA
-%                          process.
+%     arma2psd           - PSD or ASD, one- or two-sided, of a
+%                          discrete-time ARMA process.
 %     arma2acv           - Exact auto-covariance / -correlation of a
 %                          discrete-time ARMA process.
 %     synthTimeSeries    - Generate stationary noise from a PSD or an ARMA
 %                          model.
+%     synthFromPsd       - Generate stationary Gaussian noise with a given
+%                          one-sided PSD.
+%     synthFromArma      - Generate a stationary ARMA series, without
+%                          warmup.
 %
 %   Filter design (base-MATLAB stand-ins)
 %     sfreqz             - Digital frequency response of an IIR/FIR filter
@@ -39,3 +43,7 @@
 %
 %   The discrete Lyapunov solver shared with tsmodels is
 %   timeSeriesPreparation.internal.dlyap.
+%
+%   Ids in parentheses in help and comments (X-02, N-010, R-014, S-006 ...)
+%   name review findings and decisions; look them up in docs/CONCEPT.md
+%   section 10.1, HANDOVER.md and CHANGELOG.md.

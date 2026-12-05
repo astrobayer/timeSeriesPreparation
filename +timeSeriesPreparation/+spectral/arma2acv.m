@@ -6,27 +6,32 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %     [R, lags, info] = timeSeriesPreparation.spectral.arma2acv(b, a, maxLag, NoiseVariance = 2, Output = "acf", Fs = 10)
 %
 %   DESCRIPTION
-%     Returns the theoretical auto-covariance R(0..maxLag) of the
-%     stationary ARMA process x[n] = filter(b, a, w[n]), w white with
-%     variance sigma_w^2. Together with arma2psd and spec2acv it closes the
-%     spectral <-> time-series loop: arma2acv(b, a, ...) and
-%     spec2acv(arma2psd(b, a, ...)) agree to quadrature accuracy.
+%     Returns the theoretical auto-covariance gamma(k), k = 0..maxLag, of
+%     the stationary ARMA process x[n] = filter(b, a, w[n]), w white with
+%     variance sigma_w^2, as the vector R with R(k+1) = gamma(k) (MATLAB
+%     indexing: R(1) = gamma(0), the process variance). Together with
+%     arma2psd and spec2acv it closes the spectral <-> time-series loop:
+%     arma2acv(b, a, ...) and spec2acv(arma2psd(b, a, ...)) agree to
+%     quadrature accuracy.
 %
 %     The default method is exact. The ARMA(p,q) is written in companion
 %     state-space form, T = [phi, I; 0] (r x r, r = max(p, q+1)), with
-%     noise loading R = [b_0; b_1..b_q; 0] (b after normalisation by a(1)). The stationary state
-%     covariance solves the discrete Lyapunov equation
-%     P = T P T' + sigma_w^2 R R' (doubling iteration, tolerance 1e-15, 80
-%     steps, Kronecker fallback; timeSeriesPreparation.internal.dlyap),
-%     and gamma(k) = e1' T^k P e1, since the first state is x[n]. There is
-%     no truncation error, and R(1) is the exact process variance. Method
-%     "psi" instead sums the MA(inf) weights, gamma(k) = sigma_w^2
-%     sum_j psi_j psi_(j+k), truncated at PsiTerms terms; by default so
-%     many that the slowest pole has decayed to 1e-6 in amplitude (about
-%     1e-12 of R(0) in gamma), at least maxLag+50, at most 1e5.
+%     noise loading g = [b_0; b_1..b_q; 0] (b after normalisation by
+%     a(1)). The stationary state covariance solves the discrete Lyapunov
+%     equation P = T P T' + sigma_w^2 g g' (doubling iteration, tolerance
+%     1e-15, 80 steps, Kronecker fallback;
+%     timeSeriesPreparation.internal.dlyap), and gamma(k) = e1' T^k P e1,
+%     since the first state is x[n]. There is no truncation error, and
+%     gamma(0) is the exact process variance. Method "psi" instead sums
+%     the MA(inf) weights, gamma(k) = sigma_w^2 sum_j psi_j psi_(j+k),
+%     truncated at PsiTerms terms; by default so many that the slowest
+%     pole has decayed to 1e-6 in amplitude (about 1e-12 of gamma(0) in
+%     gamma), at least maxLag+50, at most 1e5.
 %
 %     b and a are normalised by a(1). A root of A with |z| >= 1 - 1e-12 is
-%     refused as non-stationary.
+%     refused as non-stationary, so every model that returns is stable and
+%     info.IsStable is always true (kept for symmetry with arma2psd and
+%     psd2arma, which report unstable models instead of refusing them).
 %
 %   INPUTS
 %     b       (1,nb+1) double   -   MA (numerator) coefficients; b = 1 for
@@ -42,9 +47,13 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %                                                  noise, > 0; R scales
 %                                                  linearly with it.
 %     Output         (1,1) string   ["acv"]        "acv" (auto-covariance)
-%                                                  or "acf" (R(k)/R(0)).
+%                                                  or "acf"
+%                                                  (gamma(k)/gamma(0)); any
+%                                                  letter case.
 %     Method         (1,1) string   ["lyapunov"]   "lyapunov" (exact) or
-%                                                  "psi" (truncated MA(inf)).
+%                                                  "psi" (truncated
+%                                                  MA(inf)); any letter
+%                                                  case.
 %     PsiTerms       (1,1) double   [[]]           Number of psi-weights for
 %                                                  "psi", >= 2; [] = chosen
 %                                                  from the slowest pole.
@@ -55,17 +64,24 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %   OUTPUTS
 %     R     (maxLag+1,1) double   -      Auto-covariance (unit^2) or
 %                                        auto-correlation at lags
-%                                        0..maxLag.
+%                                        0..maxLag; R(k+1) = gamma(k).
 %     lags  (maxLag+1,1) double   sa|s   Lag axis: samples, or seconds when
 %                                        Fs is given.
-%     info  (1,1) struct          -      Fields: variance (R(0) before any
-%                                        acf normalisation); method
-%                                        ('lyapunov' | 'psi'); Poles, Zeros;
-%                                        IsStable; NoiseVariance;
-%                                        integralTime, (0.5 + sum_(k>=1)
-%                                        rho(k)) dt, one-sided; dt (1 or
-%                                        1/Fs); psiTerms (NaN for
-%                                        "lyapunov").
+%     info  (1,1) struct          -      Fields: variance (gamma(0) before
+%                                        any acf normalisation); method
+%                                        ('lyapunov' | 'psi'); Poles,
+%                                        Zeros; IsStable (always true, see
+%                                        DESCRIPTION); NoiseVariance;
+%                                        integralTimescale, (0.5 +
+%                                        sum_(k=1..maxLag) rho(k)) dt,
+%                                        one-sided, in s with Fs, else in
+%                                        samples; dt (1 or 1/Fs); psiTerms
+%                                        (NaN for "lyapunov");
+%                                        integralTime (deprecated in 2.3.0,
+%                                        removed in 3.0.0), the same value
+%                                        as integralTimescale. The
+%                                        PascalCase fields keep their
+%                                        sigtools v1.3.1 names.
 %
 %   ACCURACY
 %     sigtools HANDOFF section 3 (NumPy re-derivation): the Lyapunov and
@@ -73,8 +89,8 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %     ARMA(1,3); the AR(1) and MA(q) closed forms are exact; arma2acv
 %     equals spec2acv(arma2psd(...)) at integer lags to about 1e-15 on a
 %     fine grid; the doubling Lyapunov solve matches the Kronecker solve to
-%     about 1e-15. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence
-%     holds it bit for bit.
+%     about 1e-15. The numbers are sigtools v1.3.1's;
+%     TestSigtoolsEquivalence holds them bit for bit.
 %
 %   ERRORS
 %     Model:
@@ -82,7 +98,7 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %       timeSeriesPreparation:arma2acv:nonstationary - a root of A lies on
 %           or outside the unit circle (|z| >= 1 - 1e-12).
 %       timeSeriesPreparation:arma2acv:zeroVariance - Output "acf" with
-%           R(0) <= 0.
+%           gamma(0) <= 0.
 %     Options:
 %       timeSeriesPreparation:arma2acv:badOption - Output or Method is not
 %           one of its values (case-insensitive).
@@ -96,8 +112,10 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %   LIMITATIONS
 %     Stationary models only; no integrated (ARIMA) or seasonal
 %     differencing. Method "psi" is approximate for poles near the unit
-%     circle (truncation at 1e5 terms). info.integralTime is a finite sum
-%     up to maxLag, not the infinite integral.
+%     circle (truncation at 1e5 terms). info.integralTimescale is a
+%     finite sum up to maxLag, not the infinite integral, and a rectangle
+%     sum: spec2acv's field of the same name is the trapezoid
+%     trapz(lags, R)/R(0), which differs by 0.5 rho(maxLag) dt.
 %
 %   REFERENCES
 %     P. J. Brockwell, R. A. Davis (1991), Time Series: Theory and Methods,
@@ -109,24 +127,29 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %   See also timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.synthTimeSeries, timeSeriesPreparation.internal.dlyap.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}
         a {mustBeNumeric}
         maxLag (1,1) {mustBeNumeric, mustBeInteger, mustBeNonnegative}
         options.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-        options.Output (1,1) string {mustBeOneOf(options.Output, ["acv" "acf"])} = "acv"
-        options.Method (1,1) string {mustBeOneOf(options.Method, ["lyapunov" "psi"])} = "lyapunov"
-        options.PsiTerms {mustBeScalarOrEmpty, mustBeNumeric, mustBeGreaterThanOrEqual(options.PsiTerms, 2)} = []
+        options.Output (1,1) string {mustBeTextOption(options.Output, ["acv" "acf"], ...
+            "timeSeriesPreparation:arma2acv:badOption")} = "acv"
+        options.Method (1,1) string {mustBeTextOption(options.Method, ["lyapunov" "psi"], ...
+            "timeSeriesPreparation:arma2acv:badOption")} = "lyapunov"
+        options.PsiTerms {mustBeScalarOrEmpty, mustBeNumeric, ...
+            mustBeGreaterThanOrEqual(options.PsiTerms, 2)} = []
         options.Fs {mustBeScalarOrEmpty, mustBeNumeric, mustBePositive} = []
     end
 
     b = b(:).';  a = a(:).';
-    o = options;
+    opts = options;
 
     % normalise leading AR coefficient to 1
-    if a(1) == 0, error('timeSeriesPreparation:arma2acv:badAR', 'a(1) must be nonzero.'); end
+    if a(1) == 0
+        error('timeSeriesPreparation:arma2acv:badAR', 'a(1) must be nonzero.');
+    end
     b = b / a(1);  a = a / a(1);
 
     poles = roots(a);
@@ -135,67 +158,71 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
             'ARMA process is non-stationary (a root of A lies on/outside the unit circle).');
     end
 
-    p = numel(a) - 1;  q = numel(b) - 1;
     ar = -a(2:end);                     % x_t = sum ar_i x_{t-i} + ...
     ma =  b;                            % full numerator, b(1) kept (N-001)
-    s2 = o.NoiseVariance;
+    noiseVariance = opts.NoiseVariance;
 
-    if strcmpi(o.Method, 'psi')
-        [R, psiTerms] = local_acvPsi(ar, ma, s2, maxLag, poles, o.PsiTerms);
+    if strcmpi(opts.Method, 'psi')
+        [R, psiTerms] = acvPsi(ar, ma, noiseVariance, maxLag, poles, opts.PsiTerms);
         methodUsed = 'psi';
     else
-        R = local_acvLyapunov(ar, ma, s2, maxLag);
+        R = acvLyapunov(ar, ma, noiseVariance, maxLag);
         psiTerms = NaN;
         methodUsed = 'lyapunov';
     end
     R = R(:);
 
-    variance = R(1);
-    if strcmpi(o.Output, 'acf')
+    variance = R(1);                    % gamma(0)
+    if strcmpi(opts.Output, 'acf')
         if ~(variance > 0)
-            error('timeSeriesPreparation:arma2acv:zeroVariance', 'R(0) <= 0; cannot form the ACF.');
+            error('timeSeriesPreparation:arma2acv:zeroVariance', ...
+                'gamma(0) = R(1) <= 0; cannot form the ACF.');
         end
         R = R / variance;
     end
 
-    if isempty(o.Fs)
+    if isempty(opts.Fs)
         lags = (0:maxLag)';  dt = 1;
     else
-        lags = (0:maxLag)' / o.Fs;  dt = 1/o.Fs;
+        lags = (0:maxLag)' / opts.Fs;  dt = 1/opts.Fs;
     end
 
     % one-sided integral timescale in lag units: (0.5 + sum_{k>=1} rho_k)*dt
-    if strcmpi(o.Output, 'acf')
-        rho = R;                     % R already normalised to R(0)=1
+    if strcmpi(opts.Output, 'acf')
+        rho = R;                     % R already normalised to R(1) = gamma(0) = 1
     else
         rho = R / variance;
     end
-    integralTime = (0.5 + sum(rho(2:end))) * dt;
+    integralTimescale = (0.5 + sum(rho(2:end))) * dt;
 
     info = struct();
     info.variance      = variance;
     info.method        = methodUsed;
     info.Poles         = poles;
     info.Zeros         = roots(b);
-    info.IsStable      = all(abs(poles) < 1);
-    info.NoiseVariance = s2;
-    info.integralTime  = integralTime;
+    info.IsStable      = all(abs(poles) < 1);   % always true: refused above otherwise
+    info.NoiseVariance = noiseVariance;
+    info.integralTime  = integralTimescale;     % deprecated name (2.3.0)
     info.dt            = dt;
     info.psiTerms      = psiTerms;
+    info.integralTimescale = integralTimescale;
 end
 
 % ======================================================================
-function R = local_acvLyapunov(ar, ma, s2, maxLag)
+function R = acvLyapunov(ar, ma, noiseVariance, maxLag)
 %   Exact ARMA autocovariance via the state covariance P of the companion
 %   state-space form and the propagation gamma(k) = e1' T^k P e1.
 %   ma is the full numerator b (b(1) need not be 1).
     p = numel(ar);  q = numel(ma) - 1;
     r = max(p, q+1);
     phi = zeros(r,1); phi(1:p) = ar;
-    Rv  = zeros(r,1); Rv(1:q+1) = ma;
+    g   = zeros(r,1); g(1:q+1) = ma;     % noise loading vector
     T = zeros(r); T(:,1) = phi; T(1:r-1,2:r) = eye(r-1);
-    QQ = s2 * (Rv*Rv');
+    QQ = noiseVariance * (g*g');
 
+    % Tolerance 1e-15 and 80 steps are sigtools v1.3.1 arma2acv's own
+    % values (synthTimeSeries uses 1e-14); kept for bit-identical results,
+    % see timeSeriesPreparation.internal.dlyap.
     P = timeSeriesPreparation.internal.dlyap(T, QQ, 1e-15, 80);
 
     R = zeros(maxLag+1, 1);
@@ -208,9 +235,10 @@ function R = local_acvLyapunov(ar, ma, s2, maxLag)
 end
 
 % ======================================================================
-function [R, nPsi] = local_acvPsi(ar, ma, s2, maxLag, poles, nPsiReq)
+function [R, nPsi] = acvPsi(ar, ma, noiseVariance, maxLag, poles, nPsiReq)
 %   ARMA autocovariance from MA(inf) psi-weights:
-%   gamma(k) = s2 * sum_{j>=0} psi_j psi_{j+k}, truncated at nPsi terms.
+%   gamma(k) = noiseVariance * sum_{j>=0} psi_j psi_{j+k}, truncated at
+%   nPsi terms.
     if isempty(nPsiReq)
         rmax = max(abs(poles));
         if rmax <= 0 || ~isfinite(rmax)
@@ -237,15 +265,11 @@ function [R, nPsi] = local_acvPsi(ar, ma, s2, maxLag, poles, nPsiReq)
 
     R = zeros(maxLag+1, 1);
     for k = 0:maxLag
-        R(k+1) = s2 * (psi(1:nPsi-k)' * psi(k+1:nPsi));
+        R(k+1) = noiseVariance * (psi(1:nPsi-k)' * psi(k+1:nPsi));
     end
 end
 
-% ======================================================================
-function mustBeOneOf(value, allowed)
-% Case-insensitive membership, as v1.3.1's strcmpi validators.
-    if ~any(strcmpi(value, allowed))
-        error("timeSeriesPreparation:arma2acv:badOption", ...
-            "Value must be one of: %s.", strjoin(allowed, ", "));
-    end
+function mustBeTextOption(value, allowed, identifier)
+% Short name for the shared validator internal.mustBeTextOption.
+    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
 end
