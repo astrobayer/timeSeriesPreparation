@@ -36,8 +36,9 @@ as excluded; the tests folder has none (gate help, LIMITATIONS).
 
 **Predicted fast tier:** 832 + TestCiGate 2 = **834 + 0 + 0**.
 
-**Measured:** static audit clean (182 files at 2.3.1), docs in sync. CI: see
-the PR.
+**Measured:** static audit clean (182 files at 2.3.1), docs in sync. CI run
+47504769779 on e6222cd (R2026a): **834 + 0 + 0** as predicted; the repository's
+own tests folder raised no exclusion (helpers such as NgfTestCase pass).
 
 ---
 
