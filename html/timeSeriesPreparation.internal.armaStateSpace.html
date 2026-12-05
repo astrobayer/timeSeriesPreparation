@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.armaStateSpace</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.armaStateSpace</h1>
+<p>Harvey state-space form of an ARMA model.</p>
+<h2>Syntax</h2>
+<pre><code>[T, RR] = timeSeriesPreparation.internal.armaStateSpace(arCoef, maCoef)</code></pre>
+<h2>Description</h2>
+<p>Internal helper of timeSeriesPreparation.tsmodels (tsFitArima, tsFitSarima, tsForecast). For the ARMA model y_t = sum_i arCoef_i y_(t-i) + e_t + sum_j maCoef_j e_(t-j) it builds the companion (Harvey) state space of dimension r = max(p, q + 1): the transition T with the AR coefficients in its first column and an identity above the diagonal, and the noise covariance RR = R R&#x27;, R = [1 maCoef 0 ...]&#x27; (in units of sigma^2). Moved here in 2.3.0 from five local copies, with the expressions unchanged.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>arCoef</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- AR recursion coefficients (sign as above).</td></tr>
+<tr><td><code>maCoef</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- MA coefficients (1 + maCoef_1 B + ...).</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>T</code></td><td>r,r</td><td><code>double</code></td><td>&mdash;</td><td>- Transition matrix.</td></tr>
+<tr><td><code>RR</code></td><td>r,r</td><td><code>double</code></td><td>&mdash;</td><td>- State noise covariance per unit sigma^2.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Exact (assignments only).</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>No check of stationarity; the stationary covariance is solved by timeSeriesPreparation.internal.dlyap, which refuses an unstable T.</p>
+<h2>References</h2>
+<p>J. Durbin, S. J. Koopman (2012), Time Series Analysis by State Space Methods, 2nd ed., Oxford University Press, section 3.4.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.tsmodels.tsFitArima</code>, <code>timeSeriesPreparation.internal.dlyap</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/armaStateSpace.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

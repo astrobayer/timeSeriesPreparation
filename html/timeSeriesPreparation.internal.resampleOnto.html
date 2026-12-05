@@ -26,7 +26,7 @@ th { background: #f0f0f0; }
 <pre><code>[yq, info] = timeSeriesPreparation.internal.resampleOnto(t, y, valid, tq, method, maxGap)</code></pre>
 <h2>Description</h2>
 <p>The one resampling rule of align and checkAlignment (CONCEPT 6.1, row 3). The usable samples (valid) split into stretches: a stretch ends at an unusable sample and wherever two usable samples lie more than maxGap apart. Interpolation runs inside each stretch on its own, so no value is made from samples on both sides of a hole and nothing is extrapolated. An epoch equal to a usable epoch takes that sample bit for bit. Every other epoch gets NaN.</p>
-<p>Splitting the series makes the result independent of what interp1 does with NaN. v2 records that R2026a&#x27;s interp1 drops NaN points and interpolates across them. Its remedy, a finiteness mask interpolated linearly, covers only the two intervals next to a NaN, but pchip&#x27;s slopes reach one interval further, so a pchip value there still uses the far side of the hole.</p>
+<p>Splitting the series makes the result independent of what interp1 does with NaN. The predecessor toolbox AccelCal v2 (alignAccelSeries, cited below) records that R2026a&#x27;s interp1 drops NaN points and interpolates across them. Its remedy, a finiteness mask interpolated linearly, covers only the two intervals next to a NaN, but pchip&#x27;s slopes reach one interval further, so a pchip value there still uses the far side of the hole.</p>
 <p>Times become double seconds from t(1), once per call (CONCEPT 5.1): the resolution is about 6e-10 s over a month.</p>
 <h2>Inputs</h2>
 <table>
@@ -60,6 +60,6 @@ yq = timeSeriesPreparation.internal.resampleOnto(t, y, isfinite(y), tq, &quot;pc
 <p>docs/CONCEPT.md sections 5.1, 6.1; v3 WP-11 item 1 (docs/inputs/HANDOVER_AccelCal_v3.md); v2 alignAccelSeries.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.align</code>, <code>timeSeriesPreparation.checkAlignment</code>, <code>interp1</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+internal/resampleOnto.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/resampleOnto.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

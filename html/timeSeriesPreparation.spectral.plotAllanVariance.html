@@ -24,21 +24,22 @@ th { background: #f0f0f0; }
 <p>Draw Allan deviation on log-log axes with its shaded confidence band.</p>
 <h2>Syntax</h2>
 <pre><code>h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info)
-h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info, CiLevel = 0.95)</code></pre>
+h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info, Level = 0.95, Axes = ax)</code></pre>
 <h2>Description</h2>
-<p>The drawing half of sigtools&#x27; allanVariance (its former doPlot), split at X-02 (owner decision 2026-09-23). Each column of adev is one line over tau, in log-log axes, with the band between info.adevLow and info.adevHigh shaded. The figure is the one v1.3.1 drew. CiLevel only labels the title and must be the level the bounds were computed with.</p>
+<p>The drawing half of sigtools&#x27; allanVariance (its former doPlot), split off so that numbers never require a figure (owner decision 2026-09-23, X-02). Each column of adev is one line over tau, in log-log axes, with the band between info.adevLow and info.adevHigh shaded. The figure is the one v1.3.1 drew. Level only labels the title; by default it is info.level, the level allanVariance computed the bounds with.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>tau</code></td><td>K,1</td><td><code>double</code></td><td>&mdash;</td><td>s From allanVariance.</td></tr>
 <tr><td><code>adev</code></td><td>K,P</td><td><code>double</code></td><td>&mdash;</td><td>unit From allanVariance.</td></tr>
-<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- From allanVariance; adevLow and adevHigh are used.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- From allanVariance; adevLow, adevHigh and (if present) level are used.</td></tr>
 </table>
 <h2>Options</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>CiLevel</code></td><td>1,1</td><td><code>double</code></td><td>0.6827</td><td>Confidence level of the bounds, for the title.</td></tr>
-<tr><td><code>Axes</code></td><td>1,1</td><td><code>handle</code></td><td>&mdash;</td><td>Target axes; [] = a new figure.</td></tr>
+<tr><td><code>Level</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] Confidence level of the bounds, in (0,1), for the title; [] = info.level, or 0.6827 if info has no level field (before 2.3.0).</td></tr>
+<tr><td><code>Axes</code></td><td>1,1</td><td><code>handle</code></td><td>[</td><td>] Target axes; [] = a new figure.</td></tr>
+<tr><td><code>CiLevel</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] (deprecated in 2.3.0, removed in 3.0.0) - old name of Level.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -51,6 +52,7 @@ h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info, CiLevel = 
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:plotAllanVariance:sizeMismatch</code></td><td>Input</td><td>adev, info.adevLow or info.adevHigh is not numel(tau) x P. Inputs outside their domain are refused by the arguments block with a MATLAB: identifier.</td></tr>
+<tr><td><code>timeSeriesPreparation:plotAllanVariance:aliasConflict</code></td><td>Options</td><td>Level and its deprecated alias CiLevel were both given, with different values.</td></tr>
 </table>
 <h2>Example</h2>
 <p>White noise, the default 1-sigma band.</p>
@@ -59,11 +61,11 @@ h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info, CiLevel = 
 h = timeSeriesPreparation.spectral.plotAllanVariance(tau, adev, info);
 close(h.figure);</code></pre>
 <h2>Limitations</h2>
-<p>Draws what it is given; it cannot check that CiLevel matches the bounds.</p>
+<p>Draws what it is given; it cannot check that an explicit Level matches the bounds.</p>
 <h2>References</h2>
 <p>sigtools v1.3.1 allanVariance (docs/inputs), its doPlot branch.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.allanVariance</code>, <code>timeSeriesPreparation.spectral.plotPowerSpectrum</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+spectral/plotAllanVariance.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+spectral/plotAllanVariance.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

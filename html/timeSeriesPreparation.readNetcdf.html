@@ -25,7 +25,7 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>d = timeSeriesPreparation.readNetcdf(file)</code></pre>
 <h2>Description</h2>
-<p>The reader of the X-18 exchange format (CONCEPT 5.2; HANDOVER X-18). It reads the layout that exportNetcdf writes, schema_version &quot;1&quot;: the observation and residual variables named by the global attributes observation_variables and residual_variables, in that order; layers decoded from their bits by flag_masks and flag_meanings; the events, when event_count is not -1, rebuilt as a qc.eventTable with UTC epochs (GPS minus the leap seconds, as run). It returns a struct, not an Arc: an Arc is built from the L1B reader&#x27;s metadata, which the file keeps only as attributes.</p>
+<p>The reader of the X-18 exchange format (CONCEPT 5.2; HANDOVER X-18). It reads the layout that exportNetcdf writes, schema_version &quot;1&quot;: the observation and residual variables named by the global attributes observation_variables and residual_variables, in that order; layers decoded from their bits by flag_masks and flag_meanings; the events, when event_count is not -1, rebuilt as a qc.eventTable with UTC epochs (gpsnsToUtc: GPS minus the leap seconds, as run). It returns a struct, not an Arc: an Arc is built from the L1B reader&#x27;s metadata, which the file keeps only as attributes.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -37,7 +37,7 @@ th { background: #f0f0f0; }
 <tr><td><code>d</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: t (K,1) int64 GPS ns; obs (K,M) double; names, units (1,M) string; weights (K,1) double; filled (K,1) logical; layers (1,1) struct of (K,1) logical; residual, [] or a struct with obs, names (without the prefix) and units; events, [] or an (N,8) qc.eventTable; attributes (1,1) struct, the global attributes.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Exact for t, obs, weights, filled, layers and the residual (the values are read as stored). Event epochs to about 1 microsecond (see exportNetcdf).</p>
+<p>Exact for t, obs, weights, filled, layers and the residual (the values are read as stored). Event epochs: the stored int64 GPS nanoseconds are exact, and gpsnsToUtc keeps them to well below 1 ns (files written before 2.3.0 hold them to about 1 microsecond).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -57,7 +57,7 @@ delete(f, info.prov);</code></pre>
 <h2>References</h2>
 <p>docs/CONCEPT.md 5.2; HANDOVER X-18; CF Conventions 1.12 section 3.5 (flags).</p>
 <h2>See also</h2>
-<p><code>timeSeriesPreparation.exportNetcdf</code>, <code>timeSeriesPreparation.qc.eventTable</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/readNetcdf.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>timeSeriesPreparation.exportNetcdf</code>, <code>timeSeriesPreparation.gpsnsToUtc</code>, <code>timeSeriesPreparation.qc.eventTable</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/readNetcdf.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

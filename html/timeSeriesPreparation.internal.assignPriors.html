@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.assignPriors</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.assignPriors</h1>
+<p>Give each event the source of the nearest prior within a window (qc detectors).</p>
+<h2>Syntax</h2>
+<pre><code>[source, confidence, matched] = timeSeriesPreparation.internal.assignPriors(tEvent, confidence, priors, windowSeconds)</code></pre>
+<h2>Description</h2>
+<p>The assignment loop shared by qc.detectImpulses, qc.detectJumps and qc.detectTemplates, moved here in 2.3.0 with its expressions unchanged. For each event, the prior whose tStart is nearest to tEvent (the first on a tie, as min returns it) is taken when it lies within windowSeconds: the event gets the prior&#x27;s source and confidence 1, and the prior is marked matched. Other events keep source &quot;unassigned&quot; and the confidence the caller computed.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>tEvent</code></td><td>N,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- UTC epoch of each event that is compared with the priors.</td></tr>
+<tr><td><code>confidence</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- The caller&#x27;s confidence per event, in [0, 1].</td></tr>
+<tr><td><code>priors</code></td><td>P,8</td><td><code>table</code></td><td>&mdash;</td><td>- qc.eventTable of priors.</td></tr>
+<tr><td><code>windowSeconds</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>s Assignment window.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>source</code></td><td>N,1</td><td><code>string</code></td><td>&mdash;</td><td>- Source per event.</td></tr>
+<tr><td><code>confidence</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- 1 for assigned events, else as given.</td></tr>
+<tr><td><code>matched</code></td><td>P,1</td><td><code>logical</code></td><td>&mdash;</td><td>- True for priors assigned to an event.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Exact: comparisons of seconds(tStart - tEvent) with the window.</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>O(N P). Two events may take the same prior.</p>
+<h2>References</h2>
+<p>(none)</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.qc.eventTable</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/assignPriors.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

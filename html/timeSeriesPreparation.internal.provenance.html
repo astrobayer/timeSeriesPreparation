@@ -21,12 +21,12 @@ th { background: #f0f0f0; }
 </head>
 <body>
 <h1>timeSeriesPreparation.internal.provenance</h1>
-<p>Metadata record that travels with every result of the qc units.</p>
+<p>Metadata record that travels with every result of the qc units (not Arc.provenance).</p>
 <h2>Syntax</h2>
 <pre><code>p = timeSeriesPreparation.internal.provenance(unit)
-p = timeSeriesPreparation.internal.provenance(unit, Options=s, Files=f)</code></pre>
+p = timeSeriesPreparation.internal.provenance(unit, Options=s, Files=f, Warnings=w, Note=txt)</code></pre>
 <h2>Description</h2>
-<p>The port of NonGravForces.provenance (0.12.0, 3cc0123) for the units of +qc (X-05). It keeps the original&#x27;s fields: which unit, which toolbox version, which dependencies, which option hash, which files, which warnings, a note and when. Two things differ, each for a reason: - dependencies is empty: the qc units call no other toolbox, and timeSeriesPreparation has no dependency report to ask; - optionHash is the exact 32-bit FNV-1a of jsonencode(Options) (internal.stageSeed). The original multiplies in double, which is inexact above 2^53, so the two hashes can differ.</p>
+<p>The port of NonGravForces.provenance (0.12.0, 3cc0123) for the units of +qc (X-05). It keeps the original&#x27;s fields: which unit, which toolbox version, which dependencies, which option hash, which files, which warnings, a note and when. Two things differ, each for a reason: - dependencies is empty: the qc units call no other toolbox, and timeSeriesPreparation has no dependency report to ask; - optionHash is the exact 32-bit FNV-1a of jsonencode(Options) (internal.fnv1a32). The original multiplies in double, which is inexact above 2^53, so the two hashes can differ. Two records share the name &quot;provenance&quot; and differ in schema. This one is the qc record, info.provenance of every qc unit (fields unit, toolboxVersion, optionHash, created, ...). Arc.provenance is the stage list of an arc (fields stage, version, time, detail), which internal.provJsonLd exports; the two are not interchangeable.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -35,10 +35,10 @@ p = timeSeriesPreparation.internal.provenance(unit, Options=s, Files=f)</code></
 <h2>Options</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>Files</code></td><td>1,:</td><td><code>string</code></td><td>none</td><td>- Data files consumed. Default: none.</td></tr>
-<tr><td><code>Options</code></td><td>1,1</td><td><code>struct</code></td><td>struct()</td><td>- Resolved options, hashed. Default: struct().</td></tr>
-<tr><td><code>Warnings</code></td><td>1,:</td><td><code>string</code></td><td>none</td><td>- Warning identifiers issued. Default: none.</td></tr>
-<tr><td><code>Note</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>- Free text. Default: &quot;&quot;.</td></tr>
+<tr><td><code>Files</code></td><td>1,:</td><td><code>string</code></td><td>none</td><td>Data files consumed.</td></tr>
+<tr><td><code>Options</code></td><td>1,1</td><td><code>struct</code></td><td>struct()</td><td>Resolved options of the unit, hashed into optionHash.</td></tr>
+<tr><td><code>Warnings</code></td><td>1,:</td><td><code>string</code></td><td>none</td><td>Warning identifiers issued.</td></tr>
+<tr><td><code>Note</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Free text.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -57,7 +57,7 @@ p = timeSeriesPreparation.internal.provenance(unit, Options=s, Files=f)</code></
 <h2>References</h2>
 <p>NonGravForces provenance.m at 3cc0123 (0.12.0); HANDOVER X-05 PR-A.</p>
 <h2>See also</h2>
-<p><code>timeSeriesPreparation.internal.stageSeed</code>, <code>timeSeriesPreparation.internal.toolboxVersion</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+internal/provenance.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>timeSeriesPreparation.internal.fnv1a32</code>, <code>timeSeriesPreparation.internal.toolboxVersion</code>, <code>timeSeriesPreparation.internal.provJsonLd</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/provenance.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

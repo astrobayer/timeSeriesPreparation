@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.validateEpoch</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.validateEpoch</h1>
+<p>Refuse an Epoch that is not a K x 1 UTC datetime (qc detectors).</p>
+<h2>Syntax</h2>
+<pre><code>timeSeriesPreparation.internal.validateEpoch(t, K, idEpoch, idShape)</code></pre>
+<h2>Description</h2>
+<p>The Epoch check shared by qc.detectImpulses, qc.detectJumps and qc.detectTemplates, moved here in 2.3.0 with its tests unchanged: t must be a non-empty datetime (else idEpoch), of size K x 1 (else idShape), with TimeZone &quot;UTC&quot; (else idEpoch). The caller passes its own identifiers, so each detector keeps raising and documenting its own.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>t</code></td><td>K,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- Sample epochs as given by the caller.</td></tr>
+<tr><td><code>K</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Number of samples of r.</td></tr>
+<tr><td><code>idEpoch</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Identifier for a missing, non-datetime or non-UTC Epoch.</td></tr>
+<tr><td><code>idShape</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Identifier for a wrong size.</td></tr>
+</table>
+<h2>Outputs</h2>
+<p>(none)</p>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function computes no number.</p>
+<h2>Errors</h2>
+<p>Input: idEpoch and idShape, the caller&#x27;s identifiers (documented there).</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>Checks class, size and time zone only; the spacing is the caller&#x27;s.</p>
+<h2>References</h2>
+<p>(none)</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.detectJumps</code>, <code>timeSeriesPreparation.qc.detectTemplates</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/validateEpoch.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

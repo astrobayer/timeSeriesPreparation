@@ -25,16 +25,22 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>[pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x)
 [pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x, maxLag)
+[pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x, maxLag, MakePSD = true)
 [pacf, lags, conf] = timeSeriesPreparation.tsmodels.tsPacf(x, maxLag, makePSD)</code></pre>
 <h2>Description</h2>
 <p>The PACF identifies the order of an autoregression: for an AR(p) process it cuts off after lag p. It is computed by the Durbin-Levinson recursion on the sample ACF of tsAcf, lags 1..maxLag.</p>
-<p>With NaN gaps the ACF is estimated pairwise-complete (see tsAcf), and such an ACF need not be positive-definite; the recursion can then return |PACF| &gt; 1, and a warning says so. makePSD = true first projects the ACF onto the nearest positive-semidefinite autocorrelation, by alternating projection (at most 100 sweeps, to 1e-10) between the PSD cone (eigenvalues clipped at 0) and unit- diagonal Toeplitz matrices (diagonals averaged, rho(0) renormalised to 1). That guarantees |PACF| &lt;= 1. conf is the 95 % white-noise band 1.96/sqrt(n) with n the smallest pair count over lags 1..maxLag. For estimation with gaps prefer tsFitArima (exact missing-data ML); use this PACF for identification. Base MATLAB only.</p>
+<p>With NaN gaps the ACF is estimated pairwise-complete (see tsAcf), and such an ACF need not be positive-definite; the recursion can then return |PACF| &gt; 1, and a warning says so. MakePSD = true first projects the ACF onto the nearest positive-semidefinite autocorrelation, by alternating projection (at most 100 sweeps, to 1e-10) between the PSD cone (eigenvalues clipped at 0) and unit- diagonal Toeplitz matrices (diagonals averaged, rho(0) renormalised to 1). That guarantees |PACF| &lt;= 1. conf is the 95 % white-noise band 1.96/sqrt(n) with n the smallest pair count over lags 1..maxLag. For estimation with gaps prefer tsFitArima (exact missing-data ML); use this PACF for identification. Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>x</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- Series; NaN marks a missing sample. A matrix is read as x(:).</td></tr>
 <tr><td><code>maxLag</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Largest lag; [] or omitted: min(N - 1, 40). Rounded and capped at N - 1.</td></tr>
-<tr><td><code>makePSD</code></td><td>1,1</td><td><code>logical</code></td><td>&mdash;</td><td>- Project the ACF onto the nearest PSD autocorrelation first; [] or omitted: false.</td></tr>
+<tr><td><code>makePSD</code></td><td>1,1</td><td><code>logical</code></td><td>&mdash;</td><td>- (deprecated in 2.3.0, removed in 3.0.0) Positional form of the option MakePSD; [] or omitted: not set.</td></tr>
+</table>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>MakePSD</code></td><td>1,1</td><td><code>logical</code></td><td>false</td><td>Project the ACF onto the nearest positive-semidefinite autocorrelation before the recursion (2.3.0; before only the positional makePSD).</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -49,6 +55,8 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:tsPacf:unobservableLag</code></td><td>Gaps</td><td>a lag up to maxLag has no complete pair.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsPacf:aliasConflict</code></td><td>Input</td><td>the positional makePSD and the option MakePSD are both given and differ.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsAcf:noData</code></td><td>Input</td><td>passes through when x has no observed sample. A non-numeric or complex x, or a maxLag, makePSD or MakePSD that is not a scalar or [], is refused by the arguments block with a MATLAB: identifier.</td></tr>
 </table>
 <h2>Warnings</h2>
 <table>
@@ -65,6 +73,6 @@ th { background: #f0f0f0; }
 <p>J. Durbin (1960), Rev. Int. Stat. Inst. 28(3), 233-244. G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/inputs).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsAcf</code>, <code>timeSeriesPreparation.tsmodels.tsFitArima</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsPacf.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsPacf.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

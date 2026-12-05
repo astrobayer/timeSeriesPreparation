@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.spectral.synthFromPsd</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.spectral.synthFromPsd</h1>
+<p>Generate stationary Gaussian noise with a given one-sided PSD.</p>
+<h2>Syntax</h2>
+<pre><code>[x, t, info] = timeSeriesPreparation.spectral.synthFromPsd(f, S, Fs, N)
+[x, t, info] = timeSeriesPreparation.spectral.synthFromPsd(f, S, Fs, N, NColumns = 4, Seed = 1)</code></pre>
+<h2>Description</h2>
+<p>The &quot;psd&quot; path of synthTimeSeries with named inputs (2.3.0): the call equals synthTimeSeries(&quot;psd&quot;, f, S, Fs, N, ...), bit for bit, and synthTimeSeries documents the method (randomised-phase spectral representation on the rFFT grid, no warmup).</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>f</code></td><td>M,1</td><td><code>double</code></td><td>&mdash;</td><td>Hz Frequency grid, real, 0 &lt;= f &lt;= Fs/2, ascending, any spacing.</td></tr>
+<tr><td><code>S</code></td><td>M,1</td><td><code>double</code></td><td>&mdash;</td><td>- One-sided PSD (unit^2/Hz), or ASD (unit/sqrt(Hz)) with InputType &quot;asd&quot;.</td></tr>
+<tr><td><code>Fs</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>Hz Output sampling rate, &gt; 0, finite.</td></tr>
+<tr><td><code>N</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Number of samples, positive integer.</td></tr>
+</table>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>InputType</code></td><td>1,1</td><td><code>string</code></td><td>&quot;psd&quot;</td><td>&quot;psd&quot; or &quot;asd&quot; (S squared first).</td></tr>
+<tr><td><code>Mean</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Constant added to the output.</td></tr>
+<tr><td><code>Seed</code></td><td>1,1</td><td><code>double</code></td><td>[</td><td>] rng seed, restored on exit; [] = draw from the global stream.</td></tr>
+<tr><td><code>NColumns</code></td><td>1,1</td><td><code>double</code></td><td>1</td><td>Number of independent realisations, &gt;= 1, rounded.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>x</code></td><td>N,C</td><td><code>double</code></td><td>&mdash;</td><td>- Synthesised series, C = NColumns.</td></tr>
+<tr><td><code>t</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>s Time vector, (0:N-1)&#x27;/Fs.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- As synthTimeSeries.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>That of synthTimeSeries; the wrapper adds no arithmetic.</p>
+<h2>Errors</h2>
+<p>Input: Raised by synthTimeSeries with its identifiers (sizeMismatch, freqRange, unsortedFrequencies, badOption); options outside their domain are refused by the arguments block with a MATLAB: identifier.</p>
+<h2>Example</h2>
+<p>4096 samples at 10 Hz of a Lorentzian PSD, reproducible.</p>
+<pre><code>f = linspace(0, 5, 501)&#x27;;
+x = timeSeriesPreparation.spectral.synthFromPsd(f, 1 ./ (1 + (f/0.5).^2), 10, 4096, Seed = 1);</code></pre>
+<h2>Limitations</h2>
+<p>As synthTimeSeries: Gaussian, circular (period N).</p>
+<h2>References</h2>
+<p>M. Shinozuka, G. Deodatis (1991), Appl. Mech. Rev. 44(4), 191-204.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.spectral.synthTimeSeries</code>, <code>timeSeriesPreparation.spectral.synthFromArma</code>, <code>timeSeriesPreparation.spectral.arma2psd</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+spectral/synthFromPsd.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

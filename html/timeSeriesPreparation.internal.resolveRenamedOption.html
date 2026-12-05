@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.resolveRenamedOption</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.resolveRenamedOption</h1>
+<p>Value of a renamed option, given its deprecated alias.</p>
+<h2>Syntax</h2>
+<pre><code>value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)</code></pre>
+<h2>Description</h2>
+<p>Internal helper of timeSeriesPreparation.spectral. Release 2.3.0 renamed several options; the old names stay accepted as deprecated aliases until 3.0.0, without a warning. The old option defaults to [], which marks it as not given. Rules: - old not given: the new option&#x27;s value; - old given, new at its default or equal to the old: the old option&#x27;s value; - old given and new given with a different value: error. A new option given explicitly with its default value cannot be told apart from one not given; the old value then wins.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>newValue</code></td><td>1,1</td><td><code>any</code></td><td>&mdash;</td><td>- Value of the new option.</td></tr>
+<tr><td><code>newDefault</code></td><td>1,1</td><td><code>any</code></td><td>&mdash;</td><td>- Default of the new option.</td></tr>
+<tr><td><code>oldValue</code></td><td>1,1</td><td><code>any</code></td><td>&mdash;</td><td>- Value of the deprecated alias, [] if not given.</td></tr>
+<tr><td><code>newName</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Name of the new option, for the message.</td></tr>
+<tr><td><code>oldName</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Name of the alias, for the message.</td></tr>
+<tr><td><code>identifier</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Identifier of the conflict error, &lt;function&gt;:aliasConflict.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>value</code></td><td>1,1</td><td><code>any</code></td><td>&mdash;</td><td>- The value to use.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function only selects a value.</p>
+<h2>Errors</h2>
+<p>(none) The conflict error carries the caller&#x27;s identifier.</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>Values are compared with isequaln, so &quot;hann&quot; equals &#x27;hann&#x27;.</p>
+<h2>References</h2>
+<p>CHANGELOG.md, release 2.3.0 (renamed options).</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.spectral.powerSpectrum</code>, <code>timeSeriesPreparation.spectral.spec2acv</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/resolveRenamedOption.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

@@ -41,7 +41,7 @@ th { background: #f0f0f0; }
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:fileSha256:fileNotFound</code></td><td>Input</td><td>file cannot be opened for reading.</td></tr>
+<tr><td><code>timeSeriesPreparation:fileSha256:fileNotFound</code></td><td>Input</td><td>file cannot be opened for reading: it does not exist, or it exists but is not readable (permissions, a folder).</td></tr>
 </table>
 <h2>Example</h2>
 <p>The SHA-256 of a three-byte file.</p>
@@ -54,6 +54,6 @@ delete(f);</code></pre>
 <p>NIST FIPS 180-4, Secure Hash Standard (2015), SHA-256 and example B.1; docs/CONCEPT.md 5.2 (per-day storage, manifest).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.internal.contentHash</code>, <code>timeSeriesPreparation.run</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+internal/fileSha256.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/fileSha256.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

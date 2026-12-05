@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.utcToGpsns</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.utcToGpsns</h1>
+<p>int64 GPS nanoseconds of UTC datetimes, leap seconds counted, exact to the nanosecond.</p>
+<h2>Syntax</h2>
+<pre><code>t = timeSeriesPreparation.utcToGpsns(utc)</code></pre>
+<h2>Description</h2>
+<p>The inverse of gpsnsToUtc: UTC datetimes (for instance tStart and tEnd of a qc.eventTable) as int64 GPS nanoseconds past 2000-01-01 12:00:00 GPS, the toolbox&#x27;s absolute time (CONCEPT 5.1). The leap seconds are counted in the time zone &quot;UTCLeapSeconds&quot;.</p>
+<p>The whole seconds are found first, from a double that may be off by one; the nanoseconds are then the short difference to that whole second, which a double holds to far below 1 ns. Their int64 sum is exact whichever whole second the first step chose.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>utc</code></td><td>:,:</td><td><code>datetime</code></td><td>&mdash;</td><td>- Epochs, TimeZone &quot;UTC&quot; (a datetime without a time zone is read as UTC); any size.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>t</code></td><td>size utc</td><td><code>int64</code></td><td>&mdash;</td><td>ns GPS nanoseconds past 2000-01-01 12:00:00 GPS; 0 for NaT.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Exact to the nanosecond: utcToGpsns(gpsnsToUtc(t)) equals t. Before 2.3.0 the conversion (exportNetcdf) rounded through milliseconds of about 6e11 and was exact to about 1 microsecond only.</p>
+<h2>Errors</h2>
+<p>Input: A utc that is not a datetime is refused by the arguments block with a MATLAB: identifier.</p>
+<h2>Example</h2>
+<p>Back from UTC: 2020-01-02 00:00:00 UTC is 7306 days and 18 s of GPS.</p>
+<pre><code>t = int64(7306 * 86400 - 43200 + 18) * int64(1e9);
+back = timeSeriesPreparation.utcToGpsns(timeSeriesPreparation.gpsnsToUtc(t));
+isequal(back, t)</code></pre>
+<h2>Limitations</h2>
+<p>The leap seconds are MATLAB&#x27;s table of the &quot;UTCLeapSeconds&quot; time zone, as in gpsnsToUtc. A NaT gives 0, as before 2.3.0.</p>
+<h2>References</h2>
+<p>docs/CONCEPT.md sections 5.1 and 5.2 (time); MATLAB datetime, time zone &quot;UTCLeapSeconds&quot;.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.gpsnsToUtc</code>, <code>timeSeriesPreparation.exportNetcdf</code>, <code>timeSeriesPreparation.mask</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/utcToGpsns.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

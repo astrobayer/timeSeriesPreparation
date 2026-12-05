@@ -23,16 +23,16 @@ th { background: #f0f0f0; }
 <h1>timeSeriesPreparation.qc.screen</h1>
 <p>Quality-control orchestrator: residuals, outliers, impulses, jumps, then the mask and the event table.</p>
 <h2>Syntax</h2>
-<pre><code>[mask, events, info] = timeSeriesPreparation.qc.screen(y_meas, y_model, epoch)
-[mask, events, info] = timeSeriesPreparation.qc.screen(y_meas, y_model, epoch, Response = crn, Thrusters = thr, Priors = ecl)</code></pre>
+<pre><code>[mask, events, info] = timeSeriesPreparation.qc.screen(measured, modelled, epoch)
+[mask, events, info] = timeSeriesPreparation.qc.screen(measured, modelled, epoch, Response = crn, ImpulsePriors = thr, JumpPriors = ecl)</code></pre>
 <h2>Description</h2>
-<p>1. r = qc.residuals(y_meas, y_model, Bias, Scale, Whitening, Window). 2. Outliers: qc.hampel(r, HampelWindow, HampelThreshold, HampelMinSigma). 3. Impulses, skipped (and said so in info) without a Response, since no pulse shape is assumed: qc.detectImpulses on the residual with only the isolated outliers (runs of at most 2 samples) replaced by the local median. Hampel also flags the peaks of a strong pulse, in runs of several samples; replacing those would destroy the pulse, while a one- or two-sample spike must not reach the matched filter. Detected pulses claim their samples (their outlier flags are withdrawn) and are blanked before the jump search. 4. Jumps: qc.detectJumps with JumpModel, JumpPenalty, JumpMinSegment and Priors, on the residual with outliers replaced and pulses blanked. mask marks outliers and the samples spanned by impulses; jumps are reported, never masked. events is the three detectors&#x27; event table, sorted by tStart. Ported from NonGravForces.qc 0.12.0 (X-05); numbers unchanged (X-05b, X-16).</p>
+<p>1. r = qc.residuals(measured, modelled, Bias, Scale, Whitening, Window). 2. Outliers: qc.hampel(r, HampelWindow, HampelThreshold, HampelMinSigma). 3. Impulses, skipped (and said so in info) without a Response, since no pulse shape is assumed: qc.detectImpulses on the residual with only the isolated outliers (runs of at most 2 samples) replaced by the local median, with ImpulsePriors and ImpulseThreshold. Hampel also flags the peaks of a strong pulse, in runs of several samples; replacing those would destroy the pulse, while a one- or two-sample spike must not reach the matched filter. Detected pulses claim their samples (their outlier flags are withdrawn) and are blanked before the jump search. 4. Jumps: qc.detectJumps with JumpModel, JumpPenalty, JumpMinSegment and JumpPriors, on the residual with outliers replaced and pulses blanked. mask marks outliers and the samples spanned by impulses; jumps are reported, never masked. events is the three detectors&#x27; event table, sorted by tStart. An outlier row has amplitude r - median, sigma the hampel noise scale and confidence min(1, |amplitude| / sigma / HampelThreshold), which is 1 for every flagged sample, since hampel flags exactly where |amplitude| / sigma &gt; HampelThreshold. The detectors&#x27; PriorWindow_s keep their defaults (5 s impulses, 60 s jumps); call them directly for other windows. Ported from NonGravForces.qc 0.12.0 with the numbers unchanged (tests/TestQcEquivalence).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>y_meas</code></td><td>K,M</td><td><code>double</code></td><td>&mdash;</td><td>- Measured observable, M = 1 or 3.</td></tr>
-<tr><td><code>y_model</code></td><td>K,M</td><td><code>double</code></td><td>&mdash;</td><td>- Modelled observable.</td></tr>
-<tr><td><code>epoch</code></td><td>K,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- Sample epochs, UTC.</td></tr>
+<tr><td><code>measured</code></td><td>K,M</td><td><code>double</code></td><td>&mdash;</td><td>- Measured observable, M = 1 or 3.</td></tr>
+<tr><td><code>modelled</code></td><td>K,M</td><td><code>double</code></td><td>&mdash;</td><td>- Modelled observable.</td></tr>
+<tr><td><code>epoch</code></td><td>K,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- Sample epochs, UTC datetime. From an Arc: timeSeriesPreparation.gpsnsToUtc(arc.t).</td></tr>
 </table>
 <h2>Options</h2>
 <table>
@@ -45,27 +45,30 @@ th { background: #f0f0f0; }
 <tr><td><code>HampelThreshold</code></td><td>1,1</td><td><code>double</code></td><td>4</td><td>Sigma.</td></tr>
 <tr><td><code>HampelMinSigma</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Floor on hampel&#x27;s robust sigma, units of the residuals (quantised data).</td></tr>
 <tr><td><code>Response</code></td><td>L,1</td><td><code>double</code></td><td>&mdash;</td><td>Pulse template; [] skips the impulse step.</td></tr>
-<tr><td><code>Thrusters</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>Impulse priors (qc.eventTable).</td></tr>
+<tr><td><code>ImpulsePriors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>Impulse priors (qc.eventTable, e.g. THR1B firings); [] = none.</td></tr>
 <tr><td><code>ImpulseThreshold</code></td><td>1,1</td><td><code>double</code></td><td>5</td><td>Sigma.</td></tr>
-<tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>Jump priors (eclipse, MAS1B).</td></tr>
+<tr><td><code>JumpPriors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>Jump priors (qc.eventTable, e.g. eclipse, MAS1B); [] = none.</td></tr>
 <tr><td><code>JumpModel</code></td><td>1,1</td><td><code>string</code></td><td>&quot;level&quot;</td><td>&quot;level&quot; or &quot;slope&quot;.</td></tr>
 <tr><td><code>JumpPenalty</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>Default BIC.</td></tr>
 <tr><td><code>JumpMinSegment</code></td><td>1,1</td><td><code>double</code></td><td>30</td><td>Samples: the CRN width; shorter level changes are pulses or outliers.</td></tr>
+<tr><td><code>Thrusters</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>- [] (deprecated in 2.3.0, removed in 3.0.0) - old name of ImpulsePriors.</td></tr>
+<tr><td><code>Priors</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>- [] (deprecated in 2.3.0, removed in 3.0.0) - old name of JumpPriors.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>mask</code></td><td>K,M</td><td><code>logical</code></td><td>&mdash;</td><td>- True = do not use the sample.</td></tr>
 <tr><td><code>events</code></td><td>N,8</td><td><code>table</code></td><td>&mdash;</td><td>- qc.eventTable of all detections.</td></tr>
-<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: residual (whitened, untouched); residualClean (outliers replaced, pulses NaN); residualInfo; outliers (after the pulses claimed theirs); isolatedOutliers; impulses, jumps (detector infos, or &quot;skipped: ...&quot;); counts (outlier, impulse, jump); provenance.</td></tr>
+<tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: residual (whitened, untouched); residualClean (outliers replaced, pulses NaN); residualInfo; outliers (after the pulses claimed theirs); isolatedOutliers; impulsesSkipped (1,1) logical, true without a Response; impulses, the detectImpulses info struct, or the string &quot;skipped: no Response given&quot; when impulsesSkipped; jumps (detectJumps info); counts (outlier, impulse, jump); provenance.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>The composition of the four units; see theirs. A level step may register once as an impulse candidate at its edge; the jump is then located at the end of that window, up to L samples late. On the ported tests&#x27; synthetic day (2 pulses, 1 step, 1 spike in 3000 white samples) the spike and both pulses are masked and the step is reported once.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:screen:inputShape</code></td><td>Input</td><td>y_meas and y_model are not Kx1 or Kx3 of one size, or epoch is not a Kx1 datetime.</td></tr>
-<tr><td><code>timeSeriesPreparation:screen:inputEpoch</code></td><td>Input</td><td>epoch is not UTC. The identifiers of qc.residuals, qc.hampel, qc.detectImpulses and qc.detectJumps propagate.</td></tr>
+<tr><td><code>timeSeriesPreparation:screen:inputShape</code></td><td>Input</td><td>measured and modelled are not Kx1 or Kx3 of one size, or epoch is not a Kx1 datetime.</td></tr>
+<tr><td><code>timeSeriesPreparation:screen:inputEpoch</code></td><td>Input</td><td>epoch is not UTC.</td></tr>
+<tr><td><code>timeSeriesPreparation:screen:aliasConflict</code></td><td>Input</td><td>an option and its deprecated alias (ImpulsePriors and Thrusters, JumpPriors and Priors) are both given and differ. The identifiers of qc.residuals, qc.hampel, qc.detectImpulses and qc.detectJumps propagate.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A spike and a step in white noise, no pulse template.</p>
@@ -78,7 +81,7 @@ t = datetime(2020, 1, 1, &quot;TimeZone&quot;, &quot;UTC&quot;) + seconds((0:299
 <h2>References</h2>
 <p>NonGravForces.qc 0.12.0 (3cc0123); docs/CONCEPT.md 6.1, row 2.</p>
 <h2>See also</h2>
-<p><code>timeSeriesPreparation.qc.residuals</code>, <code>timeSeriesPreparation.qc.hampel</code>, <code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.detectJumps</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.mask</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+qc/screen.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>timeSeriesPreparation.qc.residuals</code>, <code>timeSeriesPreparation.qc.hampel</code>, <code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.detectJumps</code>, <code>timeSeriesPreparation.qc.eventTable</code>, <code>timeSeriesPreparation.mask</code>, <code>timeSeriesPreparation.gpsnsToUtc</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+qc/screen.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

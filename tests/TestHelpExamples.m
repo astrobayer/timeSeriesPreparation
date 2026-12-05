@@ -10,7 +10,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
 %     generator's configuration.
 %
 %   COVERAGE
-%     'contract' - every documented EXAMPLE of timeSeriesPreparation v2.2.1 runs.
+%     'contract' - every documented EXAMPLE of timeSeriesPreparation v2.3.0 runs.
 
     methods (Test, TestTags = {'contract'})
         function timeSeriesPreparation_internal_blockLength_example1(testCase)
@@ -47,6 +47,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.internal.fileSha256: The SHA-256 of a three-byte file.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_fileSha256_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.internal.fileSha256 did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_internal_fnv1a32_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32: The hash of "a", as eight hexadecimal digits.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_fnv1a32_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32 did not run cleanly.");
         end
 
         function timeSeriesPreparation_internal_poolReport_example1(testCase)
@@ -215,6 +221,18 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.spectral.sstmcb: Recover the generating ARMA(2,2) filter from 61 impulse samples.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_spectral_sstmcb_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.spectral.sstmcb did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_spectral_synthFromArma_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.spectral.synthFromArma: 1000 samples of an ARMA(2,2) process at 500 Hz, reproducible.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_spectral_synthFromArma_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.spectral.synthFromArma did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_spectral_synthFromPsd_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.spectral.synthFromPsd: 4096 samples at 10 Hz of a Lorentzian PSD, reproducible.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_spectral_synthFromPsd_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.spectral.synthFromPsd did not run cleanly.");
         end
 
         function timeSeriesPreparation_spectral_synthTimeSeries_example1(testCase)
@@ -397,6 +415,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.fill did not run cleanly.");
         end
 
+        function timeSeriesPreparation_gpsnsToUtc_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.gpsnsToUtc: 2020-01-02 00:00:00 UTC is 00:00:18 GPS that day (18 leap seconds).
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_gpsnsToUtc_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.gpsnsToUtc did not run cleanly.");
+        end
+
         function timeSeriesPreparation_mask_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.mask: A user layer on a ten-sample arc; weights follow the layers.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_mask_1(), ...
@@ -450,6 +474,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_run_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.run did not run cleanly.");
         end
+
+        function timeSeriesPreparation_utcToGpsns_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.utcToGpsns: Back from UTC: 2020-01-02 00:00:00 UTC is 7306 days and 18 s of GPS.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_utcToGpsns_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.utcToGpsns did not run cleanly.");
+        end
     end
 end
 
@@ -488,10 +518,16 @@ function example_timeSeriesPreparation_internal_fileSha256_1()  %#ok<DEFNU>
     delete(f);
 end
 
+function example_timeSeriesPreparation_internal_fnv1a32_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32, verbatim from its help block.
+    h = timeSeriesPreparation.internal.fnv1a32("a");
+    hex = lower(dec2hex(h, 8));
+end
+
 function example_timeSeriesPreparation_internal_poolReport_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.poolReport, verbatim from its help block.
-    [text, rows] = timeSeriesPreparation.internal.poolReport("");
-    fprintf("%s", text);
+    [reportText, rows] = timeSeriesPreparation.internal.poolReport("");
+    fprintf("%s", reportText);
 end
 
 function example_timeSeriesPreparation_internal_provJsonLd_1()  %#ok<DEFNU>
@@ -618,7 +654,9 @@ end
 function example_timeSeriesPreparation_spectral_plotPowerSpectrum_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.spectral.plotPowerSpectrum, verbatim from its help block.
     t = (0:1/100:20)';
-    spec = [timeSeriesPreparation.spectral.powerSpectrum(t, sin(2*pi*3*t), Label = "A", Type = "amplitude", NPeaks = 1), timeSeriesPreparation.spectral.powerSpectrum(t, 0.5*sin(2*pi*7*t), Label = "B", Type = "amplitude")];
+    specA = timeSeriesPreparation.spectral.powerSpectrum(t, sin(2*pi*3*t), Label = "A", Type = "amplitude", NPeaks = 1);
+    specB = timeSeriesPreparation.spectral.powerSpectrum(t, 0.5*sin(2*pi*7*t), Label = "B", Type = "amplitude");
+    spec = [specA, specB];
     h = timeSeriesPreparation.spectral.plotPowerSpectrum(spec, Unit = "nT");
     close(h.figure);
 end
@@ -659,15 +697,26 @@ end
 
 function example_timeSeriesPreparation_spectral_spec2acv_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.spectral.spec2acv, verbatim from its help block.
-    fs = 1000; f = (0:0.5:fs/2)';
+    Fs = 1000; f = (0:0.5:Fs/2)';
     S  = 1./(1 + (f/50).^4);
-    [R, tau, nfo] = timeSeriesPreparation.spectral.spec2acv(f, S, Window = "tukey", Smooth = "octave", SmoothWidth = 1/6, DOF = 32, Output = "acf");
+    [R, lags, info] = timeSeriesPreparation.spectral.spec2acv(f, S, Taper = "tukey", Smooth = "octave", SmoothWidth = 1/6, DOF = 32, Output = "acf");
 end
 
 function example_timeSeriesPreparation_spectral_sstmcb_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.spectral.sstmcb, verbatim from its help block.
     htrue = filter([1 -0.5 0.2], [1 -1.2 0.6], [1; zeros(60,1)]);
     [b, a] = timeSeriesPreparation.spectral.sstmcb(htrue, 2, 2);
+end
+
+function example_timeSeriesPreparation_spectral_synthFromArma_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.spectral.synthFromArma, verbatim from its help block.
+    x = timeSeriesPreparation.spectral.synthFromArma([1 -0.5 0.2], [1 -1.2 0.6], 500, 1000, NoiseVariance = 2, Seed = 1);
+end
+
+function example_timeSeriesPreparation_spectral_synthFromPsd_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.spectral.synthFromPsd, verbatim from its help block.
+    f = linspace(0, 5, 501)';
+    x = timeSeriesPreparation.spectral.synthFromPsd(f, 1 ./ (1 + (f/0.5).^2), 10, 4096, Seed = 1);
 end
 
 function example_timeSeriesPreparation_spectral_synthTimeSeries_1()  %#ok<DEFNU>
@@ -692,7 +741,7 @@ end
 function example_timeSeriesPreparation_tsmodels_tsAutoArima_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.tsmodels.tsAutoArima, verbatim from its help block.
     x = filter(1, [1 -0.6], randn(RandStream("twister", "Seed", 8), 300, 1));
-    [best, table] = timeSeriesPreparation.tsmodels.tsAutoArima(x, 2, 1, 0, Criterion = "bic", Method = "css");
+    [best, candidates] = timeSeriesPreparation.tsmodels.tsAutoArima(x, 2, 1, 0, Criterion = "bic", Method = "css");
 end
 
 function example_timeSeriesPreparation_tsmodels_tsAutoSarima_1()  %#ok<DEFNU>
@@ -804,7 +853,7 @@ function example_timeSeriesPreparation_binnedMap_1()  %#ok<DEFNU>
     beta = 180 * rand(rs, 5000, 1) - 90;
     u = 360 * rand(rs, 5000, 1);
     r = 1e-9 * sind(u) .* cosd(beta) + 1e-10 * randn(rs, 5000, 1);
-    map = timeSeriesPreparation.binnedMap(r, beta, u, -90:10:90, 0:30:360);
+    map = timeSeriesPreparation.binnedMap(r, beta, u, EdgesA = -90:10:90, EdgesB = 0:30:360);
 end
 
 function example_timeSeriesPreparation_bootstrap_1()  %#ok<DEFNU>
@@ -830,7 +879,7 @@ function example_timeSeriesPreparation_correlate_1()  %#ok<DEFNU>
     arc = timeSeriesPreparation.Arc(t, randn(rs, 2000, 1) + 0.5 * d(1:2000), aux);
     drv = timeSeriesPreparation.drivers(arc, struct("name", "d", "t", t, "value", d(6:2005), "unit", "1"));
     white = struct("a", 1, "b", 1, "mu", 0);
-    res = timeSeriesPreparation.correlate(arc, drv, white, 10, BootLags = [], AcfLags = 5);
+    res = timeSeriesPreparation.correlate(arc, drv, white, MaxLag = 10, BootLags = [], AcfMaxLag = 5);
 end
 
 function example_timeSeriesPreparation_crnApply_1()  %#ok<DEFNU>
@@ -882,7 +931,14 @@ function example_timeSeriesPreparation_fill_1()  %#ok<DEFNU>
     x(700:704) = NaN;
     arc = timeSeriesPreparation.Arc(int64(0:1499)' * int64(1e9), x, aux);
     nm = timeSeriesPreparation.noise(arc, [1 0], MaxLag = 50);
-    [filledArc, info] = timeSeriesPreparation.fill(arc, Method = "collocation", Model = nm, MaxGap = 10);
+    [filledArc, info] = timeSeriesPreparation.fill(arc, Method = "collocation", Model = nm, MaxGapDuration = 10);
+end
+
+function example_timeSeriesPreparation_gpsnsToUtc_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.gpsnsToUtc, verbatim from its help block.
+    t = int64(7306 * 86400 - 43200 + 18) * int64(1e9) + int64([0; 500000001]);
+    utc = timeSeriesPreparation.gpsnsToUtc(t);
+    utc.Format = "yyyy-MM-dd HH:mm:ss.SSSSSSSSS";
 end
 
 function example_timeSeriesPreparation_mask_1()  %#ok<DEFNU>
@@ -898,7 +954,7 @@ function example_timeSeriesPreparation_noise_1()  %#ok<DEFNU>
     aux = struct("obsNames", {{'lin_accl_x'}}, "variableNames", {{'lin_accl_x'}}, "variableFieldNames", {{'lin_accl_x'}}, "variableUnits", struct("lin_accl_x", "m/s2"), "fileName", "ACT1B_2020-01-01_C_04.txt", "product", "ACT1B");
     x = filter(1, [1 -0.7], randn(RandStream("twister", "Seed", 5), 1500, 1));
     x(400:450) = NaN;
-    nm = timeSeriesPreparation.noise(timeSeriesPreparation.Arc(int64(0:1499)' * int64(1e9), x, aux), [1 0], MaxLag = 10);
+    nm = timeSeriesPreparation.noise(timeSeriesPreparation.Arc(int64(0:1499)' * int64(1e9), x, aux), [1 0], AcvMaxLag = 10);
 end
 
 function example_timeSeriesPreparation_noiseReference_1()  %#ok<DEFNU>
@@ -913,7 +969,7 @@ function example_timeSeriesPreparation_observability_1()  %#ok<DEFNU>
     aux = struct("obsNames", {{'lin_accl_x'}}, "variableNames", {{'lin_accl_x'}}, "variableFieldNames", {{'lin_accl_x'}}, "variableUnits", struct("lin_accl_x", "m/s2"), "fileName", "ACT1B_2020-01-01_C_04.txt", "product", "ACT1B");
     t = int64(0:999)' * int64(1e9);
     model = 1e-7 + 1e-9 * sin((0:999)' / 100);
-    report = timeSeriesPreparation.observability(timeSeriesPreparation.Arc(t, model, aux), [ones(1000, 1), model], Names = ["bias" "scale"]);
+    report = timeSeriesPreparation.observability(timeSeriesPreparation.Arc(t, model, aux), [ones(1000, 1), model], RegressorNames = ["bias" "scale"]);
 end
 
 function example_timeSeriesPreparation_partialCorrelation_1()  %#ok<DEFNU>
@@ -965,4 +1021,11 @@ function example_timeSeriesPreparation_run_1()  %#ok<DEFNU>
     ref = timeSeriesPreparation.Arc(t, s, aux);
     res = timeSeriesPreparation.run(arc, Reference = ref);
     res.diagnostics.stages
+end
+
+function example_timeSeriesPreparation_utcToGpsns_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.utcToGpsns, verbatim from its help block.
+    t = int64(7306 * 86400 - 43200 + 18) * int64(1e9);
+    back = timeSeriesPreparation.utcToGpsns(timeSeriesPreparation.gpsnsToUtc(t));
+    isequal(back, t)
 end

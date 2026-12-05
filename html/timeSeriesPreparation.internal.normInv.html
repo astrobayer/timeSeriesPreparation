@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.normInv</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.normInv</h1>
+<p>Standard-normal quantile by Acklam&#x27;s rational approximation, elementwise.</p>
+<h2>Syntax</h2>
+<pre><code>z = timeSeriesPreparation.internal.normInv(pp)</code></pre>
+<h2>Description</h2>
+<p>Internal helper of timeSeriesPreparation.tsmodels (tsForecast for the interval quantile, tsCheckResiduals for the Q-Q pairs), so that the package needs no Statistics Toolbox. Three branches: the lower tail pp &lt; 0.02425 and the upper tail pp &gt; 1 - 0.02425 use the rational function in sqrt(-2 log(pp)) resp. sqrt(-2 log(1 - pp)); the central region uses the rational function in (pp - 0.5)^2. The coefficients are Acklam&#x27;s. Moved here in 2.3.0 from the scalar copy of tsForecast and the vectorised copy of tsCheckResiduals; for a scalar both evaluate the same operations in the same order, so every result is unchanged.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>pp</code></td><td>any size</td><td><code>double</code></td><td>&mdash;</td><td>- Probabilities in (0, 1).</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>z</code></td><td>size of pp</td><td><code>double</code></td><td>&mdash;</td><td>- Quantiles; NaN for a NaN pp.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Relative error below 1.15e-9 (Acklam 2003).</p>
+<h2>Errors</h2>
+<p>(none)</p>
+<h2>Example</h2>
+<h2>Limitations</h2>
+<p>No refinement step; pp outside (0, 1) gives a complex or infinite z.</p>
+<h2>References</h2>
+<p>P. J. Acklam (2003), An algorithm for computing the inverse normal cumulative distribution function.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.tsmodels.tsForecast</code>, <code>timeSeriesPreparation.tsmodels.tsCheckResiduals</code></p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+internal/normInv.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

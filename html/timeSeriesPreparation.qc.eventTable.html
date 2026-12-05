@@ -26,16 +26,16 @@ th { background: #f0f0f0; }
 <pre><code>T = timeSeriesPreparation.qc.eventTable()
 T = timeSeriesPreparation.qc.eventTable(tStart, tEnd, class, axis, amplitude, sigma, source, confidence)</code></pre>
 <h2>Description</h2>
-<p>Every detector returns this table, so the mask builder and the calibration read one schema. Without arguments it returns the empty table (the schema). Classes and their downstream use: &quot;outlier&quot; (isolated samples, masked), &quot;impulse&quot; (CRN-shaped pulse, masked, assigned to THR1B or a twang), &quot;jump&quot; (step in level or slope, a Heaviside column in the calibration, never masked). An amplitude and sigma of NaN mean not estimated, which is what a THR1B firing carries; confidence is a probability and never NaN. Ported from NonGravForces.qc 0.12.0 (X-05); unchanged (X-05b).</p>
+<p>Every detector returns this table, so the mask builder and the calibration read one schema. Without arguments it returns the empty table (the schema); that zero-argument form is why the inputs come through varargin and are checked here, not in an arguments block. Event classes and their downstream use: &quot;outlier&quot; (isolated samples, masked), &quot;impulse&quot; (CRN-shaped pulse, masked, assigned to THR1B or a twang), &quot;jump&quot; (step in level or slope, a Heaviside column in the calibration, never masked). The event class is not the template class of qc.detectTemplates (&quot;thruster&quot;). An amplitude and sigma of NaN mean not estimated, which is what a THR1B firing carries; confidence is a probability and never NaN. Ported from NonGravForces.qc 0.12.0; the time check is new in 2.3.0.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>tStart</code></td><td>N,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- UTC, first affected sample.</td></tr>
-<tr><td><code>tEnd</code></td><td>N,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- UTC, last affected sample (tStart for a point).</td></tr>
-<tr><td><code>class</code></td><td>N,1</td><td><code>string</code></td><td>&mdash;</td><td>- &quot;outlier&quot;, &quot;impulse&quot; or &quot;jump&quot;.</td></tr>
+<tr><td><code>tStart</code></td><td>N,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- UTC (TimeZone &quot;UTC&quot;), first affected sample.</td></tr>
+<tr><td><code>tEnd</code></td><td>N,1</td><td><code>datetime</code></td><td>&mdash;</td><td>- UTC, last affected sample, &gt;= tStart (tStart for a point).</td></tr>
+<tr><td><code>class</code></td><td>N,1</td><td><code>string</code></td><td>&mdash;</td><td>- Event class: &quot;outlier&quot;, &quot;impulse&quot; or &quot;jump&quot;.</td></tr>
 <tr><td><code>axis</code></td><td>N,1</td><td><code>string</code></td><td>&mdash;</td><td>- &quot;x&quot;, &quot;y&quot;, &quot;z&quot; or &quot;all&quot;.</td></tr>
 <tr><td><code>amplitude</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- Estimated size (step size for jumps), units of the data; NaN = not estimated.</td></tr>
-<tr><td><code>sigma</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- 1-sigma of amplitude, &gt;= 0; NaN with the amplitude.</td></tr>
+<tr><td><code>sigma</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- 1-sigma of amplitude, &gt;= 0; NaN with the amplitude. Not the noise scale of the detectors (their info.noiseSigma).</td></tr>
 <tr><td><code>source</code></td><td>N,1</td><td><code>string</code></td><td>&mdash;</td><td>- &quot;THR1B&quot;, &quot;MAS1B&quot;, &quot;eclipse&quot;, &quot;heater&quot;, &quot;magnetorquer&quot; or &quot;unassigned&quot;.</td></tr>
 <tr><td><code>confidence</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- In [0, 1], finite.</td></tr>
 </table>
@@ -50,9 +50,10 @@ T = timeSeriesPreparation.qc.eventTable(tStart, tEnd, class, axis, amplitude, si
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:eventTable:inputArity</code></td><td>Input</td><td>not 0 or 8 arguments.</td></tr>
-<tr><td><code>timeSeriesPreparation:eventTable:inputClass</code></td><td>Input</td><td>class, axis or source outside its set, sigma negative, or confidence outside [0, 1].</td></tr>
 <tr><td><code>timeSeriesPreparation:eventTable:inputLength</code></td><td>Input</td><td>columns of different length.</td></tr>
-<tr><td><code>timeSeriesPreparation:eventTable:numericNaN</code></td><td>Input</td><td>amplitude or sigma Inf, or confidence not finite.</td></tr>
+<tr><td><code>timeSeriesPreparation:eventTable:inputTime</code></td><td>Input</td><td>tStart or tEnd is not a datetime with TimeZone &quot;UTC&quot;, or tEnd is before tStart.</td></tr>
+<tr><td><code>timeSeriesPreparation:eventTable:inputClass</code></td><td>Input</td><td>class, axis or source outside its set; also (identifier kept from the port) sigma negative or confidence outside [0, 1].</td></tr>
+<tr><td><code>timeSeriesPreparation:eventTable:numericNaN</code></td><td>Input</td><td>amplitude or sigma Inf, or confidence NaN or Inf (identifier kept from the port).</td></tr>
 </table>
 <h2>Example</h2>
 <p>A jump and an outlier.</p>
@@ -64,6 +65,6 @@ T = timeSeriesPreparation.qc.eventTable(t, t, [&quot;outlier&quot;; &quot;jump&q
 <p>NonGravForces.qc 0.12.0 (3cc0123).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.qc.screen</code>, <code>timeSeriesPreparation.qc.hampel</code>, <code>timeSeriesPreparation.qc.detectImpulses</code>, <code>timeSeriesPreparation.qc.detectJumps</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+qc/eventTable.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+qc/eventTable.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

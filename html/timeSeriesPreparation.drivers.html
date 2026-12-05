@@ -38,12 +38,12 @@ drv = timeSeriesPreparation.drivers(arc, series, Method = &quot;pchip&quot;, Max
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>Method</code></td><td>1,1</td><td><code>string</code></td><td>&quot;pchip&quot;</td><td>interp1 method: &quot;pchip&quot;, &quot;makima&quot;, &quot;spline&quot; or &quot;linear&quot;.</td></tr>
-<tr><td><code>MaxGap</code></td><td>1,1</td><td><code>double</code></td><td>auto</td><td>Widest driver spacing in s interpolated across; [] (auto) = 1.5 x each driver&#x27;s median step.</td></tr>
+<tr><td><code>MaxGap</code></td><td>1,1</td><td><code>double</code></td><td>auto</td><td>Widest driver spacing in s interpolated across; [] (auto) = 1.5 x each driver&#x27;s median step. A spacing, (k+1)*dt for k missing samples at step dt, not fill&#x27;s MaxGapDuration k*dt.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>drv</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: t (N,1) int64, arc.t; names (1,K) string; units (1,K) string; values (N,K) double, NaN where not covered; gap (N,K) logical; method; maxGap (1,K) s as applied.</td></tr>
+<tr><td><code>drv</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: t (N,1) int64 GPS ns, arc.t; names (1,K) string; units (1,K) string; values (N,K) double, NaN where not covered; gap (N,K) logical; method; maxGap (1,K) s as applied.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>That of align: exact at coinciding epochs, elsewhere the method&#x27;s interpolation error (pchip at 5 s spacing evaluated at 1 s: 3.8e-6 of the amplitude of a 1/rev plus 2/rev signal). A driver with the arc&#x27;s unit gives align&#x27;s result bit for bit (TestDrivers).</p>
@@ -67,6 +67,6 @@ drv = timeSeriesPreparation.drivers(arc, beta);</code></pre>
 <p>docs/CONCEPT.md sections 6.1 (row 9) and 7; R5 (no assumed defaults).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.correlate</code>, <code>timeSeriesPreparation.align</code>, <code>timeSeriesPreparation.internal.resampleOnto</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/drivers.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/drivers.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

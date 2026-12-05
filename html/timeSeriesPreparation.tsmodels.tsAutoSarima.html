@@ -27,14 +27,14 @@ th { background: #f0f0f0; }
 [best, tbl] = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [2 1 2], [1 1 1], 12, Criterion = &quot;bic&quot;)
 best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Method = &quot;exact&quot;, Constant = false)</code></pre>
 <h2>Description</h2>
-<p>Chooses the orders of a multiplicative SARIMA(p,d,q)(P,D,Q)_s model when they are not known. Every model of the rectangular grid 0 &lt;= p &lt;= maxp, ..., 0 &lt;= Q &lt;= maxQ except the all-zero one is fitted with tsFitSarima; a fit that fails (too short, not estimable) or has a non-finite criterion is skipped. best is the fit with the smallest criterion, tbl lists all successful fits sorted by it.</p>
-<p>The differencing orders d and D are searched too. With Method &quot;css&quot; (the default) every candidate is conditioned (tsFitSarima&#x27;s Condition) so that its residuals cover the same samples x(c+1:end), c = maxd + s maxD + max(maxp + s maxP, maxq + s maxQ), and the criteria compare. With &quot;exact&quot; each fit&#x27;s own AIC/BIC, on its own nObs, is used; fix d and D there for a clean comparison. Every option other than Criterion is passed to each tsFitSarima call only when given, so tsFitSarima&#x27;s own defaults (listed under OPTIONS) apply otherwise. Base MATLAB only.</p>
+<p>Chooses the orders of a multiplicative SARIMA(p,d,q)(P,D,Q)_s model when they are not known. Every model of the rectangular grid 0 &lt;= p &lt;= maxp, ..., 0 &lt;= Q &lt;= maxQ except the all-zero one is fitted with tsFitSarima; a fit that fails (too short, not estimable) or has a non-finite criterion is skipped. best is the fit with the smallest criterion, tbl lists all successful fits sorted by it (ties keep the grid order: p outermost, then d, q, P, D, Q innermost). Here maxp, maxd, maxq bound the non-seasonal orders and maxP, maxD, maxQ the seasonal ones (tsAutoArima&#x27;s maxAR, maxMA are non-seasonal).</p>
+<p>The differencing orders d and D are searched too. With Method &quot;css&quot; (the default) every candidate is conditioned (tsFitSarima&#x27;s NCondition) so that its residuals cover the same samples x(c+1:end), c = maxd + s maxD + max(maxp + s maxP, maxq + s maxQ), and the criteria compare. With &quot;exact&quot; each fit&#x27;s own AIC/BIC, on its own nObs, is used; fix d and D there for a clean comparison. Every option other than Criterion is passed to each tsFitSarima call only when given, so tsFitSarima&#x27;s own defaults (listed under OPTIONS) apply otherwise. Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>x</code></td><td>:,1</td><td><code>double</code></td><td>&mdash;</td><td>- Series; finite, or NaN gaps with Method = &quot;exact&quot; and d = D = 0.</td></tr>
-<tr><td><code>maxOrder</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Upper orders [maxp maxd maxq], each a nonnegative integer; []: [2 1 2].</td></tr>
-<tr><td><code>maxSeasonal</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Upper seasonal orders [maxP maxD maxQ]; []: [1 1 1].</td></tr>
+<tr><td><code>maxOrder</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Upper non-seasonal orders [maxp maxd maxq], each a nonnegative integer; []: [2 1 2].</td></tr>
+<tr><td><code>maxSeasonal</code></td><td>1,3</td><td><code>double</code></td><td>&mdash;</td><td>- Upper seasonal orders [maxP maxD maxQ] (operators in B^s); []: [1 1 1].</td></tr>
 <tr><td><code>s</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Seasonal period in samples, an integer &gt;= 2.</td></tr>
 </table>
 <h2>Options</h2>
@@ -51,14 +51,14 @@ best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Metho
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>best</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- The best fit, a tsFitSarima struct.</td></tr>
-<tr><td><code>tbl</code></td><td>R,9</td><td><code>double</code></td><td>&mdash;</td><td>- One row per successful fit, [p d q P D Q criterion aic bic], sorted ascending by the criterion (column 7).</td></tr>
+<tr><td><code>tbl</code></td><td>R,9</td><td><code>double</code></td><td>&mdash;</td><td>- One row per successful fit, [p d q P D Q criterion aic bic], sorted ascending by the criterion (column 7). Unlike tsAutoArima&#x27;s (R,6) candidates it has no logL column (v1.3.1 layout, kept).</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>That of tsFitSarima for each fit; the search itself is exhaustive over the grid. The exact-ML SARIMA likelihood reproduces the direct multivariate-normal density to about 1e-14 (sigtools v1.3.1 HANDOFF, section 3). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:tsAutoSarima:criterion</code></td><td>Options</td><td>Criterion is neither &quot;aic&quot; nor &quot;bic&quot;.</td></tr>
+<tr><td><code>timeSeriesPreparation:tsAutoSarima:criterion</code></td><td>Options</td><td>Criterion is neither &quot;aic&quot; nor &quot;bic&quot; (tsAutoArima raises :badOption for the same cause; both identifiers are kept for callers that catch them).</td></tr>
 <tr><td><code>timeSeriesPreparation:tsAutoSarima:noFit</code></td><td>Fit</td><td>no order in the grid could be fitted.</td></tr>
 </table>
 <h2>Example</h2>
@@ -71,6 +71,6 @@ best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Metho
 <p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/inputs), sections 3 and 6.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsFitSarima</code>, <code>timeSeriesPreparation.tsmodels.tsAutoArima</code>, <code>timeSeriesPreparation.tsmodels.tsForecast</code>, <code>timeSeriesPreparation.tsmodels.tsModelDisp</code></p>
-<p class="footer">timeSeriesPreparation v2.2.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAutoSarima.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v2.3.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAutoSarima.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>
