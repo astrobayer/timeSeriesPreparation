@@ -12,10 +12,14 @@ function h = contentHash(varargin)
 %     content gives equal keys on every machine and in every session:
 %       - numeric and logical arrays: class name, size, then the raw
 %         little-endian bytes (real part, then imaginary part);
-%       - char and string: size, then each element's UTF-8 bytes with its
-%         length (a missing string has its own tag);
-%       - struct: size, then per element each field name and value, in
-%         field order;
+%       - char: the tag with the size, then the UTF-8 bytes of v(:)' with
+%         no length prefix (the size in the tag delimits them);
+%       - string: the tag with the size, then per element either the
+%         single byte 255 (a missing string) or its UTF-8 byte count as a
+%         tagged double followed by the bytes;
+%       - struct: size, then per element each field name, written as a
+%         string scalar (so with its byte count), and its value, in field
+%         order;
 %       - cell: size, then each cell;
 %       - table: its variable names, then each variable;
 %       - datetime: its time zone and the POSIX seconds.
@@ -42,10 +46,15 @@ function h = contentHash(varargin)
 %       contentHash(uint8('abc'))
 %         = 40227623b648a612552d1d3ee04c07d5013520f932d94327a12d1b2554717715
 %       contentHash("qc", struct("hampelWindow", 61))
-%         = 5bdcf53a514ff0c8eeba0139dc6c1bfbcc3125d4aa8ad79ea3b8a8b19310fc93
+%         = 197631df4348c4ecb33ca2b10e378a0f5c0c88aacf2b2549d9f6dff84c8fab27
 %     The tag of a value is its type name in UTF-8, a zero byte and its
 %     size as little-endian doubles; a string element is prefixed by its
-%     byte count as a tagged double.
+%     byte count as a tagged double. Since 2.3.0 a struct field name is
+%     written as a string scalar; before, its bytes had no length, so
+%     struct("x", uint8(5)) and struct("xu", int8(5)) gave one stream
+%     ("x" + "uint8" or "xu" + "int8") and one hash. Every key that hashes
+%     a struct changed with 2.3.0: a stage cache written by 2.2.1 is a
+%     miss once and is then rewritten.
 %
 %   ERRORS
 %     Input:
@@ -69,7 +78,7 @@ function h = contentHash(varargin)
 %   See also timeSeriesPreparation.internal.stageCache, timeSeriesPreparation.run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-25 23:55 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     md = java.security.MessageDigest.getInstance("SHA-256");
     for k = 1:nargin
@@ -110,7 +119,7 @@ function feed(md, v)
         names = fieldnames(v);
         for e = 1:numel(v)
             for f = 1:numel(names)
-                bytes(md, unicode2native(names{f}, "UTF-8"));
+                feed(md, string(names{f}));         % length-prefixed: names cannot alias
                 feed(md, v(e).(names{f}));
             end
         end

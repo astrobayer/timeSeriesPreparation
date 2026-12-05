@@ -30,7 +30,7 @@ classdef TestStageCache < matlab.unittest.TestCase
 %                      no arithmetic; a hit is the stored value itself.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-25 23:55 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function offByDefault(testCase)
@@ -106,8 +106,9 @@ classdef TestStageCache < matlab.unittest.TestCase
             h = @timeSeriesPreparation.internal.contentHash;
             testCase.verifyEqual(h(uint8('abc')), ...
                 "40227623b648a612552d1d3ee04c07d5013520f932d94327a12d1b2554717715");
+            % 2.3.0: struct field names are length-prefixed (2.2.1: 5bdcf53a...).
             testCase.verifyEqual(h("qc", struct("hampelWindow", 61)), ...
-                "5bdcf53a514ff0c8eeba0139dc6c1bfbcc3125d4aa8ad79ea3b8a8b19310fc93");
+                "197631df4348c4ecb33ca2b10e378a0f5c0c88aacf2b2549d9f6dff84c8fab27");
             testCase.verifyError(@() h(pair(10)), "timeSeriesPreparation:contentHash:unsupported", ...
                 "contentHash is L0 and knows no Arc; run hashes an Arc's content (CONCEPT 3.2).");
             testCase.verifyNotEqual(h([1 2]), h("12"));

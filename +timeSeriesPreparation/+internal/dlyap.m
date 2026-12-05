@@ -13,8 +13,8 @@ function P = dlyap(T, Q, tol, maxIter)
 %     the direct Kronecker solve (I - kron(T, T)) \ Q(:) when maxIter steps
 %     do not converge or the iterate is not finite. The result is
 %     symmetrised. A T with spectral radius >= 1 has no stationary
-%     covariance and is refused (2.2.0; 2.1.0 returned an indefinite P,
-%     e.g. -4.76 for T = 1.1).
+%     covariance and is refused, since the Kronecker solve would return
+%     an indefinite P (e.g. -4.76 for T = 1.1).
 %
 %     sigtools v1.3.1 carried five copies of this routine, which differed
 %     only in tol and maxIter: arma2acv 1e-15 and 80, synthTimeSeries and
@@ -57,7 +57,7 @@ function P = dlyap(T, Q, tol, maxIter)
 %   See also timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         T (:,:) double
@@ -68,7 +68,7 @@ function P = dlyap(T, Q, tol, maxIter)
 
     r = size(T,1);
     rho = max(abs(eig(T)));
-    if ~(rho < 1)                          % R-011: no stationary covariance exists
+    if ~(rho < 1)                          % no stationary covariance exists (R-011)
         error("timeSeriesPreparation:dlyap:unstable", ...
             "T has spectral radius %.6g >= 1; the process has no stationary covariance.", rho);
     end

@@ -10,7 +10,8 @@ classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
 %     package qcPort and put on the path. Each case calls the port and the
 %     converted unit on the same data and requires isequaln over all
 %     outputs, with the provenance records removed at every depth (they
-%     carry a creation time). A refusal must raise the same identifier in
+%     carry a creation time), and the 2.3.0 companion fields noiseSigma
+%     and impulsesSkipped, which the port does not have. A refusal must raise the same identifier in
 %     both. A planted difference of one ulp must fire the comparison
 %     (fault injection).
 %     X-16 made +qc faster under the same gate (owner decisions
@@ -40,7 +41,7 @@ classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
 %                   detectJumps not slower, screen at least 2 times faster.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 19:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case
@@ -337,8 +338,12 @@ function x = stripProvenance(x)
             x{k} = stripProvenance(x{k});
         end
     elseif isstruct(x)
-        if isfield(x, "provenance")
-            x = rmfield(x, "provenance");
+        % provenance carries a creation time; noiseSigma and impulsesSkipped
+        % are 2.3.0 companions of fields the port has (sigma, sigmaCorr,
+        % sigmaRobust; the type of impulses), compared by TestReadabilityQc.
+        added = intersect(["provenance" "noiseSigma" "impulsesSkipped"], string(fieldnames(x)));
+        if ~isempty(added)
+            x = rmfield(x, cellstr(added));
         end
         for fn = reshape(string(fieldnames(x)), 1, [])
             for k = 1:numel(x)

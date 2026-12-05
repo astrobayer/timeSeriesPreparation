@@ -8,25 +8,32 @@ function T = eventTable(varargin)
 %   DESCRIPTION
 %     Every detector returns this table, so the mask builder and the
 %     calibration read one schema. Without arguments it returns the empty
-%     table (the schema). Classes and their downstream use: "outlier"
-%     (isolated samples, masked), "impulse" (CRN-shaped pulse, masked,
-%     assigned to THR1B or a twang), "jump" (step in level or slope, a
-%     Heaviside column in the calibration, never masked). An amplitude
-%     and sigma of NaN mean not estimated, which is what a THR1B firing
-%     carries; confidence is a probability and never NaN. Ported from
-%     NonGravForces.qc 0.12.0 (X-05); unchanged (X-05b).
+%     table (the schema); that zero-argument form is why the inputs come
+%     through varargin and are checked here, not in an arguments block.
+%     Event classes and their downstream use: "outlier" (isolated
+%     samples, masked), "impulse" (CRN-shaped pulse, masked, assigned to
+%     THR1B or a twang), "jump" (step in level or slope, a Heaviside
+%     column in the calibration, never masked). The event class is not
+%     the template class of qc.detectTemplates ("thruster"). An
+%     amplitude and sigma of NaN mean not estimated, which is what a THR1B
+%     firing carries; confidence is a probability and never NaN. Ported
+%     from NonGravForces.qc 0.12.0; the time check is new in 2.3.0.
 %
 %   INPUTS
-%     tStart      (N,1) datetime   -   UTC, first affected sample.
-%     tEnd        (N,1) datetime   -   UTC, last affected sample (tStart
-%                                      for a point).
-%     class       (N,1) string     -   "outlier", "impulse" or "jump".
+%     tStart      (N,1) datetime   -   UTC (TimeZone "UTC"), first
+%                                      affected sample.
+%     tEnd        (N,1) datetime   -   UTC, last affected sample, >=
+%                                      tStart (tStart for a point).
+%     class       (N,1) string     -   Event class: "outlier", "impulse"
+%                                      or "jump".
 %     axis        (N,1) string     -   "x", "y", "z" or "all".
 %     amplitude   (N,1) double     -   Estimated size (step size for
 %                                      jumps), units of the data; NaN =
 %                                      not estimated.
 %     sigma       (N,1) double     -   1-sigma of amplitude, >= 0; NaN
-%                                      with the amplitude.
+%                                      with the amplitude. Not the noise
+%                                      scale of the detectors (their
+%                                      info.noiseSigma).
 %     source      (N,1) string     -   "THR1B", "MAS1B", "eclipse",
 %                                      "heater", "magnetorquer" or
 %                                      "unassigned".
@@ -43,12 +50,16 @@ function T = eventTable(varargin)
 %   ERRORS
 %     Input:
 %       timeSeriesPreparation:eventTable:inputArity - not 0 or 8 arguments.
-%       timeSeriesPreparation:eventTable:inputClass - class, axis or source
-%           outside its set, sigma negative, or confidence outside [0, 1].
 %       timeSeriesPreparation:eventTable:inputLength - columns of different
 %           length.
+%       timeSeriesPreparation:eventTable:inputTime - tStart or tEnd is not
+%           a datetime with TimeZone "UTC", or tEnd is before tStart.
+%       timeSeriesPreparation:eventTable:inputClass - class, axis or source
+%           outside its set; also (identifier kept from the port) sigma
+%           negative or confidence outside [0, 1].
 %       timeSeriesPreparation:eventTable:numericNaN - amplitude or sigma
-%           Inf, or confidence not finite.
+%           Inf, or confidence NaN or Inf (identifier kept from the
+%           port).
 %
 %   EXAMPLE
 %     % A jump and an outlier.
@@ -64,50 +75,75 @@ function T = eventTable(varargin)
 %   See also timeSeriesPreparation.qc.screen, timeSeriesPreparation.qc.hampel, timeSeriesPreparation.qc.detectImpulses, timeSeriesPreparation.qc.detectJumps.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
+columnNames = {'tStart','tEnd','class','axis','amplitude','sigma','source','confidence'};
 if nargin == 0
     T = table(datetime.empty(0,1), datetime.empty(0,1), string.empty(0,1), string.empty(0,1), ...
-        zeros(0,1), zeros(0,1), string.empty(0,1), zeros(0,1), ...
-        'VariableNames', {'tStart','tEnd','class','axis','amplitude','sigma','source','confidence'});
+        zeros(0,1), zeros(0,1), string.empty(0,1), zeros(0,1), 'VariableNames', columnNames);
     T.tStart.TimeZone = 'UTC'; T.tEnd.TimeZone = 'UTC';
     return
 end
 if nargin ~= 8
-    error("timeSeriesPreparation:eventTable:inputArity", "expects 0 or 8 arguments -> got %d", nargin);
+    error("timeSeriesPreparation:eventTable:inputArity", ...
+        "expects 0 or 8 arguments -> got %d", nargin);
 end
-[tS, tE, cl, ax, am, sg, so, cf] = varargin{:};
-cl = string(cl(:)); ax = string(ax(:)); so = string(so(:));
-tS = tS(:); tE = tE(:); am = double(am(:)); sg = double(sg(:)); cf = double(cf(:));
-n = numel(tS);
-if any([numel(tE) numel(cl) numel(ax) numel(am) numel(sg) numel(so) numel(cf)] ~= n)
-    error("timeSeriesPreparation:eventTable:inputLength", "all eight columns must have %d elements -> check the inputs", n);
+[tStart, tEnd, eventClass, axisName, amplitude, sigma, source, confidence] = varargin{:};
+eventClass = string(eventClass(:)); axisName = string(axisName(:)); source = string(source(:));
+tStart = tStart(:); tEnd = tEnd(:);
+amplitude = double(amplitude(:)); sigma = double(sigma(:)); confidence = double(confidence(:));
+n = numel(tStart);
+lengths = [numel(tEnd) numel(eventClass) numel(axisName) numel(amplitude) numel(sigma) ...
+    numel(source) numel(confidence)];
+if any(lengths ~= n)
+    error("timeSeriesPreparation:eventTable:inputLength", ...
+        "all eight columns must have %d elements -> check the inputs", n);
 end
-if ~all(ismember(cl, ["outlier","impulse","jump"]))
-    error("timeSeriesPreparation:eventTable:inputClass", "class must be outlier|impulse|jump -> got '%s'", cl(find(~ismember(cl,["outlier","impulse","jump"]),1)));
+if ~isdatetime(tStart) || ~isdatetime(tEnd) || ~strcmp(tStart.TimeZone, 'UTC') ...
+        || ~strcmp(tEnd.TimeZone, 'UTC')
+    error("timeSeriesPreparation:eventTable:inputTime", ...
+        "tStart and tEnd must be datetimes with TimeZone UTC " + ...
+        "-> convert GPS ns with timeSeriesPreparation.gpsnsToUtc");
 end
-if ~all(ismember(ax, ["x","y","z","all"]))
-    error("timeSeriesPreparation:eventTable:inputClass", "axis must be x|y|z|all -> check the axis column");
+if any(tEnd < tStart)
+    error("timeSeriesPreparation:eventTable:inputTime", ...
+        "tEnd must not be before tStart -> got tEnd < tStart in row %d", find(tEnd < tStart, 1));
 end
-if ~all(ismember(so, ["THR1B","MAS1B","eclipse","heater","magnetorquer","unassigned"]))
-    error("timeSeriesPreparation:eventTable:inputClass", "source not in the admissible set -> use unassigned if unknown");
+eventClasses = ["outlier","impulse","jump"];
+if ~all(ismember(eventClass, eventClasses))
+    error("timeSeriesPreparation:eventTable:inputClass", ...
+        "class must be outlier|impulse|jump -> got '%s'", ...
+        eventClass(find(~ismember(eventClass, eventClasses), 1)));
+end
+if ~all(ismember(axisName, ["x","y","z","all"]))
+    error("timeSeriesPreparation:eventTable:inputClass", ...
+        "axis must be x|y|z|all -> check the axis column");
+end
+if ~all(ismember(source, ["THR1B","MAS1B","eclipse","heater","magnetorquer","unassigned"]))
+    error("timeSeriesPreparation:eventTable:inputClass", ...
+        "source not in the admissible set -> use unassigned if unknown");
 end
 % amplitude and sigma may be NaN, meaning NOT ESTIMATED: io.readTHR1B writes exactly that for a
 % thruster firing, whose epoch is certain while its size can only come from the accelerometer.
-% Inf is never meaningful, and confidence is a probability, so a NaN there is the real defect:
-% until 2026-09-07 it passed the [0,1] test below, because every comparison with NaN is false.
-if any(isinf(am)) || any(isinf(sg))
-    error("timeSeriesPreparation:eventTable:numericNaN", "amplitude and sigma must be finite or NaN (not estimated) -> got an Inf");
+% Inf is never meaningful. confidence is a probability, so a NaN there is a defect; it must be
+% refused explicitly, because every comparison with NaN is false and the [0,1] test below would
+% let it pass.
+if any(isinf(amplitude)) || any(isinf(sigma))
+    error("timeSeriesPreparation:eventTable:numericNaN", ...
+        "amplitude and sigma must be finite or NaN (not estimated) -> got an Inf");
 end
-if any(~isfinite(cf))
-    error("timeSeriesPreparation:eventTable:numericNaN", "confidence must be finite -> a NaN confidence passed the [0,1] test silently until 2026-09-07, since every comparison with NaN is false");
+if any(~isfinite(confidence))
+    error("timeSeriesPreparation:eventTable:numericNaN", ...
+        "confidence must be a finite probability in [0,1] -> got NaN or Inf");
 end
-if any(sg < 0)
-    error("timeSeriesPreparation:eventTable:inputClass", "sigma must be >= 0 -> got %g", min(sg));
+if any(sigma < 0)
+    error("timeSeriesPreparation:eventTable:inputClass", ...
+        "sigma must be >= 0 -> got %g", min(sigma));
 end
-if any(cf < 0 | cf > 1)
-    error("timeSeriesPreparation:eventTable:inputClass", "confidence must be in [0,1] -> clip or rescale");
+if any(confidence < 0 | confidence > 1)
+    error("timeSeriesPreparation:eventTable:inputClass", ...
+        "confidence must be in [0,1] -> clip or rescale");
 end
-T = table(tS, tE, cl, ax, am, sg, so, cf, ...
-    'VariableNames', {'tStart','tEnd','class','axis','amplitude','sigma','source','confidence'});
+T = table(tStart, tEnd, eventClass, axisName, amplitude, sigma, source, confidence, ...
+    'VariableNames', columnNames);
 end

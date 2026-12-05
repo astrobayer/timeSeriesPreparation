@@ -27,7 +27,7 @@ classdef TestTemplates < matlab.unittest.TestCase
 %                      conv and a MAD, the bank is data.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function bankShape(testCase)
@@ -50,12 +50,18 @@ classdef TestTemplates < matlab.unittest.TestCase
             testCase.verifyEqual(events.Properties.VariableNames, schema);
             testCase.verifyEqual(height(events), 1);
             testCase.verifyEqual([events.class events.axis events.source], ["impulse" "all" "unassigned"]);
+            % 2.3.0: perClass, templateClasses, templateClassOfEvent and noiseSigma
+            % added; info.(class), classes, eventClass and sigma kept (deprecated).
             testCase.verifyEqual(string(fieldnames(info))', ["thruster" "classes" "layers" ...
-                "eventClass" "satellite" "provenance"]);
+                "eventClass" "satellite" "perClass" "templateClasses" "templateClassOfEvent" ...
+                "provenance"]);
             testCase.verifyEqual([info.classes info.layers info.eventClass info.satellite], ...
                 ["thruster" "tplThruster" "thruster" "D"]);
+            testCase.verifyEqual([info.templateClasses info.templateClassOfEvent], ...
+                ["thruster" "thruster"]);
             testCase.verifyEqual(string(fieldnames(info.thruster))', ["score" "mask" "sigma" ...
-                "gain" "peak" "support" "nDetected"]);
+                "gain" "peak" "support" "nDetected" "noiseSigma"]);
+            testCase.verifyEqual(info.perClass.thruster, info.thruster);
             testCase.verifySize(info.thruster.score, [3000 1]);
             testCase.verifyClass(info.thruster.mask, "logical");
             testCase.verifyEqual(info.thruster.nDetected, 1);

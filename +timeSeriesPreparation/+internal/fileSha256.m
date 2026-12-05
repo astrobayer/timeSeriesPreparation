@@ -25,7 +25,8 @@ function h = fileSha256(file)
 %   ERRORS
 %     Input:
 %       timeSeriesPreparation:fileSha256:fileNotFound - file cannot be
-%           opened for reading.
+%           opened for reading: it does not exist, or it exists but is
+%           not readable (permissions, a folder).
 %
 %   EXAMPLE
 %     % The SHA-256 of a three-byte file.
@@ -44,7 +45,7 @@ function h = fileSha256(file)
 %   See also timeSeriesPreparation.internal.contentHash, timeSeriesPreparation.run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
@@ -53,7 +54,7 @@ function h = fileSha256(file)
     fid = fopen(file, "r");
     if fid < 0
         error("timeSeriesPreparation:fileSha256:fileNotFound", ...
-            "Cannot open %s for reading.", file);
+            "Cannot open %s for reading -> check that it exists, is a file and is readable.", file);
     end
     bytes = fread(fid, Inf, "*uint8");
     fclose(fid);

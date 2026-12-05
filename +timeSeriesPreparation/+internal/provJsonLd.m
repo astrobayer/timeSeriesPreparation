@@ -1,9 +1,9 @@
-function txt = provJsonLd(provenance, options)
-%PROVJSONLD  W3C PROV-O graph of an arc's provenance, as JSON-LD text.
+function txt = provJsonLd(arcProvenance, options)
+%PROVJSONLD  W3C PROV-O graph of an arc's provenance (Arc.provenance), as JSON-LD text.
 %
 %   SYNTAX
-%     txt = timeSeriesPreparation.internal.provJsonLd(provenance, Inputs = files, Output = name, Creator = who)
-%     txt = timeSeriesPreparation.internal.provJsonLd(provenance, Inputs = files, Output = name, Creator = who, CreatorOrcid = orcid, Created = when)
+%     txt = timeSeriesPreparation.internal.provJsonLd(arcProvenance, Inputs = files, Output = name, Creator = who)
+%     txt = timeSeriesPreparation.internal.provJsonLd(arcProvenance, Inputs = files, Output = name, Creator = who, CreatorOrcid = orcid, Created = when)
 %
 %   DESCRIPTION
 %     The provenance record of an exported day (X-18, CONCEPT 5.2; owner
@@ -28,18 +28,27 @@ function txt = provJsonLd(provenance, options)
 %     states its length only. Node identifiers are URNs under
 %     "urn:timeSeriesPreparation:". Objects are written by containers.Map,
 %     whose keys jsonencode sorts, so equal inputs give equal text.
+%     The input is the stage list of an Arc (Arc.provenance), not the qc
+%     record of internal.provenance (info.provenance of a qc unit), which
+%     has other fields and is refused. Output and Creator are name-value
+%     options for readability at the call site but have no default: both
+%     are required.
 %
 %   INPUTS
-%     provenance  (1,K) struct   -   Arc.provenance: stage, version, time,
-%                                    detail.
+%     arcProvenance  (1,K) struct   -   Arc.provenance: stage, version,
+%                                       time, detail.
 %
 %   OPTIONS
 %     Inputs        (N,1) string   []   Input file names (Arc.files).
-%     Output        (1,1) string   ""   Name of the exported file; required.
-%     Creator       (1,1) string   ""   The dataset's creator; required.
-%     CreatorOrcid  (1,1) string   ""   ORCID iD, 0000-0000-0000-0000
-%                                       or its https://orcid.org/ URL.
-%     Created       (1,1) string   [now] Export time, ISO 8601 UTC.
+%     Output        (1,1) string   [required]   Name of the exported file;
+%                                               no default.
+%     Creator       (1,1) string   [required]   The dataset's creator; no
+%                                               default.
+%     CreatorOrcid  (1,1) string   [""]         ORCID iD,
+%                                               0000-0000-0000-0000 or its
+%                                               https://orcid.org/ URL;
+%                                               "" = none.
+%     Created       (1,1) string   [now]        Export time, ISO 8601 UTC.
 %
 %   OUTPUTS
 %     txt  (1,1) string   -   JSON-LD: "@context" (prov, rdfs, xsd, tsp)
@@ -53,8 +62,9 @@ function txt = provJsonLd(provenance, options)
 %     Input:
 %       timeSeriesPreparation:provJsonLd:inputMissing - Output or Creator
 %           is empty.
-%       timeSeriesPreparation:provJsonLd:inputProvenance - provenance lacks
-%           a field stage, version, time or detail.
+%       timeSeriesPreparation:provJsonLd:inputProvenance - arcProvenance
+%           lacks a field stage, version, time or detail (e.g. a qc
+%           info.provenance was passed).
 %
 %   EXAMPLE
 %     % The graph of a two-stage provenance, decoded again.
@@ -72,13 +82,13 @@ function txt = provJsonLd(provenance, options)
 %     https://www.w3.org/TR/prov-o/. W3C (2020). JSON-LD 1.1,
 %     Recommendation 16 July 2020. docs/CONCEPT.md 5.2; HANDOVER X-18.
 %
-%   See also timeSeriesPreparation.exportNetcdf, timeSeriesPreparation.Arc.
+%   See also timeSeriesPreparation.exportNetcdf, timeSeriesPreparation.Arc, timeSeriesPreparation.internal.provenance.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
-        provenance struct
+        arcProvenance struct
         options.Inputs string = strings(0, 1)
         options.Output (1,1) string = ""
         options.Creator (1,1) string = ""
@@ -90,19 +100,21 @@ function txt = provJsonLd(provenance, options)
             "Output and Creator are required -> pass the file name and the dataset's creator");
     end
     need = ["stage" "version" "time" "detail"];
-    if ~isempty(provenance) && ~all(isfield(provenance, need))
+    if ~isempty(arcProvenance) && ~all(isfield(arcProvenance, need))
         error("timeSeriesPreparation:provJsonLd:inputProvenance", ...
-            "provenance must have the fields %s -> pass Arc.provenance", strjoin(need, ", "));
+            "arcProvenance must have the fields %s -> pass Arc.provenance, " + ...
+            "not a qc info.provenance", strjoin(need, ", "));
     end
     created = options.Created;
     if created == ""
-        created = string(datetime("now", "TimeZone", "UTC", "Format", "yyyy-MM-dd'T'HH:mm:ss'Z'"));
+        created = string(datetime("now", "TimeZone", "UTC", ...
+            "Format", "yyyy-MM-dd'T'HH:mm:ss'Z'"));
     end
     ns = "urn:timeSeriesPreparation:";
     here = timeSeriesPreparation.internal.toolboxVersion();
 
     graph = {};
-    versions = unique([string({provenance.version}) here], "stable");
+    versions = unique([string({arcProvenance.version}) here], "stable");
     for v = versions
         graph{end+1} = node(ns + "software:" + v, "prov:SoftwareAgent", ...
             "rdfs:label", "timeSeriesPreparation " + v); %#ok<AGROW>
@@ -123,8 +135,8 @@ function txt = provJsonLd(provenance, options)
     end
 
     previous = "";
-    for k = 1:numel(provenance)
-        p = provenance(k);
+    for k = 1:numel(arcProvenance)
+        p = arcProvenance(k);
         id = ns + "activity:" + k + ":" + string(p.stage);
         a = node(id, "prov:Activity", "rdfs:label", string(p.stage), ...
             "prov:startedAtTime", stamp(string(p.time)), ...
@@ -138,7 +150,7 @@ function txt = provJsonLd(provenance, options)
         graph{end+1} = a; %#ok<AGROW>
         previous = id;
     end
-    exportId = ns + "activity:" + (numel(provenance) + 1) + ":export";
+    exportId = ns + "activity:" + (numel(arcProvenance) + 1) + ":export";
     e = node(exportId, "prov:Activity", "rdfs:label", "export", ...
         "prov:startedAtTime", stamp(created), ...
         "prov:wasAssociatedWith", {ref(ns + "software:" + here), ref(person)});

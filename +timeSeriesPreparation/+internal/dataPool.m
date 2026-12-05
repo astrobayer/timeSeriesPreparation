@@ -14,10 +14,10 @@ function [pool, source] = dataPool(options)
 %     decides: the DataPool argument; the environment variable DATAPOOL;
 %     the MATLAB preference astrobayer/dataPool, which every astrobayer
 %     setup writes when it is given DataPool. With none of them set, the
-%     call refuses. READING_DATA_POOL, the name this toolbox read before
-%     1.8.0, is no longer read (2.0.2). Whether the folder exists or holds a
-%     file is not checked here: a setup creates the product folders it
-%     fills, and a reader checks its own file.
+%     call refuses. READING_DATA_POOL, the variable of releases before
+%     1.8.0, is not read. Whether the folder exists or holds a file is not
+%     checked here: a setup creates the product folders it fills, and a
+%     reader checks its own file.
 %
 %   INPUTS
 %     (none)
@@ -31,8 +31,8 @@ function [pool, source] = dataPool(options)
 %                                           reads the real one; a string is
 %                                           taken as its value, "" as not
 %                                           set. For tests, which must never
-%                                           write the user's matlabprefs.mat
-%                                           (2.0.1).
+%                                           write the user's
+%                                           matlabprefs.mat.
 %
 %   OUTPUTS
 %     pool    (1,1) string   -   The pool root, as given (no trailing
@@ -64,7 +64,7 @@ function [pool, source] = dataPool(options)
 %   See also setupTimeSeriesPreparation, getpref.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.1 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.DataPool (1,1) string = ""
