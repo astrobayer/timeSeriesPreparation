@@ -1,12 +1,34 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.56 · 2026-12-04 · numerics review fixes (N-001..N-019, R-001..R-015, L-001..L-007, P-001/P-002, S-001..S-009), release 2.2.0**
+**Revision 0.57 · 2026-12-04 · numerics review fixes (N-001..N-019, R-001..R-015, L-001..L-007, P-001/P-002, S-001..S-009), release 2.2.0; gate refuses excluded test files, release 2.2.1**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Gate refuses excluded test files, release 2.2.1 — 2026-12-04; scope frozen 2026-12-04
+
+**Owner, 2026-12-04:** "Make the gate fail on excluded test classes" (the
+debt named in the 2.2.0 block below).
+
+**Scope (frozen):** `timeSeriesPreparationCiGate` refuses with
+`timeSeriesPreparation:timeSeriesPreparationCiGate:excluded`, before any test
+runs, when the last warning of `TestSuite.fromFolder` is an exclusion (its
+identifier names it; the printed warnings name each file). Fault
+injection: `TestCiGate/excludedClassIsRefused` plants a passing class beside
+one with an unbalanced block. PATCH 2.2.1: no interface of the package
+changes.
+
+**Predicted fast tier:** 737 + 1 = **738 + 0 + 0**.
+
+**Measured:** CI run 47440015685 on f6ddb75 (R2026a Update 5): **738 + 0 + 0**.
+That run showed that `evalc` does not capture the exclusion warning (it reached
+the log); the identifier check alone refused the planted class. The text
+capture was removed as dead code; the next run checks the simplified gate.
 
 ---
 
@@ -102,6 +124,7 @@ in run 47436128938 a syntax error made MATLAB exclude TestNumericsReview with a
 warning, and the gate reported 687 tests (prediction 737) as the total. The
 prediction caught it; the gate should fail on an excluded test file (ci-actions
 or `timeSeriesPreparationCiGate`; owner's decision, not changed here).
+**Closed in 2.2.1** (block above).
 
 ---
 

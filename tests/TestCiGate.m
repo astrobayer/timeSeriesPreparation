@@ -15,10 +15,12 @@ classdef TestCiGate < matlab.unittest.TestCase
 %                   extended is realdata); Suite "unit" runs with DATAPOOL
 %                   unset, "realdata" sees it, and it is as before once
 %                   the gate returns (2.0.1; DATAPOOL only since 2.0.2).
-%     robustness  - a failing planted test and an empty folder are refused.
+%     robustness  - a failing planted test, an empty folder and a planted
+%                   test class with a syntax error (excluded by MATLAB,
+%                   2.2.1) are refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.2.0 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.2.1 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function passingSuitePasses(testCase)
@@ -76,6 +78,27 @@ classdef TestCiGate < matlab.unittest.TestCase
             testCase.verifyError(@() timeSeriesPreparationCiGate(TestsFolder = tests, ...
                 OutputDir = out, Coverage = false, SearchDatabase = false), ...
                 "timeSeriesPreparation:timeSeriesPreparationCiGate:failed");
+        end
+
+        function excludedClassIsRefused(testCase)
+            % A passing class beside one with an unbalanced block: MATLAB
+            % excludes the second with a warning; the gate must not pass on
+            % the first alone (run 47436128938).
+            [tests, out] = plant(testCase, "TspGatePlantedPass", "verifyTrue(true)");
+            src = ["classdef TspGatePlantedBroken < matlab.unittest.TestCase"
+                   "    methods (Test, TestTags = {'contract'})"
+                   "        function planted(testCase)"
+                   "            testCase.verifyTrue(true);"
+                   "        end"
+                   "    end"
+                   "        function stray(testCase)"
+                   "        end"
+                   "    end"
+                   "end"];
+            writelines(src, fullfile(tests, "TspGatePlantedBroken.m"));
+            testCase.verifyError(@() timeSeriesPreparationCiGate(TestsFolder = tests, ...
+                OutputDir = out, Coverage = false, SearchDatabase = false), ...
+                "timeSeriesPreparation:timeSeriesPreparationCiGate:excluded");
         end
 
         function emptyFolderIsRefused(testCase)
