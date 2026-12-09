@@ -79,7 +79,7 @@ function map = binnedMap(value, a, b, edgesA, edgesB, options)
 %   See also timeSeriesPreparation.drivers, timeSeriesPreparation.regressDrivers, discretize, accumarray.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         value double

@@ -116,7 +116,7 @@ function results = timeSeriesPreparationCiGate(options)
 %   See also setupTimeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         options.TestsFolder (1,1) string = ""

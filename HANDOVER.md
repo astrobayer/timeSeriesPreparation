@@ -1,6 +1,6 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.59 · 2026-12-05 · the gate's readability findings and its lastwarn suspect, release 2.3.1**
+**Revision 0.60 · 2026-12-09 · the audit on A8 (ci-actions matlab-local v2.1.0), release 2.3.2**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never

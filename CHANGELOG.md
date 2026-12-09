@@ -3,6 +3,18 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.3.2 — 2026-12-09
+
+PATCH, CI only (owner, 2026-12-09: as few GitHub-hosted minutes as possible,
+one A8 job per push).
+
+- **`ci.yml`** calls `astrobayer/ci-actions` `matlab-local.yml@v2.1.0`. The
+  hosted job `audit` (the shared actions matlab-audit and matlab-docs) runs
+  first in the local job on A8 (input `script`), from a sibling checkout of
+  ci-actions at the same tag; a pull request costs no GitHub-hosted minute.
+  The required check is `local / MATLAB local` alone (ci-admin `repos.json`).
+- Version 2.3.2 in `Contents.m`, the help footers and the generated pages.
+
 ## 2.3.1 — 2026-12-05
 
 PATCH: the gate's findings of the readability review of 2.2.1.

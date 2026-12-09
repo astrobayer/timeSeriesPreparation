@@ -1,7 +1,8 @@
 # GUIDE — building the GRACE/GRACE-FO preprocessing chain, step by step
 
-**Revision 1.19 · 2026-12-01 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+**Revision 1.20 · 2026-12-09 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
 
+Rev 1.20: every repository's static audit runs on A8 inside its one local job (ci-actions matlab-local v2.0/v2.1, input `script`), and the only required check is `local / MATLAB local` (owner, 2026-12-09: as few GitHub-hosted minutes as possible); this repository runs the shared audit and generator from a sibling checkout of ci-actions at the same tag (2.3.2). The table of section 2 below keeps its commands; its last column is superseded by that one check.
 Rev 1.19: the pool holds every file as downloaded (`docs/DATA_POOL.md` sections 2 and 3, revision of 2026-12-01; 2.1.0): the Level-1A/1B days are the daily archives in year folders, read by the realdata tests through `tests/poolDayFile.m` and `gracefoReading.poolFiles` (gracefoReading 2.2.0); unpacked day folders are not read; AEI LRI1B v54 is the only AEI release; section 5.
 Rev 1.18: the other repositories' rows of section 2's CI table and A2 follow the rollout: every CI reads the organisation variable `DATAPOOL` (ci-actions v1.6.0); no repository-level pool variable remains; NonGravForces' siblings; rangingPreparation not yet created.
 Rev 1.17: ci-actions v1.6.0 passes the organisation variable `DATAPOOL` (renamed from `READING_DATA_POOL`), which `ci.yml` keeps for the realdata and all tiers; `READING_DATA_POOL` and the 1.7.0 pool folders are no longer read (2.0.2); section 2 table, A2 and section 5.
