@@ -69,7 +69,7 @@ permissions:
 
 jobs:
   # The gate on the local runner through the organisation's shared workflow
-  # (ci-actions matlab-local v2.1.0): MATLAB probe, checkout, siblings and
+  # (ci-actions matlab-local v2.1.1): MATLAB probe, checkout, siblings and
   # upload live there; the pool reaches MATLAB as DATAPOOL (header, DATA
   # POOL). Check: "local / MATLAB local", the only one since 2026-12-09.
   # Siblings pinned to release tags: the minimum version tested moves in the
@@ -80,7 +80,7 @@ jobs:
   # job, from a sibling checkout of ci-actions at the same tag (input
   # `script`, Git Bash on A8): a pull request costs no GitHub-hosted minute.
   local:
-    uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v2.1.0
+    uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v2.1.1
     with:
       script: |
         python3 deps/ci-actions/matlab-audit/audit.py --config .github/matlab-audit.json --root .
@@ -92,7 +92,7 @@ jobs:
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
          {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"},
-         {"repository": "astrobayer/ci-actions", "ref": "v2.1.0", "path": "deps/ci-actions"}]
+         {"repository": "astrobayer/ci-actions", "ref": "v2.1.1", "path": "deps/ci-actions"}]
       command: |
         tier = "${{ inputs.tier || 'unit' }}";
         if any(tier == ["realdata" "all"])
