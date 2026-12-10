@@ -3,6 +3,44 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 2.3.3 — 2026-12-10
+
+PATCH, tests and CI only: the tiers follow what a test protects, not its
+time (ci-admin CI_GUIDE D-27; owner, 2026-12-10). No package function changes.
+
+- **The +qc equivalence gate runs on every pull request again.**
+  `TestQcEquivalence` was `extended` as a whole for its speed tests, so its
+  correctness tests ran only in the speed tier; five cases (detectImpulsesPriors,
+  detectImpulsesThreeAxes, detectJumpsSlope, screenFull, screenManyImpulses)
+  have been red since 2.2.0 without anyone seeing it. Measured against the
+  frozen port, every event is unchanged and only `sigma`, `confidence`,
+  `score` and `sigmaCorr` differ, the fields the 2.2.0 fixes N-009
+  (detectJumps slope-jump variance) and N-018 (detectImpulses MAD over the
+  evaluable samples) changed on purpose. Those cases now declare the
+  departure: the named fields are left out, the rest stays bit for bit, and a
+  departure that disappears fails. The class tag is gone; its three speed
+  tests keep the tag `speed`.
+- **Back in the fast tier** (unchanged, 0.05-9 s each on matthiaspc):
+  `tsmodelsTest/fitAlwaysStationary`, `wrappersMatchCore`,
+  `tsmodelsExtraTest/bootstrapForecastNonSeasonal`, `highOrderStaysInRegion`,
+  `TestReport/exportWritesFiles` and `campaignIndex` (the only tests of the
+  PNG and HTML export), `TestSigtoolsDemos/launcherFindsEveryDemo`.
+- **New:** `tsmodelsTest/missARMARecovery`, the class-based twin of the
+  legacy case `test_miss_arma_recovery` (same model, length, gaps and
+  tolerances), the one legacy case without one (10.9 s on matthiaspc).
+- **Representatives.** Every deep correctness test (tag `realdata` or
+  `extended`, not `speed`) names in a `% Representative:` comment the fast
+  tests that keep its code path, or is one of three owner exceptions:
+  `TestCampaign/parallelEqualsSerial` (a parallel pool),
+  `TestIntegrationRealData/realDayAgainstItsg` (ITSG data cannot be
+  committed), `TestSigtoolsDemos/demoRuns` (the demos run only there).
+  `TestCrnVerification` stays deep (owner); the statistical multi-seed studies
+  stay deep and name the single-seed fits of the same estimators.
+  `tests/tools/checkTierRepresentatives.py` checks it in the static step, with
+  a self-test (6 injected defects).
+- Tiers: unit 834 -> 863, speed 81 -> 53, realdata 14.
+- Version 2.3.3 in `Contents.m`, the help footers and the generated pages.
+
 ## 2.3.2 — 2026-12-09
 
 PATCH, CI only (owner, 2026-12-09: as few GitHub-hosted minutes as possible,
