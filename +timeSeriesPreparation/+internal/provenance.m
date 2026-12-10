@@ -58,7 +58,7 @@ function p = provenance(unit, args)
 %   See also timeSeriesPreparation.internal.fnv1a32, timeSeriesPreparation.internal.toolboxVersion, timeSeriesPreparation.internal.provJsonLd.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         unit (1,1) string

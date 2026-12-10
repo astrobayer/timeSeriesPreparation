@@ -28,7 +28,7 @@ classdef tsmodelsTest < matlab.unittest.TestCase
 %                    and finite; the PD-projected PACF stays in [-1,1].
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
 
@@ -297,6 +297,20 @@ classdef tsmodelsTest < matlab.unittest.TestCase
         tc.verifyEqual(m.ar(1), phi, 'AbsTol', 0.06);
     end
 
+    function missARMARecovery(tc)
+        % The class-based twin of the legacy case test_miss_arma_recovery
+        % (D-27, 2.3.3): same model, length, gap fraction and tolerances, so
+        % the fast tier runs the gapped ARMA fit that TestSigtoolsLegacy
+        % runs only in the speed tier.
+        rng(128);
+        phi = [0.5; -0.3]; th = 0.4;
+        x  = local_simARMA(phi, th, 5000);
+        xg = local_gapify(x, 0.25);
+        m  = timeSeriesPreparation.tsmodels.tsFitArima(xg, 2, 0, 1);
+        tc.verifyEqual(m.ar(:), phi, 'AbsTol', 0.10);
+        tc.verifyEqual(m.ma(1), th,  'AbsTol', 0.12);
+    end
+
     function missRequiresExact(tc)
         rng(126);
         xg = local_gapify(local_simAR(0.6, 500), 0.2);
@@ -343,6 +357,8 @@ classdef tsmodelsTest < matlab.unittest.TestCase
 
     % -------------------------------------------------- order selection
     function autoSelectsTrueOrder(tc)
+        % Representative: TestNumericsReview/n008CssSelectionScaleInvariant
+        %   (the same tsAutoArima selection; the true-order bound is checked only here).
         rng(114);
         phi = [0.6; -0.25]; x = local_simAR(phi, 3000);
         best = timeSeriesPreparation.tsmodels.tsAutoArima(x, 3, 2, 0, 'Criterion', 'bic');
@@ -351,6 +367,9 @@ classdef tsmodelsTest < matlab.unittest.TestCase
     end
 
     function higherOrderRecovery(tc)
+        % Representative: tsmodelsExtraTest/multiStartBeatsSingle,
+        %   tsmodelsTest/exactARMA21Recovery (the same multi-start fit; the multi-seed
+        %   bias bound is checked only here).
         % ARMA(3,2): the reparametrised multi-start optimiser should recover
         % the mean coefficients across several seeds (the old single-start
         % fminsearch was unreliable here).
@@ -367,9 +386,9 @@ classdef tsmodelsTest < matlab.unittest.TestCase
     end
     end
 
-    methods (Test, TestTags = {'robustness', 'extended'})
-        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
-        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    methods (Test, TestTags = {'robustness'})
+        % Back in the fast tier at 2.3.3 (D-27): 1-4 s on matthiaspc, not
+        % the > 10 s of CI run 46191856275 that moved it out at 2.0.0.
     function fitAlwaysStationary(tc)
         % Reparametrised fit must return a stationary AR and invertible MA
         % for every realisation, even near-unit-root data.
@@ -385,9 +404,9 @@ classdef tsmodelsTest < matlab.unittest.TestCase
     end
     end
 
-    methods (Test, TestTags = {'contract', 'extended'})
-        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
-        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    methods (Test, TestTags = {'contract'})
+        % Back in the fast tier at 2.3.3 (D-27): 1-4 s on matthiaspc, not
+        % the > 10 s of CI run 46191856275 that moved it out at 2.0.0.
     function wrappersMatchCore(tc)
         rng(113);
         x = local_simARMA([0.5;-0.2], 0.3, 2000);

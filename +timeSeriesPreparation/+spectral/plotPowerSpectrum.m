@@ -84,7 +84,7 @@ function h = plotPowerSpectrum(spec, options)
 %   See also timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.plotAllanVariance.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         spec (1,:) struct

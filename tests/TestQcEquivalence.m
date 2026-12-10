@@ -1,4 +1,4 @@
-classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
+classdef TestQcEquivalence < matlab.unittest.TestCase
 %TESTQCEQUIVALENCE  X-05b's gate: +qc gives the frozen port's outputs, bit for bit.
 %
 %   DESCRIPTION
@@ -14,6 +14,10 @@ classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
 %     and impulsesSkipped, which the port does not have. A refusal must raise the same identifier in
 %     both. A planted difference of one ulp must fire the comparison
 %     (fault injection).
+%     TIERS (2.3.3, D-27): the equivalence tests run on every pull request;
+%     only the speed tests (tag speed) wait for the speed tier. Until 2.3.3
+%     the whole class was 'extended', and five cases stayed red unseen from
+%     2.2.0 on.
 %     X-16 made +qc faster under the same gate (owner decisions
 %     2026-09-26: pure MATLAB, the whole of screen, speed as a ratio
 %     against the port). Its cases cover the new code paths: Inf and short
@@ -35,13 +39,17 @@ classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
 %     contract    - every ported unit of +qc is covered by a case (the
 %                   X-17 units templateBank and detectTemplates are new
 %                   and tested by TestTemplates).
+%                   Five cases hold a declared departure (2.3.3, see
+%                   departure() below): the fields a 2.2.0 numerics fix
+%                   changed on purpose (N-009, N-018) are left out, the
+%                   rest stays bit for bit, and the departure must persist.
 %     robustness  - a one-ulp change of an output is detected.
 %     speed       - hampel at least 5 times faster than the port (owner,
 %                   2026-09-26, after 6.42 and 7.57 measured against 10),
 %                   detectJumps not slower, screen at least 2 times faster.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case
@@ -74,8 +82,22 @@ classdef (TestTags = {'extended'}) TestQcEquivalence < matlab.unittest.TestCase
             [old, oldId] = capture(@() run("qcPort"));
             [new, newId] = capture(@() run("timeSeriesPreparation.qc"));
             testCase.verifyEqual(newId, oldId, Case + ": identifiers differ.");
-            testCase.verifyTrue(isequaln(stripProvenance(new), stripProvenance(old)), ...
-                Case + ": outputs differ from the frozen port.");
+            old = stripProvenance(old);
+            new = stripProvenance(new);
+            [fields, finding] = departure(Case);
+            if isempty(fields)
+                testCase.verifyTrue(isequaln(new, old), ...
+                    Case + ": outputs differ from the frozen port.");
+                return
+            end
+            % A DECLARED DEPARTURE (2.3.3): the 2.2.0 numerics fixes changed
+            % these fields on purpose; everything else stays bit for bit, and
+            % the departure must still exist, so the list cannot go stale.
+            testCase.verifyFalse(isequaln(new, old), Case + ": declared departure " + ...
+                finding + " no longer differs from the port; remove it from departure().");
+            testCase.verifyTrue(isequaln(dropFields(new, fields), dropFields(old, fields)), ...
+                Case + ": outputs differ from the frozen port beyond " + finding + " (" + ...
+                strjoin(fields, ", ") + ").");
         end
     end
 
@@ -369,4 +391,51 @@ end
 
 function t = epochs(K)
     t = datetime(2020, 1, 1, "TimeZone", "UTC") + seconds((0:K - 1)');
+end
+
+function [fields, finding] = departure(name)
+% The fields a 2.2.0 numerics fix changed on purpose for case NAME (empty:
+% none). Measured 2026-12-10 on matthiaspc against the frozen port: in these
+% five cases every event is unchanged (same rows, times and types) and only
+% these fields differ.
+%   N-018  detectImpulses takes the MAD over the evaluable samples, not over
+%          the samples the filter forces to zero: the robust scale sigmaCorr,
+%          the score and the events' sigma move (relative 1e-2).
+%   N-009  detectJumps uses the exact slope-jump variance: a slope event's
+%          sigma and confidence move.
+    switch string(name)
+        case {"detectImpulsesPriors", "detectImpulsesThreeAxes", "screenManyImpulses"}
+            fields = ["sigma" "score" "sigmaCorr"];
+            finding = "N-018";
+        case "detectJumpsSlope"
+            fields = ["sigma" "confidence"];
+            finding = "N-009";
+        case "screenFull"
+            fields = ["sigma" "confidence" "score" "sigmaCorr"];
+            finding = "N-009 and N-018";
+        otherwise
+            fields = strings(1, 0);
+            finding = "";
+    end
+end
+
+function x = dropFields(x, names)
+% Remove the struct fields and table variables NAMES at every depth.
+    if iscell(x)
+        for k = 1:numel(x)
+            x{k} = dropFields(x{k}, names);
+        end
+    elseif istable(x)
+        x = removevars(x, intersect(names, string(x.Properties.VariableNames)));
+    elseif isstruct(x)
+        drop = intersect(names, string(fieldnames(x)));
+        if ~isempty(drop)
+            x = rmfield(x, cellstr(drop));
+        end
+        for fn = reshape(string(fieldnames(x)), 1, [])
+            for k = 1:numel(x)
+                x(k).(fn) = dropFields(x(k).(fn), names);
+            end
+        end
+    end
 end

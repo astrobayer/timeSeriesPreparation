@@ -25,7 +25,7 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
 %                    stationary fit.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
 
@@ -177,6 +177,9 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
     % run by the extended suite, not on every pull request.
 
     function arma21RecoveryMultiSeed(tc)
+        % Representative: tsmodelsExtraTest/ar1RecoveryMultiSeed,
+        %   tsmodelsTest/exactARMA21Recovery (the same fit; the ten-seed bias bound
+        %   is checked only here).
         phi = [0.5 -0.3]; th = 0.4; nrep = 10;
         A = zeros(nrep,2); M = zeros(nrep,1);
         for r = 1:nrep
@@ -190,9 +193,9 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
     end
     end
 
-    methods (Test, TestTags = {'reference', 'extended'})
-        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
-        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    methods (Test, TestTags = {'reference'})
+        % Back in the fast tier at 2.3.3 (D-27): 1-4 s on matthiaspc, not
+        % the > 10 s of CI run 46191856275 that moved it out at 2.0.0.
     function bootstrapForecastNonSeasonal(tc)
         % Bootstrap intervals on a plain ARMA: valid ordering, contain the
         % point forecast, half-width near the Gaussian one for Gaussian noise.
@@ -208,9 +211,9 @@ classdef tsmodelsExtraTest < matlab.unittest.TestCase
     end
     end
 
-    methods (Test, TestTags = {'contract', 'extended'})
-        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
-        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    methods (Test, TestTags = {'contract'})
+        % Back in the fast tier at 2.3.3 (D-27): 1-4 s on matthiaspc, not
+        % the > 10 s of CI run 46191856275 that moved it out at 2.0.0.
     function highOrderStaysInRegion(tc)
         rng(402);
         phi = [0.3 0.2 -0.1 0.15]; x = local_simAR(phi, 3000);

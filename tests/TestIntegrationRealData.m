@@ -53,7 +53,7 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %                      stage's tests the rest.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         V4Corr  = [0.95 0.95 0.93]      % thresholds; measured 0.984 / 0.973 / 0.955
@@ -63,6 +63,10 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 
     methods (Test, TestTags = {'reference'})
         function realDayAgainstItsg(testCase)
+            % Representative: none - D-27 exception (owner, 2026-12-10): ITSG's licence
+            % states no redistribution terms, so no excerpt can be committed;
+            % TestIntegration/syntheticTruthRecovered runs the same run() path with a
+            % Reference but cannot reproduce the V-4 thresholds against ITSG.
             pool = dataPoolRoot(testCase, "V-4");
             testCase.assumeNotEmpty(meta.package.fromName("gracefoReading"), ...
                 "gracefoReading is not on the path.");
@@ -102,6 +106,7 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
         end
 
         function classicDaysEndToEnd(testCase)
+            % Representative: TestIntegration/classicDaysEndToEnd
             % X-13: ACC1B and THR1B of 2008-07-02 (classic GRACE, binary,
             % RL02), A and B, through run with QualFlags and Thrusters.
             pool = dataPoolRoot(testCase, "X-13");

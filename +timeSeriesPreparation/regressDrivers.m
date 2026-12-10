@@ -111,7 +111,7 @@ function res = regressDrivers(P, Z, options)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.observability, timeSeriesPreparation.partialCorrelation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         P (:,:) double

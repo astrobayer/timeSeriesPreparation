@@ -16,7 +16,7 @@ classdef (TestTags = {'extended'}) TestSigtoolsLegacy < matlab.unittest.TestCase
 %     contract   - runAllTests runs exactly 29 cases, all of them named here.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-09-22 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-09-22 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case = {'test_acf_whitenoise', 'test_acf_known', 'test_pacf_ar1', ...
@@ -54,6 +54,23 @@ classdef (TestTags = {'extended'}) TestSigtoolsLegacy < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'reference'})
         function legacyCasePasses(testCase, Case)
+            % Representative: in the order of the Case list (each the class-based
+            % twin of its legacy case, same model and tolerance, own seed):
+            %   tsmodelsTest/acfWhiteNoise, tsmodelsTest/acfMA1Known,
+            %   tsmodelsTest/pacfAR1, tsmodelsTest/diffIntegrateRoundtrip,
+            %   TestReadabilityTsmodels/sharedNormalQuantile, tsmodelsTest/ljungBoxNull,
+            %   tsmodelsTest/ywAR2Recovery, tsmodelsTest/exactAR1Recovery,
+            %   tsmodelsTest/exactMA1Recovery, tsmodelsTest/exactARMA21Recovery,
+            %   tsmodelsTest/exactVsCssClose, tsmodelsTest/exactLLMatchesClosedFormAR1,
+            %   tsmodelsTest/stdErrPositive, tsmodelsTest/aicBicConsistency,
+            %   TestNumericsReview/n008CssSelectionScaleInvariant, tsmodelsTest/forecastAR1MeanRevert,
+            %   tsmodelsTest/forecastOneStepSE, tsmodelsTest/arimaForecastRuns,
+            %   tsmodelsTest/acfRejectsInf, tsmodelsTest/shortSeriesErrors,
+            %   tsmodelsTest/acfPairwiseGaps, tsmodelsTest/missAR1Recovery,
+            %   tsmodelsTest/missARMARecovery, tsmodelsTest/missLLMatchesMarginalAR1,
+            %   tsmodelsTest/missResidNaNAtGaps, tsmodelsTest/missForecastRuns,
+            %   tsmodelsTest/missBlockGapRecovery, tsmodelsTest/missRequiresExact,
+            %   tsmodelsTest/missNoDiff
             hit = testCase.Results(strcmp({testCase.Results.name}, Case));
             testCase.assertNumElements(hit, 1, "runAllTests did not run " + Case + ".");
             testCase.verifyTrue(hit.passed, Case + " failed: " + hit.msg);
@@ -62,6 +79,8 @@ classdef (TestTags = {'extended'}) TestSigtoolsLegacy < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function legacyCaseCountIsTwentyNine(testCase)
+            % Representative: TestSigtoolsImport/archiveIsCoveredCompletely
+            %   (the imported runAllTests is the archive's; the count needs the run).
             % Each listed case is looked up by legacyCasePasses; the count
             % catches a case runAllTests gained that the list does not name.
             testCase.verifyNumElements(testCase.Results, 29, ...

@@ -57,7 +57,7 @@ function [x, t, info] = synthFromPsd(f, S, Fs, N, options)
 %   See also timeSeriesPreparation.spectral.synthTimeSeries, timeSeriesPreparation.spectral.synthFromArma, timeSeriesPreparation.spectral.arma2psd.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         f
