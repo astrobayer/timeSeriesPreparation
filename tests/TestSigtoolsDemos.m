@@ -1,4 +1,4 @@
-classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
+classdef TestSigtoolsDemos < matlab.unittest.TestCase
 %TESTSIGTOOLSDEMOS  Every imported sigtools demo runs from demos/ after setup.
 %
 %   DESCRIPTION
@@ -17,7 +17,7 @@ classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
 %                 path after setupTimeSeriesPreparation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Demo = {'demo_plotPowerSpectrum', 'allanVariance_demo', ...
@@ -31,14 +31,20 @@ classdef (TestTags = {'extended'}) TestSigtoolsDemos < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'contract'})
+    methods (Test, TestTags = {'contract', 'extended'})
         function demoRuns(testCase, Demo)
+            % Representative: none - D-27 exception (owner, 2026-12-10): the
+            % six demo scripts run only here (93 s on matthiaspc); no fast
+            % test executes a demo.
             setupTimeSeriesPreparation(Verbose = false, Save = false);
             file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "demos", Demo + ".m");
             testCase.assertTrue(isfile(file), "Missing " + file);
             runScript(file);
         end
+    end
 
+    methods (Test, TestTags = {'contract'})
+        % Fast since 2.3.3 (D-27): 0.1 s; only the demo runs are extended.
         function launcherFindsEveryDemo(testCase)
             setupTimeSeriesPreparation(Verbose = false, Save = false);
             menu = evalc("sigtoolsDemo()");

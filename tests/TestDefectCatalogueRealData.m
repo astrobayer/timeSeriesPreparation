@@ -40,10 +40,11 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %     robustness  - in TestDefectCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function dc1SafeMode(testCase)
+            % Representative: TestDefectCatalogue/dc1SafeMode
             [t18] = readDay(testCase, "ACT1B", "2020-01-18", "D");
             testCase.verifyEqual(sod(t18(end), "2020-01-18"), 18229, "AbsTol", 1);
             f19 = dayFile(testCase, "ACT1B", "2020-01-19", "D");
@@ -62,6 +63,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc2DayBoundaryGap(testCase)
+            % Representative: TestDefectCatalogue/dc2DayBoundaryGap
             t1 = readDay(testCase, "KBR1B", "2020-01-14", "Y");
             t2 = readDay(testCase, "KBR1B", "2020-01-15", "Y");
             gaps = gracefoReading.findGaps([t1; t2]);
@@ -73,6 +75,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc3GapsInsideADay(testCase)
+            % Representative: TestDefectCatalogue/dc3GapsInsideADay
             cases = {"2020-01-08", [70170 740; 78290 610; 79215 75; 82025 100]
                      "2020-07-09", [81680 965]};
             for c = 1:size(cases, 1)
@@ -88,6 +91,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc4SnrDrop(testCase)
+            % Representative: TestDefectCatalogue/dc4SnrDrop
             [t, obs, aux] = readDay(testCase, "KBR1B", "2020-01-14", "Y");
             arc = timeSeriesPreparation.Arc(t, obs, aux);
             j = arc.names == "K_B_SNR";
@@ -102,6 +106,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc5KbrPhaseBreak(testCase)
+            % Representative: TestDefectCatalogue/dc5KbrPhaseBreak
             for day = ["2020-07-01" "2020-07-09"]
                 [t, obs, aux] = readDay(testCase, "KBR1B", day, "Y");
                 out = timeSeriesPreparation.mask(timeSeriesPreparation.Arc(t, obs, aux), QualFlags = aux);
@@ -112,6 +117,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc6ClockExtrapolationReported(testCase)
+            % Representative: TestDefectCatalogue/dc6ClockExtrapolationReported
             [t, obs, aux] = readDay(testCase, "ACT1B", "2020-01-08", "C");
             [out, info] = timeSeriesPreparation.mask(timeSeriesPreparation.Arc(t, obs, aux), QualFlags = aux);
             bits = gracefoReading.decodeQualFlags(aux);
@@ -121,6 +127,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc7TimeTagBiasReported(testCase)
+            % Representative: TestDefectCatalogue/dc7TimeTagBiasReported
             [t, obs, aux] = readDay(testCase, "KBR1B", "2020-01-09", "Y");
             [out, info] = timeSeriesPreparation.mask(timeSeriesPreparation.Arc(t, obs, aux), QualFlags = aux);
             testCase.verifyEqual([numel(t) info.qualflg.countSet(6)], [17182 17182]);
@@ -129,6 +136,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
         end
 
         function dc8ThrusterHeavyDay(testCase)
+            % Representative: TestDefectCatalogue/dc8ThrusterHeavyDay
             [tt, ot, at] = readDay(testCase, "THR1B", "2020-01-04", "D");
             testCase.verifyEqual(numel(tt), 727);
             thr = timeSeriesPreparation.Arc(tt, ot, at);

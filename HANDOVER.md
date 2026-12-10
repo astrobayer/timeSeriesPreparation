@@ -1,12 +1,62 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.60 · 2026-12-09 · the audit on A8 (ci-actions matlab-local v2.1.0), release 2.3.2**
+**Revision 0.61 · 2026-12-10 · tiers by what a test protects (D-27), release 2.3.3**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Tiers by what a test protects (D-27), release 2.3.3 — 2026-12-10; scope frozen 2026-12-10
+
+**Owner, 2026-12-10:** "Go" on the inventory, then "Keep it" on its three
+questions, read as: declare the +qc departures (A), keep `TestCrnVerification`
+deep with the CRN unit tests as representatives (B, option b), keep the three
+tests without a fast representative deep as declared exceptions (C).
+
+**Scope (frozen):** test files, `ci.yml`'s static step and the records. PATCH
+2.3.3; no package function changes.
+
+**Finding (measured, matthiaspc, R2026a, speed tier of `main` 2.3.2):**
+`TestQcEquivalence/sameOutputs` failed 5 of 19 cases. The class was tagged
+`extended` for its speed tests (screenTwofold 399 s), so no run since 2.2.0
+had executed it. Field by field against the frozen port: events identical
+(rows, times, types); differing only `sigma`, `confidence` (detectJumps),
+`score`, `sigmaCorr` (detectImpulses, relative about 1e-2), the fields of
+N-009 and N-018 (2.2.0). Repaired as declared departures (`departure()` in
+the test).
+
+| test | tier before | tier now | representative |
+|---|---|---|---|
+| TestQcEquivalence sameOutputs (19), oneUlpIsDetected, everyUnitIsCovered | extended | fast (3 s) | — |
+| fitAlwaysStationary, wrappersMatchCore, bootstrapForecastNonSeasonal, highOrderStaysInRegion | extended | fast (1-3.4 s) | — |
+| TestReport exportWritesFiles, campaignIndex | extended | fast (7.9 s, 8.9 s) | — |
+| TestSigtoolsDemos launcherFindsEveryDemo | extended | fast | — |
+| tsmodelsTest missARMARecovery | — | fast, new (10.9 s) | twin of the legacy case |
+| TestDefectCatalogueRealData dc1-dc8, TestTemplatesRealData, TestIntegrationRealData classicDaysEndToEnd | realdata | realdata | their excerpt twins |
+| TestCrnVerification (3) | realdata | realdata | TestCrnApply equalsConv, unitGainAtF0 (not the time-tag chain) |
+| TestSigtoolsLegacy (30) | extended | extended | one class-based twin per case |
+| autoSelectsTrueOrder, higherOrderRecovery, arma21RecoveryMultiSeed, exactMLRecoversSeasonalAR | extended | extended | single-seed fits of the same estimators; the multi-seed bound only here |
+| parallelEqualsSerial, realDayAgainstItsg, demoRuns | extended / realdata | same | none: owner exceptions |
+
+**Check:** `tests/tools/checkTierRepresentatives.py` (static step of `ci.yml`):
+22 deep correctness tests found, 0 findings; its self-test fires on 6 injected
+defects; on the real tree a representative pointed at a realdata test fires.
+
+**Predicted:** unit 834 + 28 moved + 1 new = **863**, speed 81 - 28 = **53**,
+realdata **14** (suite selection on matthiaspc agrees: 863 / 14 / 53).
+
+**Measured:** static audit clean (182 files at 2.3.3), docs in sync.
+matthiaspc, unit tier without coverage: **863 + 0 + 0**, wall 162.6 s; the
+moved and new tests 38 s together. A8, run 48585509255 on 1409f81 (R2026a, coverage on): **863 + 0 + 0** as predicted; the representative check and its self-test ran in the static step.
+
+**Time (D-27: reported, not cut):** the last A8 pull-request job before this
+took 6:02 against the 5-minute aim. This PR's run took 6:00 in all, the unit
+suite 4:41 (3:41 before; the added tests take about 38 s on matthiaspc). The
+overrun is reported, not cut.
 
 ---
 

@@ -32,7 +32,7 @@ classdef (TestTags = {'extended', 'realdata'}) TestCrnVerification < matlab.unit
 %                      have their own tests.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Bar = 2e-3
@@ -41,16 +41,24 @@ classdef (TestTags = {'extended', 'realdata'}) TestCrnVerification < matlab.unit
 
     methods (Test, TestTags = {'reference'})
         function frequencyResponseC(testCase)
+            % Representative: TestCrnApply/equalsConv, TestCrnApply/unitGainAtF0,
+            %   TestCrnKernel (taps against the oracle). They cover the kernel and the
+            %   filtering, not the ACT1A-to-ACT1B time-tag chain (owner, 2026-12-10: deep).
             verifyWithinBar(testCase, "C");
         end
 
         function frequencyResponseD(testCase)
+            % Representative: TestCrnApply/equalsConv, TestCrnApply/unitGainAtF0,
+            %   TestCrnKernel (taps against the oracle). They cover the kernel and the
+            %   filtering, not the ACT1A-to-ACT1B time-tag chain (owner, 2026-12-10: deep).
             verifyWithinBar(testCase, "D");
         end
     end
 
     methods (Test, TestTags = {'robustness'})
         function wrongSpanRefuted(testCase)
+            % Representative: TestCrnApply/equalsConv (the filtering);
+            %   the refutation of the 70.7 s span needs the real day (owner, 2026-12-10: deep).
             for sat = ["C" "D"]
                 good = relative(testCase, sat, timeSeriesPreparation.crnKernel("ACC"));
                 wrong = relative(testCase, sat, timeSeriesPreparation.crnKernel("ACC", Tf = 70.7));

@@ -24,7 +24,7 @@ classdef TestReport < matlab.unittest.TestCase
 %                      report draws stored values (no pixel reference).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-09-26 23:15 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-09-26 23:15 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function figureHandles(testCase)
@@ -81,9 +81,10 @@ classdef TestReport < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'contract', 'extended'})
-        % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
-        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+    methods (Test, TestTags = {'contract'})
+        % Back in the fast tier at 2.3.3 (D-27): the only tests of the PNG and
+        % HTML export, so they protect a path no other fast test reaches. They
+        % moved out at 2.0.0 for their time (> 10 s on A8, CI run 46191856275).
         function exportWritesFiles(testCase)
             folder = tempFolder(testCase);
             res = fullRun(600);

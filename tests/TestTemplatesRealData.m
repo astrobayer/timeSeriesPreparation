@@ -17,10 +17,11 @@ classdef (TestTags = {'realdata'}) TestTemplatesRealData < matlab.unittest.TestC
 %                      in TestTemplates.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function realThrusterDay(testCase)
+            % Representative: TestTemplates/realThrusterDay
             [tt, ot, at] = readDay(testCase, "THR1B", "2020-01-04", "D");
             thr = timeSeriesPreparation.Arc(tt, ot, at);
             [t, obs, aux] = readDay(testCase, "ACT1B", "2020-01-04", "D");
