@@ -51,11 +51,12 @@ realdata **14** (suite selection on matthiaspc agrees: 863 / 14 / 53).
 
 **Measured:** static audit clean (182 files at 2.3.3), docs in sync.
 matthiaspc, unit tier without coverage: **863 + 0 + 0**, wall 162.6 s; the
-moved and new tests 38 s together. CI: this PR's run on A8.
+moved and new tests 38 s together. A8, run 48585509255 on 1409f81 (R2026a, coverage on): **863 + 0 + 0** as predicted; the representative check and its self-test ran in the static step.
 
 **Time (D-27: reported, not cut):** the last A8 pull-request job before this
-took 6:02 against the 5-minute aim; this PR adds about 38 s of tests on
-matthiaspc (more on A8 with coverage).
+took 6:02 against the 5-minute aim. This PR's run took 6:00 in all, the unit
+suite 4:41 (3:41 before; the added tests take about 38 s on matthiaspc). The
+overrun is reported, not cut.
 
 ---
 
