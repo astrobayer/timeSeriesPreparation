@@ -11,9 +11,9 @@ classdef TestRequirePackage < matlab.unittest.TestCase
 %
 %   COVERAGE
 %     contract    - present namespace passes; the identifier carries the
-%                   caller; the message for gracefoReading names the
-%                   repository and its setup (3.0.0: the setup no longer
-%                   adds a dependency to the path).
+%                   caller; the message names the repository to clone and
+%                   its setup (3.0.0: the setup no longer adds a
+%                   dependency to the path).
 %     robustness  - missing namespace and invalid caller are refused.
 %
 %   ---------------------------------------------------------------------
@@ -38,16 +38,15 @@ classdef TestRequirePackage < matlab.unittest.TestCase
                 "timeSeriesPreparation:qualFlagMask:depMissing");
         end
 
-        function missingReaderNamesItsSetup(testCase)
+        function missingPackageNamesItsSetup(testCase)
             % The instruction, not a path option: clone and run its setup.
-            testCase.assumeEmpty(meta.package.fromName('gracefoReading'), ...
-                "gracefoReading is on the path; its absence cannot be shown here.");
             try
-                timeSeriesPreparation.internal.requirePackage("gracefoReading", "x");
-                testCase.verifyFail("requirePackage passed without gracefoReading.");
+                timeSeriesPreparation.internal.requirePackage("noSuchNamespaceTsp", "x");
+                testCase.verifyFail("requirePackage passed for a namespace that cannot exist.");
             catch err
                 testCase.verifyEqual(string(err.identifier), "timeSeriesPreparation:x:depMissing");
-                testCase.verifySubstring(err.message, "setup_gracefoReading");
+                testCase.verifySubstring(err.message, ...
+                    "clone astrobayer/noSuchNamespaceTsp and run setup_noSuchNamespaceTsp there");
             end
         end
     end

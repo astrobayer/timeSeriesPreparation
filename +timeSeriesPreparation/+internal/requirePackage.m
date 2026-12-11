@@ -10,7 +10,10 @@ function requirePackage(name, caller)
 %     MATLAB. A function that needs it calls this first, so a missing reader
 %     fails by name at the point of use, not as "Unable to resolve the name"
 %     somewhere deeper. The layering test (tests/TestLayering.m) demands this
-%     call in every package file that references gracefoReading.
+%     call in every package file that references gracefoReading. The
+%     message says how to get it: every optional dependency is an astrobayer
+%     toolbox, cloned from astrobayer/<name> and set up with its own
+%     setup_<name> (3.0.0; this toolbox's setup adds none to the path).
 %
 %   INPUTS
 %     name    (1,1) string   -   Namespace that must resolve, for example
@@ -57,10 +60,7 @@ function requirePackage(name, caller)
     end
 
     if isempty(meta.package.fromName(char(name)))
-        hint = "with addpath";
-        if name == "gracefoReading"
-            hint = "clone astrobayer/gracefoReading and run setup_gracefoReading there";
-        end
+        hint = "clone astrobayer/" + name + " and run setup_" + name + " there";
         error("timeSeriesPreparation:" + caller + ":depMissing", ...
             "%s needs the optional dependency %s, which is not on the " + ...
             "MATLAB path. Add it (%s) and retry.", caller, name, hint);
