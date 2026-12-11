@@ -25,7 +25,7 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>timeSeriesPreparation.internal.requirePackage(name, caller)</code></pre>
 <h2>Description</h2>
-<p>gracefoReading is an optional dependency (CONCEPT 3.1): only the L1B-specific functions call it, and the sigtools half runs in base MATLAB. A function that needs it calls this first, so a missing reader fails by name at the point of use, not as &quot;Unable to resolve the name&quot; somewhere deeper. The layering test (tests/TestLayering.m) demands this call in every package file that references gracefoReading.</p>
+<p>gracefoReading is an optional dependency (CONCEPT 3.1): only the L1B-specific functions call it, and the sigtools half runs in base MATLAB. A function that needs it calls this first, so a missing reader fails by name at the point of use, not as &quot;Unable to resolve the name&quot; somewhere deeper. The layering test (tests/TestLayering.m) demands this call in every package file that references gracefoReading. The message says how to get it: every optional dependency is an astrobayer toolbox, cloned from astrobayer/&lt;name&gt; and set up with its own setup_&lt;name&gt; (3.0.0; this toolbox&#x27;s setup adds none to the path).</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
@@ -47,6 +47,6 @@ th { background: #f0f0f0; }
 <p>docs/CONCEPT.md section 3.1 (optional dependency, depMissing).</p>
 <h2>See also</h2>
 <p><code>meta.package.fromName</code></p>
-<p class="footer">timeSeriesPreparation v2.3.3 - generated from the help block of +timeSeriesPreparation/+internal/requirePackage.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/+internal/requirePackage.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -1,7 +1,9 @@
 % timeSeriesPreparation - physics-free preparation of GRACE and GRACE-FO time series
-% Version 2.3.3  2026-12-10
+% Version 3.0.0  2026-12-11
 %
 %   Design: docs/CONCEPT.md. Order of work: docs/GUIDE.md.
+%   Setup: setup_timeSeriesPreparation. Tests: runTest_timeSeriesPreparation(tier),
+%   tier "fast" or "deep". Data: docs/DATA_POOL.md.
 %
 %   Single point of access (L3)
 %     run        - The instrument stages on one arc or a campaign, each run
@@ -76,8 +78,8 @@
 %                                the stage cache.
 %     internal.dataCatalogue   - The products the realdata tests read from the
 %                                pool, and the owner documenting each.
-%     internal.dataPool        - The data pool root, resolved by the data
-%                                pool convention (docs/DATA_POOL.md 1).
+%     internal.dataPool        - The data pool root: the argument, else
+%                                DATAPOOL (docs/DATA_POOL.md 1).
 %     internal.dlyap           - Stationary covariance P = T P T' + Q, the one
 %                                Lyapunov solver of the toolbox.
 %     internal.fileSha256      - SHA-256 of a file's bytes, the integrity
@@ -101,10 +103,14 @@
 %     internal.provenance      - Metadata record of the qc units.
 %     internal.provJsonLd      - W3C PROV-O graph of an arc's provenance, as
 %                                JSON-LD.
+%     internal.requireAbsolutePath - Refuse a folder, or a file to write,
+%                                    not named by its absolute path.
 %     internal.requirePackage  - Refuse at the point of use when an optional
 %                                dependency is not on the path.
 %     internal.resampleOnto    - Interpolate a series onto new epochs, never
 %                                across a hole.
+%     internal.resolveFilePath - The file to read: absolute, or a bare name on
+%                                the MATLAB path.
 %     internal.resolveRenamedOption - Value of a renamed option, given its
 %                                    deprecated alias (spectral).
 %     internal.stageCache      - A stage's outputs from the cache, or computed

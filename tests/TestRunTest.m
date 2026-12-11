@@ -1,35 +1,39 @@
-classdef TestCiGate < matlab.unittest.TestCase
-%TESTCIGATE  The gate turns red on a failing test and on an empty suite.
+classdef TestRunTest < matlab.unittest.TestCase
+%TESTRUNTEST  The test entry point: tiers, pool, path, and red on a failing test or an empty suite.
 %
 %   DESCRIPTION
-%     timeSeriesPreparationCiGate is the check every merge depends on, so its
-%     two refusals are fault-injected like any other check: a planted failing
-%     test and a folder without tests must each raise the gate's identifier,
-%     and a planted passing test must not. The nested gate runs without
-%     coverage and without the search database, into a temporary folder.
+%     runTest_timeSeriesPreparation is the check every merge depends on, so
+%     its refusals are fault-injected like any other check: a planted
+%     failing test and a folder without tests must each raise its
+%     identifier, and a planted passing test must not. The nested runs go
+%     without coverage and without the search database, into temporary
+%     folders.
 %
 %   COVERAGE
 %     contract    - a passing planted suite passes and writes junit.xml;
-%                   Suite "unit", "speed", "realdata" and "all" each select
-%                   exactly their planted tests (a test tagged realdata and
-%                   extended is realdata); Suite "unit" runs with DATAPOOL
-%                   unset, "realdata" sees it, and it is as before once
-%                   the gate returns (2.0.1; DATAPOOL only since 2.0.2).
-%                   A base class without test methods and a function file
-%                   beside the tests are not reported as excluded (2.3.1).
+%                   the fast tier selects exactly the planted tests without
+%                   the tags speed, extended and realdata, the deep tier
+%                   every planted test (3.0.0); the fast tier runs with
+%                   DATAPOOL unset, the deep tier keeps it, and with
+%                   DataPool sees that folder, and DATAPOOL is as before
+%                   once the run returns; the MATLAB path is as before the
+%                   run; DataPool with the fast tier, and a relative
+%                   DataPool, TestsFolder or OutputDir, are refused before a
+%                   test runs. A base class without test methods and a
+%                   function file beside the tests are not reported as
+%                   excluded (2.3.1).
 %     robustness  - a failing planted test, an empty folder and a planted
 %                   test class with a syntax error (excluded by MATLAB,
 %                   2.2.1) are refused; with two excluded classes, one in a
 %                   subfolder, the message names both (2.3.1).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function passingSuitePasses(testCase)
             [tests, out] = plant(testCase, "TspGatePlantedPass", "verifyTrue(true)");
-            r = timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
-                Coverage = false, SearchDatabase = false);
+            r = runTest_timeSeriesPreparation("fast", TestsFolder = tests, OutputDir = out);
             testCase.verifyNumElements(r, 1);
             testCase.verifyTrue(all([r.Passed]));
             testCase.verifyTrue(isfile(fullfile(out, "junit.xml")));
@@ -47,13 +51,13 @@ classdef TestCiGate < matlab.unittest.TestCase
                         "end"], fullfile(tests, "TspGateBase.m"));
             writelines(["function y = tspGateHelper(x)"; "    y = x;"; "end"], ...
                 fullfile(tests, "tspGateHelper.m"));
-            r = timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
-                Coverage = false, SearchDatabase = false);
+            r = runTest_timeSeriesPreparation("fast", TestsFolder = tests, OutputDir = out);
             testCase.verifyEqual(string({r.Name}), "TspGatePlantedPass/planted");
         end
 
-        function suitesSelectTheirTiers(testCase)
-            % One planted test per tier: Suite picks exactly its own (2.0.0).
+        function tiersSelectTheirTests(testCase)
+            % One planted test per tag set: fast keeps the untagged-by-tier
+            % one, deep keeps every one (3.0.0).
             tests = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             out = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             tiers = ["Fast" "'contract'"; "Speed" "'speed'"; "Slow" "'reference','extended'"
@@ -61,43 +65,74 @@ classdef TestCiGate < matlab.unittest.TestCase
             for k = 1:size(tiers, 1)
                 writeClass(tests, "TspTier" + tiers(k, 1), tiers(k, 2), "verifyTrue(true)");
             end
-            want = struct("unit", "TspTierFast", "speed", ["TspTierSlow" "TspTierSpeed"], ...
-                "realdata", ["TspTierReal" "TspTierRealSlow"], "all", sort("TspTier" + tiers(:, 1))');
-            for suite = string(fieldnames(want))'
-                r = timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
-                    Coverage = false, SearchDatabase = false, Suite = suite);
-                testCase.verifyEqual(sort(extractBefore(string({r.Name}), "/")), want.(suite), suite);
+            want = struct("fast", "TspTierFast", "deep", sort("TspTier" + tiers(:, 1))');
+            for tier = ["fast" "deep"]
+                r = runTest_timeSeriesPreparation(tier, TestsFolder = tests, OutputDir = out);
+                testCase.verifyEqual(sort(extractBefore(string({r.Name}), "/")), want.(tier), tier);
             end
         end
 
-        function unitTierHidesThePoolVariable(testCase)
-            % A planted test records what it sees; the gate restores it.
+        function poolVariablePerTier(testCase)
+            % A planted test records what it sees; the run restores it.
             import matlab.unittest.fixtures.EnvironmentVariableFixture
             testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", "X:\env"));
             tests = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             out = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
+            pool = string(testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
             seen = string(fullfile(out, "seen.txt"));
-            record = "writelines(""|"" + string(getenv(""DATAPOOL"")), """ + seen + """)";
-            writeClass(tests, "TspPoolSeenFast", "'contract'", "assertTrue(true); " + record);
+            record = "writelines(""|"" + string(getenv(""DATAPOOL"")), """ + seen + ...
+                """, WriteMode = ""append"")";
             writeClass(tests, "TspPoolSeenReal", "'reference','realdata'", ...
                 "assertTrue(true); " + record);
-            want = struct("unit", "|", "realdata", "|X:\env");
-            for suite = ["unit" "realdata"]
-                timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
-                    Coverage = false, SearchDatabase = false, Suite = suite);
-                testCase.verifyEqual(readlines(seen, "EmptyLineRule", "skip"), ...
-                    want.(suite), suite);
-                testCase.verifyEqual(string(getenv("DATAPOOL")), "X:\env", "restored after " + suite);
-            end
+            writeClass(tests, "TspPoolSeenFast", "'contract'", "assertTrue(true); " + record);
+            runTest_timeSeriesPreparation("fast", TestsFolder = tests, OutputDir = out);
+            testCase.verifyEqual(readlines(seen, "EmptyLineRule", "skip"), "|", "fast");
+            delete(seen);
+            runTest_timeSeriesPreparation("deep", TestsFolder = tests, OutputDir = out);
+            testCase.verifyEqual(readlines(seen, "EmptyLineRule", "skip"), ["|X:\env"; "|X:\env"], "deep");
+            delete(seen);
+            runTest_timeSeriesPreparation("deep", TestsFolder = tests, OutputDir = out, DataPool = pool);
+            testCase.verifyEqual(readlines(seen, "EmptyLineRule", "skip"), ["|" + pool; "|" + pool], ...
+                "deep with DataPool");
+            testCase.verifyEqual(string(getenv("DATAPOOL")), "X:\env", "restored");
+        end
+
+        function pathIsRestored(testCase)
+            % The run puts the toolbox on the path and takes it off again:
+            % the path after it is the path before it.
+            [tests, out] = plant(testCase, "TspGatePlantedPass", "verifyTrue(true)");
+            before = path;
+            runTest_timeSeriesPreparation("fast", TestsFolder = tests, OutputDir = out);
+            testCase.verifyEqual(path, before);
+        end
+
+        function poolWithFastIsRefused(testCase)
+            [tests, out] = plant(testCase, "TspGatePlantedPass", "verifyTrue(true)");
+            testCase.verifyError(@() runTest_timeSeriesPreparation("fast", TestsFolder = tests, ...
+                OutputDir = out, DataPool = string(tempdir)), ...
+                "timeSeriesPreparation:runTest:poolWithFast");
+        end
+
+        function relativePathsAreRefused(testCase)
+            % 3.0.0, docs/DATA_POOL.md section 1: nothing is resolved
+            % against the current folder, and no test runs before.
+            [tests, out] = plant(testCase, "TspGatePlantedPass", "verifyTrue(true)");
+            id = "timeSeriesPreparation:path:notAbsolute";
+            testCase.verifyError(@() runTest_timeSeriesPreparation("deep", TestsFolder = tests, ...
+                OutputDir = out, DataPool = "pool"), id);
+            testCase.verifyError(@() runTest_timeSeriesPreparation("fast", TestsFolder = "tests", ...
+                OutputDir = out), id);
+            testCase.verifyError(@() runTest_timeSeriesPreparation("fast", TestsFolder = tests, ...
+                OutputDir = "artifacts"), id);
         end
     end
 
     methods (Test, TestTags = {'robustness'})
         function failingTestIsRefused(testCase)
             [tests, out] = plant(testCase, "TspGatePlantedFail", "verifyFail('planted')");
-            testCase.verifyError(@() timeSeriesPreparationCiGate(TestsFolder = tests, ...
-                OutputDir = out, Coverage = false, SearchDatabase = false), ...
-                "timeSeriesPreparation:timeSeriesPreparationCiGate:failed");
+            testCase.verifyError(@() runTest_timeSeriesPreparation("fast", TestsFolder = tests, ...
+                OutputDir = out), ...
+                "timeSeriesPreparation:runTest:failed");
         end
 
         function excludedClassIsRefused(testCase)
@@ -106,9 +141,9 @@ classdef TestCiGate < matlab.unittest.TestCase
             % the first alone (run 47436128938).
             [tests, out] = plant(testCase, "TspGatePlantedPass", "verifyTrue(true)");
             writeBroken(tests, "TspGatePlantedBroken");
-            testCase.verifyError(@() timeSeriesPreparationCiGate(TestsFolder = tests, ...
-                OutputDir = out, Coverage = false, SearchDatabase = false), ...
-                "timeSeriesPreparation:timeSeriesPreparationCiGate:excluded");
+            testCase.verifyError(@() runTest_timeSeriesPreparation("fast", TestsFolder = tests, ...
+                OutputDir = out), ...
+                "timeSeriesPreparation:runTest:excluded");
         end
 
         function everyExcludedClassIsNamed(testCase)
@@ -120,12 +155,11 @@ classdef TestCiGate < matlab.unittest.TestCase
             mkdir(fullfile(tests, "sub"));
             writeBroken(fullfile(tests, "sub"), "TspGateBrokenB");
             try
-                timeSeriesPreparationCiGate(TestsFolder = tests, OutputDir = out, ...
-                    Coverage = false, SearchDatabase = false);
+                runTest_timeSeriesPreparation("fast", TestsFolder = tests, OutputDir = out);
                 testCase.verifyFail("The gate passed with two excluded classes.");
             catch err
                 testCase.verifyEqual(string(err.identifier), ...
-                    "timeSeriesPreparation:timeSeriesPreparationCiGate:excluded");
+                    "timeSeriesPreparation:runTest:excluded");
                 testCase.verifySubstring(err.message, "TspGateBrokenA.m");
                 testCase.verifySubstring(err.message, "TspGateBrokenB.m");
                 testCase.verifySubstring(err.message, "excluded 2 test file(s)");
@@ -136,9 +170,9 @@ classdef TestCiGate < matlab.unittest.TestCase
             fx = matlab.unittest.fixtures.TemporaryFolderFixture;
             tests = testCase.applyFixture(fx).Folder;
             out = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
-            testCase.verifyError(@() timeSeriesPreparationCiGate(TestsFolder = tests, ...
-                OutputDir = out, Coverage = false, SearchDatabase = false), ...
-                "timeSeriesPreparation:timeSeriesPreparationCiGate:empty");
+            testCase.verifyError(@() runTest_timeSeriesPreparation("fast", TestsFolder = tests, ...
+                OutputDir = out), ...
+                "timeSeriesPreparation:runTest:empty");
         end
     end
 end

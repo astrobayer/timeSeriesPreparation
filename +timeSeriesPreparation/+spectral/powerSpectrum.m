@@ -204,7 +204,7 @@ function spec = powerSpectrum(tOrFs, x, options)
 %   See also timeSeriesPreparation.spectral.plotPowerSpectrum, timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.spec2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tOrFs

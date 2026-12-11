@@ -4,7 +4,7 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %   DESCRIPTION
 %     The full-day integration tests (2.0.0: moved here from
 %     TestIntegration unchanged), tag realdata, started by hand
-%     (timeSeriesPreparationCiGate(Suite = "realdata")). Each is
+%     (runTest_timeSeriesPreparation("deep")). Each is
 %     incomplete without a pool, its files or gracefoReading.
 %
 %     Real day: ACT1B GRACE-C of 2020-01-02 (DATAPOOL, RL04, a member of the
@@ -53,7 +53,7 @@ classdef (TestTags = {'realdata'}) TestIntegrationRealData < matlab.unittest.Tes
 %                      stage's tests the rest.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         V4Corr  = [0.95 0.95 0.93]      % thresholds; measured 0.984 / 0.973 / 0.955

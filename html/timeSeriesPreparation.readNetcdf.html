@@ -29,7 +29,7 @@ th { background: #f0f0f0; }
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>file</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- A NetCDF file written by exportNetcdf.</td></tr>
+<tr><td><code>file</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- A NetCDF file written by exportNetcdf, by its absolute path or as a bare file name which() finds on the MATLAB path (3.0.0).</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -42,6 +42,7 @@ th { background: #f0f0f0; }
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:readNetcdf:fileNotFound</code></td><td>Input</td><td>file does not exist.</td></tr>
+<tr><td><code>timeSeriesPreparation:path:notAbsolute</code></td><td>Input</td><td>file is neither an absolute path nor a bare file name which() finds on the MATLAB path (3.0.0; raised by internal.resolveFilePath).</td></tr>
 <tr><td><code>timeSeriesPreparation:readNetcdf:schemaVersion</code></td><td>Input</td><td>the file&#x27;s schema_version is not &quot;1&quot;, or it has none (not written by exportNetcdf).</td></tr>
 </table>
 <h2>Example</h2>
@@ -58,6 +59,6 @@ delete(f, info.prov);</code></pre>
 <p>docs/CONCEPT.md 5.2; HANDOVER X-18; CF Conventions 1.12 section 3.5 (flags).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.exportNetcdf</code>, <code>timeSeriesPreparation.gpsnsToUtc</code>, <code>timeSeriesPreparation.qc.eventTable</code></p>
-<p class="footer">timeSeriesPreparation v2.3.3 - generated from the help block of +timeSeriesPreparation/readNetcdf.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/readNetcdf.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -3,6 +3,51 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 3.0.0 — 2026-12-11
+
+MAJOR: one setup and one test entry point, named after the repository; nothing
+looks a data folder up; paths are absolute (ci-admin CI_GUIDE D-28 and
+`docs/SETUP_TEST_DATA.md`, the owner's rules for every astrobayer toolbox,
+2026-12-11). No numerical result changes. Migration table: `docs/DATA_POOL.md` 6.1.
+
+Breaking:
+
+- **`setupTimeSeriesPreparation` is `setup_timeSeriesPreparation`**, no alias. It
+  saves the path (`Save = false` for CI and tests), reports the optional
+  gracefoReading with the repository and setup to use, and prints for every product
+  the realdata tests read the owner, the files as downloaded and the folder they go
+  to. `DataPool` is inspected only (absolute, existing; never created, never saved);
+  without it nothing is looked up, `DATAPOOL` included. `GracefoReading` is removed
+  (`setup:removedOption`): a setup sets up no dependency. The preference
+  `astrobayer/dataPool` is no longer written.
+- **`timeSeriesPreparationCiGate` is `runTest_timeSeriesPreparation(tier)`**, tiers
+  `"fast"` (the pull-request tier, `Suite = "unit"` before) and `"deep"` (every test;
+  `"realdata"`, `"speed"` and `"all"` before). `DataPool` hands the deep tier its
+  folder as `DATAPOOL`; the fast tier unsets it. The path and `DATAPOOL` are put back
+  after the run. Coverage and the search database are off by default (CI turns them
+  on); `Exit = true` ends a batch MATLAB with 0 or 1.
+- **Identifiers** `timeSeriesPreparation:setupTimeSeriesPreparation:*` are
+  `timeSeriesPreparation:setup:*`, `:timeSeriesPreparationCiGate:*` are
+  `timeSeriesPreparation:runTest:*`; `setupTimeSeriesPreparation:noGracefoReading` is
+  gone with its option.
+- **`internal.dataPool`** reads the argument, else `DATAPOOL`; the preference and the
+  option `Preference` are gone; a relative root is `path:notAbsolute`, a missing one
+  `dataPool:noSuchFolder`.
+- **Paths are absolute** (`timeSeriesPreparation:path:notAbsolute`): `exportNetcdf`'s
+  file, `report`'s `ExportTo`, `cfg.run.outDir` and `cfg.run.cacheDir`. `readNetcdf`
+  takes an absolute path or a bare file name that `which` finds on the MATLAB path
+  (the owner's amendment of the same day); `./x.nc` is refused.
+
+Added: `internal.requireAbsolutePath` and `internal.resolveFilePath`, the one place
+each rule is decided. `docs/DATA_POOL.md` sections 1-5 are the common text of every
+astrobayer toolbox again, section 6 says how they read here.
+
+Tests: `TestCiGate` is `TestRunTest` (+3: path restored, DataPool with fast refused,
+relative paths refused; the DATAPOOL test covers fast, deep and deep with DataPool);
+`TestSetup` +3 (DataPool inspected not stored, an omitted pool looks nothing up, a
+bad DataPool refused before saving); `TestDataPool` rewritten (+2: relative and
+missing root); `TestHelpExamples` +2 (the two helpers). Fast tier 863 -> 873.
+
 ## 2.3.3 — 2026-12-10
 
 PATCH, tests and CI only: the tiers follow what a test protects, not its

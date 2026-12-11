@@ -9,7 +9,7 @@ function c = dataCatalogue()
 %     PLAN_USER_DATA_LEAN_CI D3, 2026-11-29). It owns no product, so it
 %     names no download: each row points to the owner's docs/DATA_POOL.md
 %     section 6, which says where to download the product and which files
-%     to take. setupTimeSeriesPreparation prints it with [ok] or [missing]
+%     to take. setup_timeSeriesPreparation prints it with [ok] or [missing]
 %     per product; docs/DATA_POOL.md section 6 of this repository is the
 %     same table, and tests/TestPoolReport.m keeps the two in step. The
 %     folders are those of the upstream servers and hold the files as
@@ -54,10 +54,10 @@ function c = dataCatalogue()
 %     docs/DATA_POOL.md sections 2, 3, 4 and 6; toolboxInstaller
 %     PLAN_USER_DATA_LEAN_CI.md, D3.
 %
-%   See also setupTimeSeriesPreparation, timeSeriesPreparation.internal.dataPool.
+%   See also setup_timeSeriesPreparation, timeSeriesPreparation.internal.dataPool.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     rows = [
         "GRACE-FO Level-1B RL04, daily archives", "GRACEFO/L1B/RL04/<yyyy>/", ...

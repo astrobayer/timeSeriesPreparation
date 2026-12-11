@@ -37,10 +37,10 @@ function v = toolboxVersion()
 %   REFERENCES
 %     docs/GUIDE.md section 3 (one version source).
 %
-%   See also setupTimeSeriesPreparation, timeSeriesPreparation.Arc.
+%   See also setup_timeSeriesPreparation, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-09-22 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-09-22 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "Contents.m");
     tok = regexp(fileread(file), "% Version (\d+\.\d+\.\d+)", "tokens", "once");

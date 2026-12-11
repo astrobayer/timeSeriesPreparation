@@ -4,15 +4,15 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %   DESCRIPTION
 %     CONCEPT 9 names seven test categories: contract, reference, precision,
 %     speed, robustness, vectorisation, metamorphic. They are the only tags
-%     allowed, so the gate's per-tag counts (timeSeriesPreparationCiGate) mean
+%     allowed, so the per-tag counts of runTest_timeSeriesPreparation mean
 %     what the concept says. A test without a tag is invisible to every
 %     category count; a misspelt tag ("vectorization") is a category nobody
 %     counts. Both are findings. Two SCOPE tags may stand beside the
 %     categories, never alone: 'extended' marks a test the pull-request
 %     gate does not run (one-time verifications and slow studies; it runs
-%     with the speed tier, timeSeriesPreparationCiGate Suite = "speed");
+%     in the deep tier, runTest_timeSeriesPreparation("deep"), 3.0.0);
 %     'realdata' marks a test that reads the full data in the user's pool
-%     (Suite = "realdata", 2.0.0). A test tagged with scope tags alone is a
+%     (deep tier too). A test tagged with scope tags alone is a
 %     finding too.
 %     The check is fault-injected: planted classes
 %     in a temporary folder must fire it, a healthy one must not.
@@ -31,7 +31,7 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %                   silent; an untagged test in an exempt folder stays silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Allowed = ["contract" "reference" "precision" "speed" ...

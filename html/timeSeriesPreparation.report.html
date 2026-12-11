@@ -39,7 +39,7 @@ out = timeSeriesPreparation.report(campaignRes, ExportTo = folder)</code></pre>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>Visible</code></td><td>1,1</td><td><code>string</code></td><td>&quot;on&quot;</td><td>&quot;on&quot; or &quot;off&quot;, the figures&#x27; visibility.</td></tr>
-<tr><td><code>ExportTo</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Folder for the PNGs and the HTML page; &quot;&quot; writes nothing (a single run only).</td></tr>
+<tr><td><code>ExportTo</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Absolute path of the folder for the PNGs and the HTML page (3.0.0); &quot;&quot; writes nothing (a single run only).</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
@@ -53,6 +53,7 @@ out = timeSeriesPreparation.report(campaignRes, ExportTo = folder)</code></pre>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
 <tr><td><code>timeSeriesPreparation:report:inputResult</code></td><td>Input</td><td>res is neither a run result nor a campaign result.</td></tr>
 <tr><td><code>timeSeriesPreparation:report:exportToRequired</code></td><td>Input</td><td>a campaign result without ExportTo.</td></tr>
+<tr><td><code>timeSeriesPreparation:path:notAbsolute</code></td><td>Input</td><td>ExportTo is set and not an absolute path (3.0.0; raised by internal.requireAbsolutePath).</td></tr>
 </table>
 <h2>Example</h2>
 <p>Report a ten-minute three-axis run without showing the figures.</p>
@@ -70,6 +71,6 @@ close([out.figures.series out.figures.events out.figures.noise out.figures.align
 <p>docs/CONCEPT.md 10.1 (X-11), docs/inputs/HANDOVER_AccelCal_v3.md WP-20; HANDOVER X-11.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.run</code>, <code>timeSeriesPreparation.gpsnsToUtc</code>, <code>timeSeriesPreparation.spectral.powerSpectrum</code>, <code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.noiseReference</code></p>
-<p class="footer">timeSeriesPreparation v2.3.3 - generated from the help block of +timeSeriesPreparation/report.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/report.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

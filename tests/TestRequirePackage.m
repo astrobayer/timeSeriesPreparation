@@ -11,11 +11,13 @@ classdef TestRequirePackage < matlab.unittest.TestCase
 %
 %   COVERAGE
 %     contract    - present namespace passes; the identifier carries the
-%                   caller; setup refuses a folder without +gracefoReading.
+%                   caller; the message names the repository to clone and
+%                   its setup (3.0.0: the setup no longer adds a
+%                   dependency to the path).
 %     robustness  - missing namespace and invalid caller are refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-09-22 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function presentNamespacePasses(testCase)
@@ -36,11 +38,16 @@ classdef TestRequirePackage < matlab.unittest.TestCase
                 "timeSeriesPreparation:qualFlagMask:depMissing");
         end
 
-        function setupRefusesFolderWithoutReader(testCase)
-            folder = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
-            testCase.verifyError(@() ...
-                setupTimeSeriesPreparation(GracefoReading = folder, Verbose = false), ...
-                "timeSeriesPreparation:setupTimeSeriesPreparation:noGracefoReading");
+        function missingPackageNamesItsSetup(testCase)
+            % The instruction, not a path option: clone and run its setup.
+            try
+                timeSeriesPreparation.internal.requirePackage("noSuchNamespaceTsp", "x");
+                testCase.verifyFail("requirePackage passed for a namespace that cannot exist.");
+            catch err
+                testCase.verifyEqual(string(err.identifier), "timeSeriesPreparation:x:depMissing");
+                testCase.verifySubstring(err.message, ...
+                    "clone astrobayer/noSuchNamespaceTsp and run setup_noSuchNamespaceTsp there");
+            end
         end
     end
 

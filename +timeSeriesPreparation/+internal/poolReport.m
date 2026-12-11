@@ -5,7 +5,7 @@ function [reportText, rows] = poolReport(pool)
 %     [reportText, rows] = timeSeriesPreparation.internal.poolReport(pool)
 %
 %   DESCRIPTION
-%     The data block of setupTimeSeriesPreparation (docs/DATA_POOL.md
+%     The data block of setup_timeSeriesPreparation (docs/DATA_POOL.md
 %     section 5, step 3; plan PLAN_USER_DATA_LEAN_CI section 4, item 3).
 %     For every row of timeSeriesPreparation.internal.dataCatalogue it
 %     decides present (the product's fixed folder below POOL holds at
@@ -16,12 +16,13 @@ function [reportText, rows] = poolReport(pool)
 %     it, the folder below the pool where it goes and the file names as
 %     downloaded (kept as they are, archives not unpacked); every entry
 %     ends with the realdata tests that read it. With
-%     POOL "" the header says how to set DATAPOOL, the folders start with
-%     <pool>, and every product is missing. It reads folders only: nothing
+%     POOL "" (no folder given; 3.0.0: nothing is looked up) the header says
+%     how to have a folder inspected, the folders start with <pool>, and
+%     every product is reported as missing with where it goes. It reads folders only: nothing
 %     is downloaded, created or moved.
 %
 %   INPUTS
-%     pool  (1,1) string   -   The pool root, or "" when none is set.
+%     pool  (1,1) string   -   The pool root, or "" when none is given.
 %
 %   OUTPUTS
 %     reportText  (1,1) string   -   The message, lines ended by
@@ -47,10 +48,10 @@ function [reportText, rows] = poolReport(pool)
 %   REFERENCES
 %     docs/DATA_POOL.md sections 2, 5 and 6.
 %
-%   See also setupTimeSeriesPreparation, timeSeriesPreparation.internal.dataCatalogue.
+%   See also setup_timeSeriesPreparation, timeSeriesPreparation.internal.dataCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         pool (1,1) string
@@ -58,7 +59,8 @@ function [reportText, rows] = poolReport(pool)
 
     rows = timeSeriesPreparation.internal.dataCatalogue();
     if pool == ""
-        reportText = "Data (no pool set: setx DATAPOOL <folder>, or DataPool = <folder>)" + newline;
+        reportText = "Data (no folder inspected: give setup_timeSeriesPreparation(DataPool = <absolute folder>)" + ...
+            " to see what is there)" + newline;
         root = "<pool>";
     else
         reportText = "Data (pool " + pool + ")" + newline;

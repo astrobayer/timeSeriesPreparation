@@ -25,7 +25,7 @@ th { background: #f0f0f0; }
 <h2>Syntax</h2>
 <pre><code>c = timeSeriesPreparation.internal.dataCatalogue()</code></pre>
 <h2>Description</h2>
-<p>The one catalogue of the data this toolbox reads (plan PLAN_USER_DATA_LEAN_CI D3, 2026-11-29). It owns no product, so it names no download: each row points to the owner&#x27;s docs/DATA_POOL.md section 6, which says where to download the product and which files to take. setupTimeSeriesPreparation prints it with [ok] or [missing] per product; docs/DATA_POOL.md section 6 of this repository is the same table, and tests/TestPoolReport.m keeps the two in step. The folders are those of the upstream servers and hold the files as downloaded (docs/DATA_POOL.md section 2, revision of 2026-12-01): the Level-1A/1B days are the daily archives in year folders, never unpacked day folders. Only the realdata tests (tag &#x27;realdata&#x27;, started by hand) read these folders, through tests/poolDayFile.m and gracefoReading.poolFiles; no function of the toolbox needs them.</p>
+<p>The one catalogue of the data this toolbox reads (plan PLAN_USER_DATA_LEAN_CI D3, 2026-11-29). It owns no product, so it names no download: each row points to the owner&#x27;s docs/DATA_POOL.md section 6, which says where to download the product and which files to take. setup_timeSeriesPreparation prints it with [ok] or [missing] per product; docs/DATA_POOL.md section 6 of this repository is the same table, and tests/TestPoolReport.m keeps the two in step. The folders are those of the upstream servers and hold the files as downloaded (docs/DATA_POOL.md section 2, revision of 2026-12-01): the Level-1A/1B days are the daily archives in year folders, never unpacked day folders. Only the realdata tests (tag &#x27;realdata&#x27;, started by hand) read these folders, through tests/poolDayFile.m and gracefoReading.poolFiles; no function of the toolbox needs them.</p>
 <h2>Inputs</h2>
 <p>(none)</p>
 <h2>Outputs</h2>
@@ -45,7 +45,7 @@ disp([c.folder]&#x27;)</code></pre>
 <h2>References</h2>
 <p>docs/DATA_POOL.md sections 2, 3, 4 and 6; toolboxInstaller PLAN_USER_DATA_LEAN_CI.md, D3.</p>
 <h2>See also</h2>
-<p><code>setupTimeSeriesPreparation</code>, <code>timeSeriesPreparation.internal.dataPool</code></p>
-<p class="footer">timeSeriesPreparation v2.3.3 - generated from the help block of +timeSeriesPreparation/+internal/dataCatalogue.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>setup_timeSeriesPreparation</code>, <code>timeSeriesPreparation.internal.dataPool</code></p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/+internal/dataCatalogue.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -8,8 +8,8 @@
     "+timeSeriesPreparation",
     "tests",
     "demos",
-    "setupTimeSeriesPreparation.m",
-    "timeSeriesPreparationCiGate.m"
+    "setup_timeSeriesPreparation.m",
+    "runTest_timeSeriesPreparation.m"
   ],
   "identifierPrefix": "timeSeriesPreparation",
   "catalogue": "docs/errorIdentifiers.md",
@@ -55,8 +55,8 @@
       "match": [
         "+timeSeriesPreparation/*.m",
         "+timeSeriesPreparation/+internal/*.m",
-        "setupTimeSeriesPreparation.m",
-        "timeSeriesPreparationCiGate.m",
+        "setup_timeSeriesPreparation.m",
+        "runTest_timeSeriesPreparation.m",
         "+timeSeriesPreparation/+spectral/*.m",
         "+timeSeriesPreparation/+tsmodels/*.m",
         "+timeSeriesPreparation/+qc/*.m"

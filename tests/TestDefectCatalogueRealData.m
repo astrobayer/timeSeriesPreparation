@@ -4,8 +4,8 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %   DESCRIPTION
 %     The full-day twin of TestDefectCatalogue (2.0.0): the same eight
 %     reference tests, unchanged, on the days in the data pool, tag
-%     realdata, started by hand (timeSeriesPreparationCiGate(Suite =
-%     "realdata")); the synthetic classes are in TestDefectCatalogue only.
+%     realdata, started by hand (runTest_timeSeriesPreparation(
+%     "deep")); the synthetic classes are in TestDefectCatalogue only.
 %     HANDOVER X-05 PR-A records the catalogue: file, epoch range and
 %     expected verdict per class, found by the scans of 2020-01 and
 %     2020-07 (throwaway PRs #49, #50). Each reference test reads its day
@@ -40,7 +40,7 @@ classdef (TestTags = {'realdata'}) TestDefectCatalogueRealData < matlab.unittest
 %     robustness  - in TestDefectCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function dc1SafeMode(testCase)

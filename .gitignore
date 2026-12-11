@@ -1,4 +1,4 @@
-# Written by the gate (timeSeriesPreparationCiGate): reports and the help
+# Written by runTest_timeSeriesPreparation: reports and the help
 # search database, rebuilt on every run and never committed.
 artifacts/
 html/helpsearch-v*/

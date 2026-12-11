@@ -1,30 +1,31 @@
 classdef TestDataPool < matlab.unittest.TestCase
-%TESTDATAPOOL  timeSeriesPreparation.internal.dataPool resolves the pool in the convention's order.
+%TESTDATAPOOL  timeSeriesPreparation.internal.dataPool: the argument, else DATAPOOL, nothing else.
 %
 %   DESCRIPTION
-%     The data pool convention (docs/DATA_POOL.md section 1, owner
-%     2026-11-28) orders the settings: the DataPool argument, the
-%     environment variable DATAPOOL, the preference astrobayer/dataPool;
-%     with none, an error with an identifier. READING_DATA_POOL, read for
-%     one release with a warning until 2.0.1, is no longer read (2.0.2). Each test sets the environment
-%     with EnvironmentVariableFixture. The preference is never written
-%     (2.0.1, plan section 4.9: tests never write matlabprefs.mat): the
-%     tests of the order pass its value through the option Preference, and
-%     one test reads the user's real preference without changing it. The
-%     class checks at teardown that matlabprefs.mat is unchanged.
+%     docs/DATA_POOL.md section 1 as of 3.0.0: the DataPool argument
+%     decides, else the environment variable DATAPOOL; with neither, an
+%     error with an identifier. The preference astrobayer/dataPool is
+%     neither read nor written, READING_DATA_POOL is not read, and the root
+%     must be an absolute path to an existing folder. Each test sets the
+%     environment with EnvironmentVariableFixture; the class checks at
+%     teardown that matlabprefs.mat is unchanged. A source check holds that
+%     no other package file reads the environment or a preference.
 %
 %   COVERAGE
-%     contract    - each setting decides when every one before it is unset,
-%                   and source names it; a setting before it wins; without
-%                   Preference the user's real preference is what is read.
-%     robustness  - READING_DATA_POOL alone is not read: the error
-%                   timeSeriesPreparation:dataPool:notSet, as with no
-%                   setting at all.
+%     contract    - the argument wins over DATAPOOL; DATAPOOL decides
+%                   without it, and source names the winner; the user's
+%                   real preference is not read; dataPool is the only
+%                   package file that reads the environment, and no package
+%                   file reads or writes a preference.
+%     robustness  - READING_DATA_POOL alone, and no setting at all, are
+%                   timeSeriesPreparation:dataPool:notSet; a relative root
+%                   is timeSeriesPreparation:path:notAbsolute and a missing
+%                   one timeSeriesPreparation:dataPool:noSuchFolder.
 %     reference, precision, metamorphic, vectorisation, speed - exempt:
 %                   the function computes no number.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-11-30 22:40 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     properties (Access = private)
         Prefs   % dir() of matlabprefs.mat before the class, [] if absent
@@ -58,62 +59,81 @@ classdef TestDataPool < matlab.unittest.TestCase
     end
 
     methods (Test, TestTags = {'contract'})
-        function argumentWinsOverEverySetting(testCase)
-            setEveryVariable(testCase);
-            [pool, source] = timeSeriesPreparation.internal.dataPool( ...
-                DataPool = "X:\arg", Preference = "X:\pref");
-            testCase.verifyEqual([pool source], ["X:\arg" "argument"]);
-        end
-
-        function environmentWinsOverPreference(testCase)
-            setEveryVariable(testCase);
-            [pool, source] = timeSeriesPreparation.internal.dataPool(Preference = "X:\pref");
-            testCase.verifyEqual([pool source], ["X:\env" "DATAPOOL"]);
-        end
-
-        function preferenceWinsWithOldVariableSet(testCase)
+        function argumentWinsOverTheVariable(testCase)
             import matlab.unittest.fixtures.EnvironmentVariableFixture
-            setEveryVariable(testCase);
-            testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", ""));
-            [pool, source] = testCase.verifyWarningFree( ...
-                @() timeSeriesPreparation.internal.dataPool(Preference = "X:\pref"));
-            testCase.verifyEqual([pool source], ["X:\pref" "preference"]);
+            [a, b] = twoFolders(testCase);
+            testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", b));
+            [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = a);
+            testCase.verifyEqual([pool source], [a "argument"]);
         end
 
-        function realPreferenceIsReadWithoutStandIn(testCase)
-            % Read only: whatever the user's preference holds is the answer.
-            real = "";
-            if ispref("astrobayer", "dataPool")
-                real = string(getpref("astrobayer", "dataPool"));
+        function variableDecidesWithoutArgument(testCase)
+            import matlab.unittest.fixtures.EnvironmentVariableFixture
+            [~, b] = twoFolders(testCase);
+            testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", b));
+            [pool, source] = timeSeriesPreparation.internal.dataPool();
+            testCase.verifyEqual([pool source], [b "DATAPOOL"]);
+        end
+
+        function preferenceIsNotRead(testCase)
+            % Whatever the user's preference holds, it is not the answer.
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(), ...
+                "timeSeriesPreparation:dataPool:notSet");
+        end
+
+        function onlyReaderOfTheEnvironment(testCase)
+            % 3.0.0: one package file reads DATAPOOL; none reads or writes a
+            % preference.
+            root = fileparts(fileparts(mfilename("fullpath")));
+            files = dir(fullfile(root, "+timeSeriesPreparation", "**", "*.m"));
+            readers = strings(1, 0);
+            prefs = strings(1, 0);
+            for k = 1:numel(files)
+                code = string(splitlines(fileread(fullfile(files(k).folder, files(k).name))));
+                code = code(~startsWith(strtrim(code), "%"));
+                if any(contains(code, "getenv("))
+                    readers(end+1) = files(k).name; %#ok<AGROW>
+                end
+                if any(contains(code, ["getpref(" "setpref(" "ispref(" "addpref("]))
+                    prefs(end+1) = files(k).name; %#ok<AGROW>
+                end
             end
-            if strlength(real) > 0
-                [pool, source] = timeSeriesPreparation.internal.dataPool();
-                testCase.verifyEqual([pool source], [real "preference"]);
-            else
-                testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(), ...
-                    "timeSeriesPreparation:dataPool:notSet");
-            end
+            testCase.verifyEqual(readers, "dataPool.m");
+            testCase.verifyEmpty(prefs);
         end
     end
 
     methods (Test, TestTags = {'robustness'})
         function oldVariableIsNotRead(testCase)
             import matlab.unittest.fixtures.EnvironmentVariableFixture
-            testCase.applyFixture(EnvironmentVariableFixture("READING_DATA_POOL", "X:\old"));
-            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(Preference = ""), ...
+            testCase.applyFixture(EnvironmentVariableFixture("READING_DATA_POOL", string(tempdir)));
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(), ...
                 "timeSeriesPreparation:dataPool:notSet");
         end
 
         function nothingSetIsAnError(testCase)
-            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(Preference = ""), ...
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(), ...
                 "timeSeriesPreparation:dataPool:notSet");
+        end
+
+        function relativeRootIsRefused(testCase)
+            import matlab.unittest.fixtures.EnvironmentVariableFixture
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(DataPool = "pool"), ...
+                "timeSeriesPreparation:path:notAbsolute");
+            testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", "pool"));
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool(), ...
+                "timeSeriesPreparation:path:notAbsolute");
+        end
+
+        function missingRootIsRefused(testCase)
+            testCase.verifyError(@() timeSeriesPreparation.internal.dataPool( ...
+                DataPool = string(tempname)), "timeSeriesPreparation:dataPool:noSuchFolder");
         end
     end
 end
 
-function setEveryVariable(testCase)
-% Both variables, each with its own value, so the winner is visible.
-    import matlab.unittest.fixtures.EnvironmentVariableFixture
-    testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", "X:\env"));
-    testCase.applyFixture(EnvironmentVariableFixture("READING_DATA_POOL", "X:\old"));
+function [a, b] = twoFolders(testCase)
+% Two existing, distinct temporary folders.
+    a = string(testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
+    b = string(testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
 end

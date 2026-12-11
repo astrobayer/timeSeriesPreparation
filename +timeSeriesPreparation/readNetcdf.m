@@ -17,7 +17,9 @@ function d = readNetcdf(file)
 %     metadata, which the file keeps only as attributes.
 %
 %   INPUTS
-%     file  (1,1) string   -   A NetCDF file written by exportNetcdf.
+%     file  (1,1) string   -   A NetCDF file written by exportNetcdf, by
+%                              its absolute path or as a bare file name
+%                              which() finds on the MATLAB path (3.0.0).
 %
 %   OUTPUTS
 %     d  (1,1) struct   -   Fields: t (K,1) int64 GPS ns; obs (K,M)
@@ -39,6 +41,9 @@ function d = readNetcdf(file)
 %     Input:
 %       timeSeriesPreparation:readNetcdf:fileNotFound - file does not
 %           exist.
+%       timeSeriesPreparation:path:notAbsolute - file is neither an
+%           absolute path nor a bare file name which() finds on the MATLAB
+%           path (3.0.0; raised by internal.resolveFilePath).
 %       timeSeriesPreparation:readNetcdf:schemaVersion - the file's
 %           schema_version is not "1", or it has none (not written by
 %           exportNetcdf).
@@ -62,11 +67,12 @@ function d = readNetcdf(file)
 %   See also timeSeriesPreparation.exportNetcdf, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.qc.eventTable.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
     end
+    file = timeSeriesPreparation.internal.resolveFilePath(file, "file");
     if ~isfile(file)
         error("timeSeriesPreparation:readNetcdf:fileNotFound", ...
             "%s does not exist -> check the path", file);

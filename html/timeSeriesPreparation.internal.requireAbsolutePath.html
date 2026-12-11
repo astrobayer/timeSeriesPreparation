@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.requireAbsolutePath</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.requireAbsolutePath</h1>
+<p>Refuse a folder, or a file to write, that is not named by its absolute path.</p>
+<h2>Syntax</h2>
+<pre><code>timeSeriesPreparation.internal.requireAbsolutePath(p, what)</code></pre>
+<h2>Description</h2>
+<p>Rule 4 of docs/DATA_POOL.md section 1 for FOLDERS and for files a function WRITES (3.0.0): the path must be absolute, so that what is read or written never depends on the current folder. Absolute is a drive root (&quot;E:\x&quot;, &quot;e:/x&quot;), a UNC share (&quot;\\server\share&quot;) or the root (&quot;/data&quot;). Everything else - &quot;x&quot;, &quot;data/x&quot;, &quot;.\x&quot;, &quot;E:x&quot; (that drive&#x27;s current folder), &quot;~/x&quot; (not expanded by MATLAB on Windows) and &quot;&quot; - is refused. A file a function READS may also be a bare name on the MATLAB path: see internal.resolveFilePath. Judged by form; nothing is looked up on disk.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>p</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The path to judge.</td></tr>
+<tr><td><code>what</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The caller&#x27;s name for it, for the message (e.g. &quot;DataPool&quot;, &quot;ExportTo&quot;).</td></tr>
+</table>
+<h2>Outputs</h2>
+<p>(none)</p>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function computes no number.</p>
+<h2>Errors</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:path:notAbsolute</code></td><td>Path</td><td>p is not an absolute path.</td></tr>
+</table>
+<h2>Example</h2>
+<p>An absolute folder passes silently.</p>
+<pre><code>timeSeriesPreparation.internal.requireAbsolutePath(string(tempdir), &quot;DataPool&quot;);</code></pre>
+<h2>Limitations</h2>
+<p>Both separators count on every platform, so a Windows path is judged the same on Linux; whether the path exists is the caller&#x27;s question.</p>
+<h2>References</h2>
+<p>docs/DATA_POOL.md section 1 (the convention of every astrobayer toolbox, the owner&#x27;s ruling of 2026-12-11).</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.internal.resolveFilePath</code>, <code>timeSeriesPreparation.internal.dataPool</code></p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/+internal/requireAbsolutePath.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

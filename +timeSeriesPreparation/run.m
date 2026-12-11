@@ -239,6 +239,9 @@ function res = run(arc, options)
 %       timeSeriesPreparation:run:fileExists - outDir holds a manifest and
 %           cfg.run.overwrite is false (the campaign refuses before any
 %           arc runs); in a campaign's summary, a day file that exists.
+%     Path:
+%       timeSeriesPreparation:path:notAbsolute - cfg.run.outDir or
+%           cfg.run.cacheDir is set and not an absolute path (3.0.0).
 %     The identifiers of the stages propagate; a stage that refuses stops
 %     the run, or in a campaign that arc. Arc:mixedRelease propagates
 %     from Arc.requireOneRelease.
@@ -268,7 +271,7 @@ function res = run(arc, options)
 %   See also timeSeriesPreparation.report, timeSeriesPreparation.Config, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.internal.stageCache, timeSeriesPreparation.internal.fileSha256, timeSeriesPreparation.mask, timeSeriesPreparation.align, timeSeriesPreparation.qc.screen, timeSeriesPreparation.noise, timeSeriesPreparation.fill, timeSeriesPreparation.correlate.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc timeSeriesPreparation.Arc
@@ -299,6 +302,16 @@ function res = run(arc, options)
         if ~isempty(options.(name)) && ~isa(options.(name), "function_handle")
             error("timeSeriesPreparation:run:inputHandle", ...
                 "%s must be a function handle; got %s.", name, class(options.(name)));
+        end
+    end
+    if ~isempty(options.Config)
+        % The folders run writes are named by their absolute paths
+        % (docs/DATA_POOL.md section 1, 3.0.0).
+        for name = ["outDir" "cacheDir"]
+            folder = string(options.Config.run.(name));
+            if strlength(folder) > 0
+                timeSeriesPreparation.internal.requireAbsolutePath(folder, "cfg.run." + name);
+            end
         end
     end
     if numel(arc) > 1

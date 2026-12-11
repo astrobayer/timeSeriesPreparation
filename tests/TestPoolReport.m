@@ -3,7 +3,7 @@ classdef TestPoolReport < matlab.unittest.TestCase
 %
 %   DESCRIPTION
 %     timeSeriesPreparation.internal.poolReport writes the data block of
-%     setupTimeSeriesPreparation (docs/DATA_POOL.md section 5, step 3; plan
+%     setup_timeSeriesPreparation (docs/DATA_POOL.md section 5, step 3; plan
 %     PLAN_USER_DATA_LEAN_CI D3): per product of
 %     timeSeriesPreparation.internal.dataCatalogue [ok] with its folder, or
 %     [missing] with the owner whose section 6 says where to download it,
@@ -16,7 +16,7 @@ classdef TestPoolReport < matlab.unittest.TestCase
 %     mechanical comparison keeps them in step (R1).
 %
 %   COVERAGE
-%     contract    - without a pool: the DATAPOOL hint, every product
+%     contract    - without a pool: the DataPool hint, every product
 %                   [missing] with its owner, <pool> folder and file names;
 %                   with a pool holding one product's daily archive: that
 %                   one [ok] with its folder, the others [missing]; the
@@ -32,12 +32,13 @@ classdef TestPoolReport < matlab.unittest.TestCase
 %                   message, no number.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function noPoolSaysHowToSetOne(testCase)
             [text, rows] = timeSeriesPreparation.internal.poolReport("");
-            testCase.verifyTrue(startsWith(text, "Data (no pool set: setx DATAPOOL <folder>"));
+            testCase.verifyTrue(startsWith(text, "Data (no folder inspected: give " + ...
+                "setup_timeSeriesPreparation(DataPool = <absolute folder>)"));
             testCase.verifyFalse(any([rows.present]));
             for r = rows'
                 testCase.verifyTrue(contains(text, "[missing] " + r.product), r.product);

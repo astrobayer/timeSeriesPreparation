@@ -14,10 +14,10 @@ classdef TestSigtoolsDemos < matlab.unittest.TestCase
 %
 %   COVERAGE
 %     contract  - each demo script runs; sigtoolsDemo lists all six as on the
-%                 path after setupTimeSeriesPreparation.
+%                 path after setup_timeSeriesPreparation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Demo = {'demo_plotPowerSpectrum', 'allanVariance_demo', ...
@@ -36,7 +36,7 @@ classdef TestSigtoolsDemos < matlab.unittest.TestCase
             % Representative: none - D-27 exception (owner, 2026-12-10): the
             % six demo scripts run only here (93 s on matthiaspc); no fast
             % test executes a demo.
-            setupTimeSeriesPreparation(Verbose = false, Save = false);
+            setup_timeSeriesPreparation(Verbose = false, Save = false);
             file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "demos", Demo + ".m");
             testCase.assertTrue(isfile(file), "Missing " + file);
             runScript(file);
@@ -46,7 +46,7 @@ classdef TestSigtoolsDemos < matlab.unittest.TestCase
     methods (Test, TestTags = {'contract'})
         % Fast since 2.3.3 (D-27): 0.1 s; only the demo runs are extended.
         function launcherFindsEveryDemo(testCase)
-            setupTimeSeriesPreparation(Verbose = false, Save = false);
+            setup_timeSeriesPreparation(Verbose = false, Save = false);
             menu = evalc("sigtoolsDemo()");
             testCase.verifyFalse(contains(menu, "not on path"), menu);
             for d = ["demo_plotPowerSpectrum" "allanVariance_demo" ...
