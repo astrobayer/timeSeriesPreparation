@@ -6,8 +6,8 @@ classdef (TestTags = {'realdata'}) TestTemplatesRealData < matlab.unittest.TestC
 %     ACT1B and THR1B of GRACE-FO D on 2020-01-04 (727 THR1B records) from
 %     the data pool; qc.detectTemplates with the firings as priors must put
 %     more than half of its detections within 5 s of a THR1B firing. Tag
-%     realdata, started by hand (timeSeriesPreparationCiGate(Suite =
-%     "realdata")); the test is incomplete without a pool, the day or
+%     realdata, started by hand (runTest_timeSeriesPreparation(
+%     "deep")); the test is incomplete without a pool, the day or
 %     gracefoReading. TestTemplates runs the same check on the committed
 %     excerpt of 61200-64800 s on every pull request.
 %
@@ -17,7 +17,7 @@ classdef (TestTags = {'realdata'}) TestTemplatesRealData < matlab.unittest.TestC
 %                      in TestTemplates.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function realThrusterDay(testCase)

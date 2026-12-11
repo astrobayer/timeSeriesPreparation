@@ -11,23 +11,26 @@
 #   needs nothing installed.
 #
 # local - astrobayer/ci-actions matlab-local, on the local runner
-#   Probe, then the gate (timeSeriesPreparationCiGate). gracefoReading is an
+#   Probe, then the test entry point (runTest_timeSeriesPreparation, 3.0.0;
+#   timeSeriesPreparationCiGate before it). gracefoReading is an
 #   OPTIONAL dependency (CONCEPT 3.1) and lsqvce a TEST-ONLY one (X-07, Q12),
 #   both checked out into deps/ at their release tags with
-#   REFERENCE_READ_TOKEN. A pull request runs the FAST tier (Suite "unit"):
+#   REFERENCE_READ_TOKEN; runTest_timeSeriesPreparation puts those deps/
+#   folders on the path for its run. A pull request runs the FAST tier:
 #   committed data only (tests/data/excerpts), nothing downloaded, the pool
 #   never read; budget 5 min of job time on A8, hard stop 8 min (plan
-#   PLAN_USER_DATA_LEAN_CI D6, 2.0.0). The other tiers run only when started
-#   by hand (workflow_dispatch, input tier): "realdata" reads the full days
-#   in the pool, "speed" the benchmarks and slow studies, "all" every test.
+#   PLAN_USER_DATA_LEAN_CI D6, 2.0.0). The DEEP tier runs only when started
+#   by hand (workflow_dispatch, input tier): every test, the full days in
+#   the pool and the benchmarks and slow studies included (3.0.0, CI_GUIDE
+#   D-28; "realdata", "speed" and "all" before it).
 #
 # DATA POOL (owner, 2026-11-29: the realdata tier uses DATAPOOL)
 #   The shared workflow (v1.6.0) passes the organisation variable DATAPOOL
 #   to every run, the convention's variable (docs/DATA_POOL.md section 1).
-#   The command below keeps it only for tier realdata or all and empties it
-#   for unit and speed, which never read the pool (2.0.2). A realdata
-#   or all run without a pool is refused before the suite: every realdata
-#   test would be incomplete, and a run that tested nothing has not passed.
+#   The command below hands it to the deep tier as DataPool; the fast tier
+#   unsets it for its run (runTest_timeSeriesPreparation). A deep run without
+#   a pool is refused before the suite: every realdata test would be
+#   incomplete, and a run that tested nothing has not passed.
 #   The pool tests of a run with a pool are incomplete only when their own
 #   files are absent, never silently passed. Since 2.1.0 the pool holds the
 #   Level-1A/1B days as the archives were downloaded (docs/DATA_POOL.md
@@ -56,12 +59,12 @@ on:
     inputs:
       tier:
         description: >-
-          Which tier to run: unit (the fast tier a pull request runs),
-          realdata (the full data in the pool), speed (benchmarks and slow
-          studies, tags speed and extended) or all (2.0.0).
+          Which tier to run: fast (the tier a pull request runs) or deep
+          (every test: the full data in the pool, benchmarks and slow
+          studies; 3.0.0).
         type: choice
-        options: [unit, realdata, speed, all]
-        default: unit
+        options: [fast, deep]
+        default: fast
 
 permissions:
   contents: read
@@ -88,24 +91,24 @@ jobs:
         python3 tests/tools/checkTierRepresentatives.py --selftest   # D-27 rule 5 (2.3.3)
         python3 tests/tools/checkTierRepresentatives.py
       # D6: the fast tier must take 5 min or less on A8 (8.07 min before
-      # 2.0.0, run 46191856275); 8 is the hard stop. A dispatched realdata,
-      # speed or all run needs more: set by the tier.
-      timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'unit') && 8 || 60 }}
+      # 2.0.0, run 46191856275); 8 is the hard stop. A dispatched deep run
+      # needs more: set by the tier.
+      timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'fast') && 8 || 60 }}
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
          {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"},
          {"repository": "astrobayer/ci-actions", "ref": "v2.1.2", "path": "deps/ci-actions"}]
       command: |
-        tier = "${{ inputs.tier || 'unit' }}";
-        if any(tier == ["realdata" "all"])
+        tier = "${{ inputs.tier || 'fast' }}";
+        if tier == "deep"
             assert(strlength(getenv("DATAPOOL")) > 0, "timeSeriesPreparation:ci:noPool", ...
-                "Tier %s needs the pool: the organisation variable DATAPOOL " + ...
-                "is not shared with this repository.", tier);
+                "Tier deep needs the pool: the organisation variable DATAPOOL " + ...
+                "is not shared with this repository.");
+            runTest_timeSeriesPreparation("deep", DataPool = getenv("DATAPOOL"), ...
+                Coverage = true, SearchDatabase = true, Exit = true);
         else
-            setenv("DATAPOOL", "");
+            runTest_timeSeriesPreparation("fast", Coverage = true, SearchDatabase = true, Exit = true);
         end
-        fprintf('tier: %s, DATAPOOL: "%s"\n', tier, getenv("DATAPOOL"));
-        timeSeriesPreparationCiGate(Suite = tier);
       artifact-name: testresults-self-hosted-windows
       artifacts: artifacts/
     secrets:

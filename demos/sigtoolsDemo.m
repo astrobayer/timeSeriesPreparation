@@ -7,7 +7,7 @@ function sigtoolsDemo(which)
 %                          (case-insensitive, partial match allowed).
 %
 %   The demos are plain scripts under sigtools/demos; this launcher just
-%   provides a single discoverable entry point. Run setupTimeSeriesPreparation first so
+%   provides a single discoverable entry point. Run setup_timeSeriesPreparation first so
 %   the demos are on the path.
 %
 %   INPUTS
@@ -18,10 +18,10 @@ function sigtoolsDemo(which)
 %   OUTPUTS
 %     (none)  Prints the menu, or runs the selected demo script.
 %
-%   See also: setupTimeSeriesPreparation, Contents.
+%   See also: setup_timeSeriesPreparation, Contents.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     demos = {
         'demo_plotPowerSpectrum',          'Five spectral-estimation scenarios (Welch / Lomb-Scargle).'
@@ -36,7 +36,7 @@ function sigtoolsDemo(which)
         fprintf('\n  sigtools demos\n  --------------\n');
         for i = 1:size(demos,1)
             avail = exist(demos{i,1}, 'file') == 2;
-            mark  = ''; if ~avail, mark = '   (not on path -- run setupTimeSeriesPreparation)'; end
+            mark  = ''; if ~avail, mark = '   (not on path -- run setup_timeSeriesPreparation)'; end
             fprintf('  %d. %-32s %s%s\n', i, demos{i,1}, demos{i,2}, mark);
         end
         fprintf('\n  Run one with:  sigtoolsDemo(N)  or  sigtoolsDemo(''name'')\n\n');
@@ -61,7 +61,7 @@ function sigtoolsDemo(which)
     script = demos{idx,1};
     if exist(script, 'file') ~= 2
         error('sigtoolsDemo:notOnPath', ...
-            'Demo "%s" is not on the path. Run setupTimeSeriesPreparation first.', script);
+            'Demo "%s" is not on the path. Run setup_timeSeriesPreparation first.', script);
     end
     fprintf('Running %s ...\n', script);
     evalin('base', script);

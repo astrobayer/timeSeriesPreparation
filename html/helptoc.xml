@@ -33,8 +33,10 @@
         <tocitem target="timeSeriesPreparation.internal.poolReport.html">timeSeriesPreparation.internal.poolReport</tocitem>
         <tocitem target="timeSeriesPreparation.internal.provJsonLd.html">timeSeriesPreparation.internal.provJsonLd</tocitem>
         <tocitem target="timeSeriesPreparation.internal.provenance.html">timeSeriesPreparation.internal.provenance</tocitem>
+        <tocitem target="timeSeriesPreparation.internal.requireAbsolutePath.html">timeSeriesPreparation.internal.requireAbsolutePath</tocitem>
         <tocitem target="timeSeriesPreparation.internal.requirePackage.html">timeSeriesPreparation.internal.requirePackage</tocitem>
         <tocitem target="timeSeriesPreparation.internal.resampleOnto.html">timeSeriesPreparation.internal.resampleOnto</tocitem>
+        <tocitem target="timeSeriesPreparation.internal.resolveFilePath.html">timeSeriesPreparation.internal.resolveFilePath</tocitem>
         <tocitem target="timeSeriesPreparation.internal.resolveRenamedOption.html">timeSeriesPreparation.internal.resolveRenamedOption</tocitem>
         <tocitem target="timeSeriesPreparation.internal.stageCache.html">timeSeriesPreparation.internal.stageCache</tocitem>
         <tocitem target="timeSeriesPreparation.internal.stageSeed.html">timeSeriesPreparation.internal.stageSeed</tocitem>

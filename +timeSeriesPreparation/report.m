@@ -53,9 +53,9 @@ function out = report(res, options)
 %   OPTIONS
 %     Visible   (1,1) string   ["on"]   "on" or "off", the figures'
 %                                       visibility.
-%     ExportTo  (1,1) string   [""]     Folder for the PNGs and the HTML
-%                                       page; "" writes nothing (a single
-%                                       run only).
+%     ExportTo  (1,1) string   [""]     Absolute path of the folder for the
+%                                       PNGs and the HTML page (3.0.0); ""
+%                                       writes nothing (a single run only).
 %
 %   OUTPUTS
 %     out  (1,1) struct   -   Fields: figures (1,1) struct with series,
@@ -77,6 +77,8 @@ function out = report(res, options)
 %           result nor a campaign result.
 %       timeSeriesPreparation:report:exportToRequired - a campaign result
 %           without ExportTo.
+%       timeSeriesPreparation:path:notAbsolute - ExportTo is set and not an
+%           absolute path (3.0.0; raised by internal.requireAbsolutePath).
 %
 %   EXAMPLE
 %     % Report a ten-minute three-axis run without showing the figures.
@@ -101,12 +103,16 @@ function out = report(res, options)
 %   See also timeSeriesPreparation.run, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.noiseReference.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         res (1,1) struct
         options.Visible (1,1) string {mustBeMember(options.Visible, ["on" "off"])} = "on"
         options.ExportTo (1,1) string = ""
+    end
+    if options.ExportTo ~= ""
+        % The folder written is named by its absolute path (3.0.0).
+        timeSeriesPreparation.internal.requireAbsolutePath(options.ExportTo, "ExportTo");
     end
     if all(isfield(res, ["results" "summary"]))
         out = campaignReport(res, options.ExportTo);

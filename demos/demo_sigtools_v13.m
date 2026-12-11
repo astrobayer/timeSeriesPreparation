@@ -6,10 +6,10 @@
 %    3) tsForecast      - seasonal forecasting and residual-bootstrap
 %                         prediction intervals.
 %    4) tsAutoSarima    - seasonal order search by AIC/BIC.
-%  Run setupTimeSeriesPreparation first.
+%  Run setup_timeSeriesPreparation first.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 clear; clc; rng(1);
 
 %% 1) Exact ARMA autocovariance and the spectral round trip

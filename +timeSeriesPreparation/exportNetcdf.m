@@ -45,7 +45,8 @@ function info = exportNetcdf(file, arc, options)
 %     obs (internal.contentHash), so equal data give equal ids.
 %
 %   INPUTS
-%     file  (1,1) string   -   Path of the .nc file to write.
+%     file  (1,1) string   -   Absolute path of the .nc file to write
+%                              (3.0.0).
 %     arc   (1,1) Arc      -   The prepared arc.
 %
 %   OPTIONS
@@ -90,6 +91,8 @@ function info = exportNetcdf(file, arc, options)
 %           qc.eventTable.
 %       timeSeriesPreparation:exportNetcdf:tooManyLayers - the arc has
 %           more than 32 layers.
+%       timeSeriesPreparation:path:notAbsolute - file is not an absolute
+%           path (3.0.0; raised by internal.requireAbsolutePath).
 %     State:
 %       timeSeriesPreparation:exportNetcdf:fileExists - file or its
 %           sidecar exists and Overwrite is false.
@@ -117,7 +120,7 @@ function info = exportNetcdf(file, arc, options)
 %   See also timeSeriesPreparation.readNetcdf, timeSeriesPreparation.utcToGpsns, timeSeriesPreparation.internal.provJsonLd, timeSeriesPreparation.run, timeSeriesPreparation.Config.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
@@ -128,6 +131,9 @@ function info = exportNetcdf(file, arc, options)
         options.Overwrite (1,1) logical = false
         options.Created (1,1) string = ""
     end
+    % The file written, and its sidecar, are named by an absolute path
+    % (docs/DATA_POOL.md section 1, 3.0.0).
+    timeSeriesPreparation.internal.requireAbsolutePath(file, "file");
 
     %% validation
     m = metadata(options.Metadata);

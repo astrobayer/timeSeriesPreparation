@@ -21,43 +21,43 @@ th { background: #f0f0f0; }
 </head>
 <body>
 <h1>timeSeriesPreparation.internal.dataPool</h1>
-<p>The data pool root, resolved by the data pool convention (docs/DATA_POOL.md 1).</p>
+<p>The data pool root: the argument, else DATAPOOL; nothing else is read.</p>
 <h2>Syntax</h2>
 <pre><code>pool = timeSeriesPreparation.internal.dataPool()
-[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)
-pool = timeSeriesPreparation.internal.dataPool(Preference = value)</code></pre>
+[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = folder)</code></pre>
 <h2>Description</h2>
-<p>The one place this toolbox decides where the data pool is (the owner&#x27;s data pool convention of 2026-11-28, docs/DATA_POOL.md section 1), for setupTimeSeriesPreparation&#x27;s check of the pool and for the real-data tests (tests/dataPoolRoot.m). The first of these that is set decides: the DataPool argument; the environment variable DATAPOOL; the MATLAB preference astrobayer/dataPool, which every astrobayer setup writes when it is given DataPool. With none of them set, the call refuses. READING_DATA_POOL, the variable of releases before 1.8.0, is not read. Whether the folder exists or holds a file is not checked here: a setup creates the product folders it fills, and a reader checks its own file.</p>
+<p>The optional helper of docs/DATA_POOL.md section 1, and the one package function that reads the environment variable DATAPOOL (3.0.0). No function of the toolbox needs the pool; setup_timeSeriesPreparation inspects one it is given and the realdata tests read theirs through here (tests/dataPoolRoot.m). The DataPool argument decides when given, else DATAPOOL; with neither the call refuses. The preference astrobayer/dataPool is neither read nor written (removed in 3.0.0), and neither is READING_DATA_POOL. The root must be an absolute path to a folder that exists: nothing is created.</p>
 <h2>Inputs</h2>
 <p>(none)</p>
 <h2>Options</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
-<tr><td><code>DataPool</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Pool root given by the caller; &quot;&quot; to resolve it from the environment.</td></tr>
-<tr><td><code>Preference</code></td><td>1,1</td><td><code>string</code></td><td>missing</td><td>Stands in for the preference astrobayer/dataPool: missing reads the real one; a string is taken as its value, &quot;&quot; as not set. For tests, which must never write the user&#x27;s matlabprefs.mat.</td></tr>
+<tr><td><code>DataPool</code></td><td>1,1</td><td><code>string</code></td><td>&quot;&quot;</td><td>Pool root given by the caller; &quot;&quot; to read DATAPOOL.</td></tr>
 </table>
 <h2>Outputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>pool</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The pool root, as given (no trailing separator is added or removed).</td></tr>
-<tr><td><code>source</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Which setting decided: &quot;argument&quot;, &quot;DATAPOOL&quot; or &quot;preference&quot;.</td></tr>
+<tr><td><code>source</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- Which setting decided: &quot;argument&quot; or &quot;DATAPOOL&quot;.</td></tr>
 </table>
 <h2>Accuracy</h2>
 <p>Not applicable, because the function computes no number.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
-<tr><td><code>timeSeriesPreparation:dataPool:notSet</code></td><td>Pool location</td><td>neither the DataPool argument, DATAPOOL nor the preference astrobayer/dataPool is set.</td></tr>
+<tr><td><code>timeSeriesPreparation:dataPool:notSet</code></td><td>Pool location</td><td>neither the DataPool argument nor DATAPOOL is set.</td></tr>
+<tr><td><code>timeSeriesPreparation:dataPool:noSuchFolder</code></td><td>Pool location</td><td>the root is not an existing folder (nothing is created).</td></tr>
+<tr><td><code>timeSeriesPreparation:path:notAbsolute</code></td><td>Pool location</td><td>the root is not an absolute path (raised by internal.requireAbsolutePath).</td></tr>
 </table>
 <h2>Example</h2>
-<p>An explicit pool wins over every setting of the environment.</p>
-<pre><code>[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = tempdir);</code></pre>
+<p>An explicit pool wins over the environment.</p>
+<pre><code>[pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = string(tempdir));</code></pre>
 <h2>Limitations</h2>
-<p>Reads the environment and the preference on every call. No other name is read (READING_DATA_POOL, ORBITINTEGRATION_DATAPOOL, a hard-coded E:\DATAPOOL, other toolboxes&#x27; preferences).</p>
+<p>Reads DATAPOOL on every call. No other name is read (READING_DATA_POOL, the preference astrobayer/dataPool, a hard-coded E:\DATAPOOL, other toolboxes&#x27; settings).</p>
 <h2>References</h2>
 <p>docs/DATA_POOL.md sections 1 and 6.</p>
 <h2>See also</h2>
-<p><code>setupTimeSeriesPreparation</code>, <code>getpref</code></p>
-<p class="footer">timeSeriesPreparation v2.3.3 - generated from the help block of +timeSeriesPreparation/+internal/dataPool.m by ci-actions/matlab-docs. Do not edit.</p>
+<p><code>setup_timeSeriesPreparation</code>, <code>runTest_timeSeriesPreparation</code>, <code>timeSeriesPreparation.internal.requireAbsolutePath</code></p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/+internal/dataPool.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

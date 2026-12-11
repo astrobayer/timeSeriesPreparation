@@ -98,10 +98,11 @@ classdef Config
 %     run (X-10): filterReference ([] = not stated; true filters the
 %     reference with the crn preset before align, false leaves it; see
 %     run) and seed (0), the caller's seed of the random stages; cacheDir
-%     ("" = the stage cache is off, R5; X-14), the folder of run's stage
-%     cache. Campaigns (X-15): parallel (false; true runs the arcs in
+%     ("" = the stage cache is off, R5; X-14), the absolute path of the
+%     folder of run's stage cache. Campaigns (X-15): parallel (false; true runs the arcs in
 %     parfor when a pool can be used), outDir ("" = results stay in
-%     memory, R5; else the root of the per-day files and the manifest),
+%     memory, R5; else the absolute path of the root of the per-day files
+%     and the manifest),
 %     overwrite (false: existing day files and manifests are kept) and
 %     mixedRelease (false: the arcs must share one L1B release, CONCEPT
 %     5.2). format (X-18): "mat" (default), "netcdf" or "both", the
@@ -155,7 +156,7 @@ classdef Config
 %   See also timeSeriesPreparation.Arc, timeSeriesPreparation.run, timeSeriesPreparation.mask, timeSeriesPreparation.crnKernel, timeSeriesPreparation.align, timeSeriesPreparation.fill, timeSeriesPreparation.observability, timeSeriesPreparation.drivers.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Sections = ["mask" "qc" "crn" "align" "fill" "noise" "unc" "drivers" "run" "export"]

@@ -1,31 +1,34 @@
 classdef TestSetup < matlab.unittest.TestCase
-%TESTSETUP  setupTimeSeriesPreparation's Save option (savepath), against a stub; removed options.
+%TESTSETUP  setup_timeSeriesPreparation: Save (savepath, against a stub), DataPool inspected only, removed options.
 %
 %   DESCRIPTION
-%     Save (default true, toolboxInstaller's "Save path (savepath)" tick
-%     box, owner 2026-11-28) writes the path with savepath after every
-%     folder is added; a failing savepath is a warning, never an error.
+%     Save (default true) writes the path with savepath after the toolbox
+%     folders are added; a failing savepath is a warning, never an error.
 %     The real savepath is NEVER called here: each test puts a stub
 %     savepath.m in a temporary folder at the top of the path (PathFixture,
-%     restored at teardown), and a FATAL assertion checks that
+%     restored after the test) and fatally asserts that
 %     which("savepath") is that stub before setup runs, so the user's
-%     pathdef.m cannot be written by this class. The stub counts its calls,
-%     records the path it would have saved, and returns the status, or
-%     raises the error, the test asks for (appdata of groot).
+%     pathdef.m cannot be written by this suite. DataPool is inspected
+%     only (3.0.0): never created, never stored; without it nothing is
+%     looked up, DATAPOOL included.
 %
 %   COVERAGE
 %     contract    - Save defaults to true and calls savepath once, and
-%                   info.saved is true; Save = false calls it never; the
-%                   saved path holds the root, demos/ and the GracefoReading
-%                   folder.
+%                   Save = false never calls it; the path savepath sees
+%                   holds the root and demos/; a DataPool folder is
+%                   inspected (every product missing in an empty one),
+%                   nothing is created in it and no preference is written;
+%                   without DataPool, DATAPOOL naming a folder that holds a
+%                   product is not read.
 %     robustness  - a nonzero status and an error of savepath each give the
-%                   warning timeSeriesPreparation:setupTimeSeriesPreparation:
-%                   savepath, info.saved false, and the path still set;
-%                   TestData, Sources and Downloader (removed in 2.0.0) each
-%                   raise ...:removedOption before anything is saved.
+%                   warning timeSeriesPreparation:setup:savepath, info.saved
+%                   false, and the path still set; GracefoReading, TestData,
+%                   Sources and Downloader raise ...:removedOption, and a
+%                   relative or absent DataPool is refused, each before
+%                   anything is saved.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     properties (Constant)
         Key = "timeSeriesPreparationSavepathStub"
@@ -62,32 +65,60 @@ classdef TestSetup < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function saveIsTheDefault(testCase)
-            info = setupTimeSeriesPreparation(Verbose = false);
+            info = setup_timeSeriesPreparation(Verbose = false);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 1);
             testCase.verifyTrue(info.saved);
         end
 
         function saveFalseNeverCallsSavepath(testCase)
-            info = setupTimeSeriesPreparation(Verbose = false, Save = false);
+            info = setup_timeSeriesPreparation(Verbose = false, Save = false);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 0);
             testCase.verifyFalse(info.saved);
         end
 
         function savedPathHoldsEveryAddedFolder(testCase)
-            reader = string(testCase.applyFixture( ...
-                matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
-            mkdir(fullfile(reader, "+gracefoReading"));
-            testCase.addTeardown(@() rmpath(reader));
-            setupTimeSeriesPreparation(GracefoReading = reader, Verbose = false);
+            setup_timeSeriesPreparation(Verbose = false);
             s = getappdata(groot, testCase.Key);
             entries = split(s.path, pathsep);
             testCase.verifyEqual(s.calls, 1);
-            for f = [testCase.Root, fullfile(testCase.Root, "demos"), reader]
+            for f = [testCase.Root, fullfile(testCase.Root, "demos")]
                 testCase.verifyTrue(any(strcmpi(entries, f)), ...
                     f + " is not on the path savepath was called with.");
             end
+        end
+
+        function dataPoolIsInspectedNotStored(testCase)
+            pool = string(testCase.applyFixture( ...
+                matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
+            hadPref = ispref("astrobayer", "dataPool");
+            info = setup_timeSeriesPreparation(Verbose = false, Save = false, DataPool = pool);
+            testCase.verifyEqual(info.dataPool, pool);
+            testCase.verifyFalse(any([info.data.present]), "An empty folder holds no product.");
+            testCase.verifyEmpty(setdiff(string({dir(pool).name}), [".", ".."]), ...
+                "setup created something in the folder it inspected.");
+            testCase.verifyEqual(ispref("astrobayer", "dataPool"), hadPref, ...
+                "setup wrote the preference astrobayer/dataPool.");
+        end
+
+        function omittedPoolLooksNothingUp(testCase)
+            % DATAPOOL names a folder holding a catalogued product; without
+            % DataPool the setup must not read it.
+            import matlab.unittest.fixtures.EnvironmentVariableFixture
+            pool = string(testCase.applyFixture( ...
+                matlab.unittest.fixtures.TemporaryFolderFixture).Folder);
+            row = timeSeriesPreparation.internal.dataCatalogue();
+            row = row(1);
+            folder = fullfile(pool, replace(row.fixed, "/", filesep));
+            mkdir(folder);
+            writelines("x", fullfile(folder, replace(row.glob, "*", "x")));
+            testCase.applyFixture(EnvironmentVariableFixture("DATAPOOL", pool));
+            withPool = setup_timeSeriesPreparation(Verbose = false, Save = false, DataPool = pool);
+            testCase.assertTrue(withPool.data(1).present, "The planted product is not found.");
+            info = setup_timeSeriesPreparation(Verbose = false, Save = false);
+            testCase.verifyEqual(info.dataPool, "");
+            testCase.verifyFalse(any([info.data.present]), "setup read DATAPOOL.");
         end
     end
 
@@ -95,8 +126,8 @@ classdef TestSetup < matlab.unittest.TestCase
         function nonzeroStatusWarns(testCase)
             setStub(testCase, 1, false);
             info = testCase.verifyWarning( ...
-                @() setupTimeSeriesPreparation(Verbose = false), ...
-                "timeSeriesPreparation:setupTimeSeriesPreparation:savepath");
+                @() setup_timeSeriesPreparation(Verbose = false), ...
+                "timeSeriesPreparation:setup:savepath");
             testCase.verifyFalse(info.saved);
             testCase.verifyTrue(any(strcmpi(split(string(path()), pathsep), testCase.Root)));
         end
@@ -104,20 +135,30 @@ classdef TestSetup < matlab.unittest.TestCase
         function savepathErrorWarns(testCase)
             setStub(testCase, 0, true);
             info = testCase.verifyWarning( ...
-                @() setupTimeSeriesPreparation(Verbose = false), ...
-                "timeSeriesPreparation:setupTimeSeriesPreparation:savepath");
+                @() setup_timeSeriesPreparation(Verbose = false), ...
+                "timeSeriesPreparation:setup:savepath");
             testCase.verifyFalse(info.saved);
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 1);
         end
 
         function removedOptionsRefuse(testCase)
-            % 2.0.0: setup downloads nothing; its download options are errors.
-            for name = ["TestData" "Sources" "Downloader"]
-                testCase.verifyError(@() setupTimeSeriesPreparation(char(name), false, ...
-                    "Verbose", false, "Save", false), ...
-                    "timeSeriesPreparation:setupTimeSeriesPreparation:removedOption", name);
+            % 2.0.0: setup downloads nothing; 3.0.0: it sets up no
+            % dependency. Their options are errors.
+            for name = ["GracefoReading" "TestData" "Sources" "Downloader"]
+                testCase.verifyError(@() setup_timeSeriesPreparation(char(name), "x", ...
+                    "Verbose", false), ...
+                    "timeSeriesPreparation:setup:removedOption", name);
             end
+            s = getappdata(groot, testCase.Key);
+            testCase.verifyEqual(s.calls, 0, "A refused call saved the path.");
+        end
+
+        function badDataPoolRefusesBeforeSaving(testCase)
+            testCase.verifyError(@() setup_timeSeriesPreparation(Verbose = false, ...
+                DataPool = "pool"), "timeSeriesPreparation:path:notAbsolute");
+            testCase.verifyError(@() setup_timeSeriesPreparation(Verbose = false, ...
+                DataPool = string(tempname)), "timeSeriesPreparation:dataPool:noSuchFolder");
             s = getappdata(groot, testCase.Key);
             testCase.verifyEqual(s.calls, 0, "A refused call saved the path.");
         end

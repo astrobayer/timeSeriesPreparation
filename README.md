@@ -11,14 +11,16 @@ rangingPreparation (LRI/KBR):
 - bootstrap and cross-validation;
 - correlation analysis.
 
-**Status: release 2.3.0** (the fixes of the readability review of 2.2.1).
+**Status: release 3.0.0** (one setup and one test entry point, as in every
+astrobayer toolbox; absolute paths, nothing looked up).
 Besides the list above it holds `run` on one arc or a campaign (an Arc
 array), the stage cache, the NetCDF export and `report`, for GRACE-FO and
 classic GRACE L1B; open work is in `HANDOVER.md`. Changes, release by
 release: `CHANGELOG.md`.
 
 ```matlab
-setupTimeSeriesPreparation(DataPool = "E:\DATAPOOL");  % path saved, pool set and checked; nothing downloaded
+setup_timeSeriesPreparation();             % path saved; data instructions printed; nothing downloaded
+setup_timeSeriesPreparation(DataPool = "E:\DATAPOOL");  % ... and that folder inspected (never stored)
 
 % One 1 Hz ACT1B day through run. file: an ACT1B file; refArc: a reference
 % Arc (a model, a second instrument) on the same columns and units.
@@ -37,7 +39,8 @@ rep = timeSeriesPreparation.checkAlignment(acc, refArc); % lag over +/-60 s, rep
 spec = timeSeriesPreparation.spectral.powerSpectrum(1, arc.obs(:, 1));  % sigtools, 1 Hz
 timeSeriesPreparation.spectral.plotPowerSpectrum(spec);
 sigtoolsDemo                               % the sigtools demos
-timeSeriesPreparationCiGate();             % the MATLAB gate, as CI runs it
+runTest_timeSeriesPreparation();           % the fast tests, as a pull request runs them
+runTest_timeSeriesPreparation("deep", DataPool = "E:\DATAPOOL");  % every test, the full data
 ```
 
 | what | where |

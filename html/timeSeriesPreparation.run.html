@@ -75,7 +75,8 @@ res = timeSeriesPreparation.run(arc, Statistic = f, Loss = g, Drivers = series)<
 <tr><td><code>timeSeriesPreparation:run:inputFormat</code></td><td>Input</td><td>cfg.run.format is not &quot;mat&quot;, &quot;netcdf&quot; or &quot;both&quot;.</td></tr>
 <tr><td><code>timeSeriesPreparation:run:inputHandle</code></td><td>Input</td><td>Statistic or Loss is given and is not a function handle.</td></tr>
 <tr><td><code>timeSeriesPreparation:run:exportMetadata</code></td><td>Input</td><td>a campaign would write NetCDF and cfg.export.creator is empty.</td></tr>
-<tr><td><code>timeSeriesPreparation:run:fileExists</code></td><td>State</td><td>outDir holds a manifest and cfg.run.overwrite is false (the campaign refuses before any arc runs); in a campaign&#x27;s summary, a day file that exists. The identifiers of the stages propagate; a stage that refuses stops the run, or in a campaign that arc. Arc:mixedRelease propagates from Arc.requireOneRelease.</td></tr>
+<tr><td><code>timeSeriesPreparation:run:fileExists</code></td><td>State</td><td>outDir holds a manifest and cfg.run.overwrite is false (the campaign refuses before any arc runs); in a campaign&#x27;s summary, a day file that exists.</td></tr>
+<tr><td><code>timeSeriesPreparation:path:notAbsolute</code></td><td>Path</td><td>cfg.run.outDir or cfg.run.cacheDir is set and not an absolute path (3.0.0). The identifiers of the stages propagate; a stage that refuses stops the run, or in a campaign that arc. Arc:mixedRelease propagates from Arc.requireOneRelease.</td></tr>
 </table>
 <h2>Example</h2>
 <p>A 1 Hz ACT1B-like arc against its signal: mask, align, QC, gaps.</p>
@@ -93,6 +94,6 @@ res.diagnostics.stages</code></pre>
 <p>docs/CONCEPT.md sections 4 (result fields), 5.2 (storage), 6.1 (stages), 6.5 (gaps), 6.6 (campaigns); HANDOVER X-10 and X-15.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.report</code>, <code>timeSeriesPreparation.Config</code>, <code>timeSeriesPreparation.gpsnsToUtc</code>, <code>timeSeriesPreparation.internal.stageCache</code>, <code>timeSeriesPreparation.internal.fileSha256</code>, <code>timeSeriesPreparation.mask</code>, <code>timeSeriesPreparation.align</code>, <code>timeSeriesPreparation.qc.screen</code>, <code>timeSeriesPreparation.noise</code>, <code>timeSeriesPreparation.fill</code>, <code>timeSeriesPreparation.correlate</code></p>
-<p class="footer">timeSeriesPreparation v2.3.3 - generated from the help block of +timeSeriesPreparation/run.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/run.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

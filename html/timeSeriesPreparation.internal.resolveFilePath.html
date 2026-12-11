@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.resolveFilePath</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.resolveFilePath</h1>
+<p>The file to read: an absolute path as given, or a bare name found on the MATLAB path.</p>
+<h2>Syntax</h2>
+<pre><code>f = timeSeriesPreparation.internal.resolveFilePath(p, what)</code></pre>
+<h2>Description</h2>
+<p>Rule 4 of docs/DATA_POOL.md section 1 for a file a function READS (the owner, 2026-12-11: &quot;A filename on the Matlab path shall be fine&quot;). An absolute path (internal.requireAbsolutePath&#x27;s test) is returned as given. A BARE file name - no &quot;/&quot;, &quot;\&quot;, &quot;:&quot;, &quot;~&quot;, &quot;*&quot; or &quot;?&quot;, not &quot;.&quot; or &quot;..&quot; - that which() finds as a file on the MATLAB path, the current folder included (MATLAB searches it first), is returned as the full path which() names, so the reader works on that one file from then on. Anything else - a name with a folder part, a bare name which() does not find, &quot;&quot; - is refused as not absolute. Folders and files a function writes stay absolute only.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>p</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The file name as the caller gave it.</td></tr>
+<tr><td><code>what</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The caller&#x27;s name for it, for the message.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>f</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>- The absolute path of the file.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Not applicable, because the function computes no number.</p>
+<h2>Errors</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:path:notAbsolute</code></td><td>Path</td><td>p is neither absolute nor a bare file name which() finds (raised by internal.requireAbsolutePath).</td></tr>
+</table>
+<h2>Example</h2>
+<p>A file on the MATLAB path by its bare name, as its full path.</p>
+<pre><code>f = timeSeriesPreparation.internal.resolveFilePath(&quot;Contents.m&quot;, &quot;file&quot;);</code></pre>
+<h2>Limitations</h2>
+<p>which() returns the first file of that name in MATLAB&#x27;s search order; a later change of the path or the current folder does not move a path already returned. Whether an absolute path exists is the caller&#x27;s question.</p>
+<h2>References</h2>
+<p>docs/DATA_POOL.md section 1, as amended on 2026-12-11.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.internal.requireAbsolutePath</code>, <code>timeSeriesPreparation.readNetcdf</code></p>
+<p class="footer">timeSeriesPreparation v3.0.0 - generated from the help block of +timeSeriesPreparation/+internal/resolveFilePath.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

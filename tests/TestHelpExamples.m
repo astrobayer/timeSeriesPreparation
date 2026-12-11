@@ -10,7 +10,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
 %     generator's configuration.
 %
 %   COVERAGE
-%     'contract' - every documented EXAMPLE of timeSeriesPreparation v2.3.3 runs.
+%     'contract' - every documented EXAMPLE of timeSeriesPreparation v3.0.0 runs.
 
     methods (Test, TestTags = {'contract'})
         function timeSeriesPreparation_internal_blockLength_example1(testCase)
@@ -32,7 +32,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
         end
 
         function timeSeriesPreparation_internal_dataPool_example1(testCase)
-            % EXAMPLE 1 of timeSeriesPreparation.internal.dataPool: An explicit pool wins over every setting of the environment.
+            % EXAMPLE 1 of timeSeriesPreparation.internal.dataPool: An explicit pool wins over the environment.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_dataPool_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.internal.dataPool did not run cleanly.");
         end
@@ -73,6 +73,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.internal.provenance did not run cleanly.");
         end
 
+        function timeSeriesPreparation_internal_requireAbsolutePath_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.requireAbsolutePath: An absolute folder passes silently.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_requireAbsolutePath_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.requireAbsolutePath did not run cleanly.");
+        end
+
         function timeSeriesPreparation_internal_requirePackage_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.internal.requirePackage: The toolbox itself always resolves, so this passes silently.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_requirePackage_1(), ...
@@ -83,6 +89,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.internal.resampleOnto: A 5 s series with one NaN, resampled at 1 s; the hole stays NaN.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_resampleOnto_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.internal.resampleOnto did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_internal_resolveFilePath_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.resolveFilePath: A file on the MATLAB path by its bare name, as its full path.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_resolveFilePath_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.resolveFilePath did not run cleanly.");
         end
 
         function timeSeriesPreparation_internal_stageCache_example1(testCase)
@@ -503,7 +515,7 @@ end
 
 function example_timeSeriesPreparation_internal_dataPool_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.dataPool, verbatim from its help block.
-    [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = tempdir);
+    [pool, source] = timeSeriesPreparation.internal.dataPool(DataPool = string(tempdir));
 end
 
 function example_timeSeriesPreparation_internal_dlyap_1()  %#ok<DEFNU>
@@ -542,6 +554,11 @@ function example_timeSeriesPreparation_internal_provenance_1()  %#ok<DEFNU>
     p = timeSeriesPreparation.internal.provenance("qc.hampel", Options=struct("Window", 61));
 end
 
+function example_timeSeriesPreparation_internal_requireAbsolutePath_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.requireAbsolutePath, verbatim from its help block.
+    timeSeriesPreparation.internal.requireAbsolutePath(string(tempdir), "DataPool");
+end
+
 function example_timeSeriesPreparation_internal_requirePackage_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.requirePackage, verbatim from its help block.
     timeSeriesPreparation.internal.requirePackage("timeSeriesPreparation", "example");
@@ -553,6 +570,11 @@ function example_timeSeriesPreparation_internal_resampleOnto_1()  %#ok<DEFNU>
     y = sin((0:5:60)' / 20); y(7) = NaN;
     tq = int64(0:60)' * int64(1e9);
     yq = timeSeriesPreparation.internal.resampleOnto(t, y, isfinite(y), tq, "pchip", []);
+end
+
+function example_timeSeriesPreparation_internal_resolveFilePath_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.resolveFilePath, verbatim from its help block.
+    f = timeSeriesPreparation.internal.resolveFilePath("Contents.m", "file");
 end
 
 function example_timeSeriesPreparation_internal_stageCache_1()  %#ok<DEFNU>

@@ -1,10 +1,10 @@
 %% DEMO_SIGTOOLS_NEW  Showcase of the base-MATLAB additions to sigtools.
 %  Covers: the spectral<->time-series loop (arma2psd/psd2arma/spec2acv),
 %  seasonal ARIMA (tsFitSarima), and residual diagnostics
-%  (tsCheckResiduals). Run setupTimeSeriesPreparation first.
+%  (tsCheckResiduals). Run setup_timeSeriesPreparation first.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 clear; clc; rng(1);
 
 %% 1) Spectral <-> time-series round trip (all base MATLAB)

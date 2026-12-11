@@ -1,6 +1,6 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.61 · 2026-12-10 · tiers by what a test protects (D-27), release 2.3.3**
+**Revision 0.62 · 2026-12-11 · one setup, one test entry point, absolute paths, release 3.0.0**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
@@ -9,6 +9,36 @@ restates:
 - `docs/GUIDE.md` — the order of work and every procedure.
 
 ---
+
+## One setup, one test entry point, absolute paths, release 3.0.0 — 2026-12-11; scope frozen 2026-12-11
+
+**Owner, 2026-12-11:** the rules for every astrobayer toolbox (ci-admin CI_GUIDE
+D-28, `docs/SETUP_TEST_DATA.md`): one `setup_<repo>.m`, one `runTest_<repo>.m`, no
+download in the setup but instructions, absolute paths and no data folder looked up;
+amended the same day, "A filename on the Matlab path shall be fine" (files only).
+Conversion 7 of the rollout, started on "Continue" after shAnalysis.
+
+**Scope (frozen):** the two entry points, `internal.dataPool`, the path rule of
+`readNetcdf`, `exportNetcdf`, `report` and `run`, their tests, `ci.yml`, the
+documents. MAJOR 3.0.0; no numerical result changes. CHANGELOG 3.0.0 lists every
+breaking change; `docs/DATA_POOL.md` 6.1 is the migration table.
+
+**Decisions taken here (repository level):**
+- gracefoReading stays optional and is not set up by the setup (`GracefoReading`
+  removed); the test entry point puts the `deps/` checkouts of CI on the path for its
+  run, as the gate did for lsqvce.
+- `internal.dataPool` stays internal: no package function takes its result.
+- Every path refusal is `timeSeriesPreparation:path:notAbsolute`, the identifier
+  section 1 of the common text names; files and folders a function writes are
+  absolute only, a file it reads may be a bare name on the MATLAB path.
+- Coverage and the search database are off by default in the entry point; CI turns
+  them on, so the job is as before.
+
+**Prediction:** fast tier 863 + 10 = **873** (contract 302 -> 309, robustness
+191 -> 194).
+
+**Verdicts:** static - shared audit 184 files at 3.0.0 clean, docs generator 98 files
+in sync, tier representatives 0 findings. MATLAB (local and A8): see the pull request.
 
 ## Tiers by what a test protects (D-27), release 2.3.3 — 2026-12-10; scope frozen 2026-12-10
 

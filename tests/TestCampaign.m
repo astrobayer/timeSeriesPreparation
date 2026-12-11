@@ -28,7 +28,7 @@ classdef TestCampaign < matlab.unittest.TestCase
 %                      adds no arithmetic; each arc is the single run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v2.3.3 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.0 | 2026-09-26 21:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function campaignResultFields(testCase)
@@ -180,7 +180,7 @@ classdef TestCampaign < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'robustness', 'extended'})
         % Slow (> 10 s on A8, CI run 46191856275): the speed tier, started by
-        % hand (timeSeriesPreparationCiGate(Suite = "speed")), 2.0.0.
+        % hand (runTest_timeSeriesPreparation("deep")), 2.0.0.
         function parallelEqualsSerial(testCase)
             % Representative: none - D-27 exception (owner, 2026-12-10): most of its
             % 21 s is starting the parallel pool; no fast test runs run() in parallel.

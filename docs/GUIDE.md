@@ -1,6 +1,8 @@
 # GUIDE — building the GRACE/GRACE-FO preprocessing chain, step by step
 
-**Revision 1.20 · 2026-12-09 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+**Revision 1.21 · 2026-12-11 · written with Claude Opus 5 (Anthropic) for Matthias Weigelt**
+
+Rev 1.21: one setup and one test entry point (3.0.0, ci-admin CI_GUIDE D-28): `setup_timeSeriesPreparation` saves the path, reports gracefoReading and prints the data instructions, and inspects a `DataPool` only when given; `runTest_timeSeriesPreparation(tier)` with tiers `fast` and `deep` replaces `timeSeriesPreparationCiGate(Suite = ...)`; no preference is read or written; paths are absolute (a file to read may be a bare name on the MATLAB path). Sections 2 and 5.
 
 Rev 1.20: every repository's static audit runs on A8 inside its one local job (ci-actions matlab-local v2.0/v2.1, input `script`), and the only required check is `local / MATLAB local` (owner, 2026-12-09: as few GitHub-hosted minutes as possible); this repository runs the shared audit and generator from a sibling checkout of ci-actions at the same tag (2.3.2). The table of section 2 below keeps its commands; its last column is superseded by that one check.
 Rev 1.19: the pool holds every file as downloaded (`docs/DATA_POOL.md` sections 2 and 3, revision of 2026-12-01; 2.1.0): the Level-1A/1B days are the daily archives in year folders, read by the realdata tests through `tests/poolDayFile.m` and `gracefoReading.poolFiles` (gracefoReading 2.2.0); unpacked day folders are not read; AEI LRI1B v54 is the only AEI release; section 5.
@@ -104,7 +106,7 @@ MATLAB)
 | NonGravForces | `python3 auditPackage.py` | `matlab -batch ciGate` | `matlab`, `audit` |
 | lsqvce | `python3 dev/docs_src/audit_tree.py && python3 dev/docs_src/audit_selftest.py` | `matlab -batch "cd('dev/tests'); ci_gate"` | `audit`, `matlab` |
 | ci-actions | — | — | none; a PR is required |
-| timeSeriesPreparation | shared audit (C-01) and generator (C-03), from a ci-actions `v1.3.2` checkout: `python3 <ci-actions>/matlab-audit/audit.py --config .github/matlab-audit.json && python3 <ci-actions>/matlab-docs/generate.py --config .github/matlab-docs.json` | `matlab -batch timeSeriesPreparationCiGate` | `audit`, `matlab` (set after the first CI run, O-2) |
+| timeSeriesPreparation | shared audit (C-01) and generator (C-03), from a ci-actions `v1.3.2` checkout: `python3 <ci-actions>/matlab-audit/audit.py --config .github/matlab-audit.json && python3 <ci-actions>/matlab-docs/generate.py --config .github/matlab-docs.json` | `matlab -batch "runTest_timeSeriesPreparation('fast', Coverage = true, SearchDatabase = true, Exit = true)"` (3.0.0) | `local / MATLAB local` |
 | rangingPreparation | shared audit (C-01) | `matlab -batch rangingPreparationCiGate` (L-00) | `audit`, `matlab` (set after the first CI run) |
 
 **What CI needs besides the code**
@@ -243,20 +245,20 @@ every repository.
 is and how its folders are named is `docs/DATA_POOL.md` (sections 1-5, the
 same text in every toolbox; section 6, this toolbox's products and test
 data). The root is resolved by `timeSeriesPreparation.internal.dataPool`:
-the `DataPool` argument, `DATAPOOL`, the preference `astrobayer/dataPool`
-(written by any setup given `DataPool`); `READING_DATA_POOL` is no longer
-read (2.0.2). The shared CI workflow (ci-actions v1.6.0) passes the
-organisation variable `DATAPOOL`; `ci.yml` keeps it for the realdata and all
-tiers, refuses those tiers when it is empty, and empties it for unit and
-speed (owner, 2026-11-29; v1.6.0 since 2026-11-30). Test fixtures live **below the root**, in their product
+the `DataPool` argument, else `DATAPOOL`; the preference `astrobayer/dataPool`
+is neither read nor written (3.0.0). `runTest_timeSeriesPreparation("deep",
+DataPool = <absolute folder>)` hands the folder to the tests as `DATAPOOL`;
+the fast tier unsets it for its run. The shared CI workflow passes the
+organisation variable `DATAPOOL`; `ci.yml` gives it to the deep tier as
+`DataPool` and refuses a deep run without it. Test fixtures live **below the root**, in their product
 folders (owner decisions 2026-09-19 and 2026-11-28).
 
 **Which files the tests need, and from where (2.0.0).** Nothing downloads:
 no setup, function, test or workflow fetches data (plan
-PLAN_USER_DATA_LEAN_CI, 2026-11-29). Three tiers, chosen with
-`timeSeriesPreparationCiGate(Suite = ...)`:
+PLAN_USER_DATA_LEAN_CI, 2026-11-29). Two tiers since 3.0.0, chosen with
+`runTest_timeSeriesPreparation(tier)`; the deep tier is everything below:
 
-- **fast** (`"unit"`, every pull request, 5 min or less of job time on A8):
+- **fast** (`"fast"`, every pull request, 5 min or less of job time on A8):
   committed data only. The tests that need real files read the excerpts of
   `tests/data/excerpts/` (17 files, 3.8 MB; one folder per day below it, the
 pool's layout before 2026-12-01, kept for the committed record), cut
@@ -270,7 +272,7 @@ pool's layout before 2026-12-01, kept for the committed record), cut
   record. A new excerpt is a new row of `make_excerpts.m`'s CUTS, then
   `make_excerpts()` and the record in the same change;
   `make_excerpts(Check = true)` re-cuts from the pool and compares.
-- **realdata** (`"realdata"`, dispatch, tag `realdata`): the full days in the
+- **realdata** (in `"deep"`, dispatch, tag `realdata`): the full days in the
   pool (`docs/DATA_POOL.md` section 6 lists them), read from the daily
   archives as downloaded through `tests/poolDayFile.m`, which calls
   `gracefoReading.poolFiles` (gracefoReading 2.2.0; it extracts into
@@ -279,13 +281,14 @@ pool's layout before 2026-12-01, kept for the committed record), cut
   opened. `TestDefectCatalogueRealData`,
   `TestTemplatesRealData` and `TestIntegrationRealData` are the unchanged
   full-day twins of the fast excerpt tests, with the whole-day counts.
-- **speed** (`"speed"`, dispatch, tags `speed` and `extended`): benchmarks,
+- **speed** (in `"deep"`, dispatch, tags `speed` and `extended`): benchmarks,
   one-time verifications and slow studies.
 
-`setupTimeSeriesPreparation` prints the catalogue of the products the
-realdata tests read (`timeSeriesPreparation.internal.dataCatalogue`) with
-`[ok]`/`[missing]`, and for a missing one the owner whose `DATA_POOL.md`
-section 6 says where to download it and the folder it goes to.
+`setup_timeSeriesPreparation` prints the catalogue of the products the
+realdata tests read (`timeSeriesPreparation.internal.dataCatalogue`): for
+each the owner whose `DATA_POOL.md` section 6 says where to download it,
+the files as downloaded and the folder it goes to; given `DataPool`, it
+marks each `[ok]` or `[missing]` in that folder.
 
 ```
 <ROOT>\RawData\tests\realdata\                   flat day fixtures (2020-01-01, 2025-01-01, all products)
