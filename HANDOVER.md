@@ -37,8 +37,22 @@ breaking change; `docs/DATA_POOL.md` 6.1 is the migration table.
 **Prediction:** fast tier 863 + 10 = **873** (contract 302 -> 309, robustness
 191 -> 194).
 
-**Verdicts:** static - shared audit 184 files at 3.0.0 clean, docs generator 98 files
-in sync, tier representatives 0 findings. MATLAB (local and A8): see the pull request.
+**Verdicts:**
+- Static: shared audit 184 files at 3.0.0 clean, docs generator 98 files in sync,
+  tier representatives 0 findings.
+- Local (matthiaspc, R2026a, a copy of the branch in Downloads, gracefoReading and
+  lsqvce from the saved path), `runTest_timeSeriesPreparation()`: **873 as predicted,
+  872 passed, 0 failed, 1 incomplete**; `runTest_timeSeriesPreparation("deep",
+  DataPool = "E:\DATAPOOL")`: **940, 936 passed, 0 failed, 4 incomplete**. After each
+  run the path, `pathdef.m` and `DATAPOOL` were as before. The incomplete test of both
+  was the first form of `TestRequirePackage/missingReaderNamesItsSetup`, which
+  assumed gracefoReading absent and so was filtered on every machine that has it (this
+  host and A8); it became `missingPackageNamesItsSetup` on a namespace that cannot
+  exist, with the hint made general, and passes here (6 of 6). The other three deep
+  incompletes are `TestCrnVerification`: the pool holds no GRACE-FO L1A archives of
+  2020-01-02 (data, not code). Expected fast tier from now on: 873, 873 passed.
+- CI on A8: green on `d5cde51` (the first form); the pull request records the run on
+  its head.
 
 ## Tiers by what a test protects (D-27), release 2.3.3 — 2026-12-10; scope frozen 2026-12-10
 
