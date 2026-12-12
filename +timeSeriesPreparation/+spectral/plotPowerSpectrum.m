@@ -78,13 +78,13 @@ function h = plotPowerSpectrum(spec, options)
 %     it is ignored when Axes is given.
 %
 %   REFERENCES
-%     sigtools v1.3.1 plotPowerSpectrum (docs/inputs); the numbers are
+%     sigtools v1.3.1 plotPowerSpectrum (docs/dev/inputs); the numbers are
 %     powerSpectrum's.
 %
 %   See also timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.plotAllanVariance.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         spec (1,:) struct

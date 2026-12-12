@@ -70,12 +70,12 @@ function [b, a] = sinvfreqz(Hd, w, nb, na, maxIter)
 %   REFERENCES
 %     C. K. Sanathanan, J. Koerner (1963), IEEE Trans. Autom. Control 8(1),
 %     56-58. E. C. Levy (1959), IRE Trans. Autom. Control 4(1), 37-44.
-%     sigtools v1.3.1 HANDOFF (docs/inputs).
+%     sigtools v1.3.1 HANDOFF (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.sstmcb, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2psd.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         Hd {mustBeNumeric}

@@ -56,12 +56,12 @@ function [b, a] = sstmcb(h, nb, na, maxIter)
 %
 %   REFERENCES
 %     K. Steiglitz, L. E. McBride (1965), IEEE Trans. Autom. Control 10(4),
-%     461-464. sigtools v1.3.1 HANDOFF (docs/inputs).
+%     461-464. sigtools v1.3.1 HANDOFF (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.sinvfreqz, timeSeriesPreparation.spectral.psd2arma.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         h {mustBeNumeric}

@@ -4,7 +4,7 @@ classdef tNgfQcScreen < NgfTestCase
 %   DESCRIPTION
 %     NonGravForces' tests of the four units at 3cc0123, run as the gate of
 %     the port (X-05). Oracles, none built here: the exhaustive optimal
-%     segmentation of tests/tools/pyxcheck/pelt_check.py (dynamic
+%     segmentation of tests/oracles/pyxcheck/pelt_check.py (dynamic
 %     programming over every admissible change point, no pruning) for
 %     detectJumps; planted pulses and steps at known epochs with known
 %     amplitudes for the detectors; the real 2020-01-01 GRACE-C THR1B day
@@ -19,7 +19,7 @@ classdef tNgfQcScreen < NgfTestCase
 %     metamorphic, speed - four tests each, one per unit.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         root

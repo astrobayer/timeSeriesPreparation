@@ -42,7 +42,7 @@ function z = normInv(pp)
 %   See also timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     a = [-3.969683028665376e+01  2.209460984245205e+02 -2.759285104469687e+02 ...
           1.383577518672690e+02 -3.066479806614716e+01  2.506628277459239e+00];

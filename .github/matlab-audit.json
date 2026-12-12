@@ -7,7 +7,7 @@
   "sources": [
     "+timeSeriesPreparation",
     "tests",
-    "demos",
+    "examples",
     "setup_timeSeriesPreparation.m",
     "runTest_timeSeriesPreparation.m"
   ],
@@ -37,10 +37,10 @@
       "seeAlso": false
     },
     {
-      "name": "demos",
+      "name": "examples",
       "reason": "Demo scripts: a help block with the provenance footer; no function template.",
       "match": [
-        "demos/*.m"
+        "examples/*.m"
       ],
       "sections": [],
       "optionsSection": null,

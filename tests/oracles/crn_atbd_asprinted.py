@@ -3,7 +3,7 @@
 
 Source: Wu, Kruizinga, Bertiger (2006), Algorithm Theoretical Basis Document
 for GRACE Level-1B Data Processing V1.2, JPL D-27672 (R-1 in
-docs/references/REFERENCES.md), Appendix B, printed pp. 39-40 = PDF pp. 40-41,
+docs/dev/references/REFERENCES.md), Appendix B, printed pp. 39-40 = PDF pp. 40-41,
 transcribed from the page image of the copy with SHA-256
 166778a94553f43ad9cd7f6be45528e7fb4e978e334a22f1a92bd565510b5a8d.
 

@@ -19,7 +19,7 @@ classdef TestQcPort < matlab.unittest.TestCase
 %     equals NonGravForces 0.12.0 in every byte (here). The ported test
 %     classes in tests/qc changed only in their readers (X-05) and in their
 %     help and tag spelling (X-05b); git history keeps both states. The
-%     oracles in tests/tools/pyxcheck and the ACT1B sample in
+%     oracles in tests/oracles/pyxcheck and the ACT1B sample in
 %     tests/data/samples are byte copies. The THR1B priors come from
 %     gracefoReading's tests/realdata, which must be byte-identical to
 %     NonGravForces' copy. Carriage returns are dropped before hashing,
@@ -33,7 +33,7 @@ classdef TestQcPort < matlab.unittest.TestCase
 %                   equality.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         % Frozen unit (relative to the repository), SHA-256 of the original.
@@ -46,11 +46,11 @@ classdef TestQcPort < matlab.unittest.TestCase
             "tests/qc/frozen/screen.m.txt",         "1ef3bb0a184d19c2f1bd2caf62c810b35d1308fb7050a2129a31d68a9b5cf32d"]
         % Byte copies, SHA-256 of the original.
         Copied = [ ...
-            "tests/tools/pyxcheck/hampel_check.py",          "7700585412dbe91857de9e5633af7fe765de83f4b9d61128d421d2f17ea89216"
-            "tests/tools/pyxcheck/hampel_oracle.csv",        "1b933120d075aa8bee0f2d937d344424a8559c40c760d7fad12c4e92e344d3da"
-            "tests/tools/pyxcheck/pelt_check.py",            "c38cf656a2286365c2650f2fe0041dd03b77d24cfeeab0304acee2580fd81ca9"
-            "tests/tools/pyxcheck/pelt_oracle.csv",          "b04c258c997cb862675917671102e2a8440d70b05f959a7b837dd8289cd18bdd"
-            "tests/tools/pyxcheck/pelt_series.csv",          "f27451edb32433cfef9f6995f0c493f0ee7994feba4563126b435c038a18c4b5"
+            "tests/oracles/pyxcheck/hampel_check.py",          "7700585412dbe91857de9e5633af7fe765de83f4b9d61128d421d2f17ea89216"
+            "tests/oracles/pyxcheck/hampel_oracle.csv",        "1b933120d075aa8bee0f2d937d344424a8559c40c760d7fad12c4e92e344d3da"
+            "tests/oracles/pyxcheck/pelt_check.py",            "c38cf656a2286365c2650f2fe0041dd03b77d24cfeeab0304acee2580fd81ca9"
+            "tests/oracles/pyxcheck/pelt_oracle.csv",          "b04c258c997cb862675917671102e2a8440d70b05f959a7b837dd8289cd18bdd"
+            "tests/oracles/pyxcheck/pelt_series.csv",          "f27451edb32433cfef9f6995f0c493f0ee7994feba4563126b435c038a18c4b5"
             "tests/data/samples/ACT1B_2020-01-01_C_04.txt",  "5584c0df127f2f4e4adc113c34e773e9d4bfdf6e5fcb056ea07d38e2f5e18ea9"]
         % NonGravForces data/samples/THR1B_2020-01-01_C_04.txt at 3cc0123.
         ThrSha = "634445b9b36fabcb1b9c6baee4a5ac0a971e3824d15a80b1cf17793dbbee0da9"

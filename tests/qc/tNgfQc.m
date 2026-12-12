@@ -4,7 +4,7 @@ classdef tNgfQc < NgfTestCase
 %   DESCRIPTION
 %     NonGravForces' tests of the two units at 3cc0123, run as the gate of
 %     the port (X-05). hampel is held to an independent Python oracle
-%     (tests/tools/pyxcheck/hampel_check.py, standard library only) and to
+%     (tests/oracles/pyxcheck/hampel_check.py, standard library only) and to
 %     the Gaussian consistency of the scaled MAD; eventTable to its schema.
 %     X-05b changed only this help and the tag spelling (vectorisation).
 %
@@ -20,7 +20,7 @@ classdef tNgfQc < NgfTestCase
 %     speed          - hampel on a day of 3 channels against movmedian.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Static)
         function [x, flagged] = oracle()

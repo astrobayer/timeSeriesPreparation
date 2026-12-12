@@ -22,8 +22,8 @@ WHAT IT CHECKS
   EXCEPTIONS, each decided by the owner.
 
 USAGE
-  python3 tests/tools/checkTierRepresentatives.py            check tests/
-  python3 tests/tools/checkTierRepresentatives.py --selftest fault injection
+  python3 tools/checkTierRepresentatives.py            check tests/
+  python3 tools/checkTierRepresentatives.py --selftest fault injection
 
   Exit 0 when clean, 1 with the findings listed. Standard library only.
 

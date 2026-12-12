@@ -199,12 +199,12 @@ function spec = powerSpectrum(tOrFs, x, options)
 %     51-83 (windows). D. B. Percival, A. T. Walden (1993), Spectral
 %     Analysis for Physical Applications, Cambridge University Press,
 %     section 7.1 (equivalent dof of WOSA). sigtools v1.3.1 HANDOFF
-%     (docs/inputs).
+%     (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.spectral.plotPowerSpectrum, timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.spec2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tOrFs

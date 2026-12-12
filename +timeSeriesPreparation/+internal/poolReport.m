@@ -51,7 +51,7 @@ function [reportText, rows] = poolReport(pool)
 %   See also setup_timeSeriesPreparation, timeSeriesPreparation.internal.dataCatalogue.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         pool (1,1) string

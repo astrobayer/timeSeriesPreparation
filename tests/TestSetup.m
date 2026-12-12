@@ -15,7 +15,7 @@ classdef TestSetup < matlab.unittest.TestCase
 %   COVERAGE
 %     contract    - Save defaults to true and calls savepath once, and
 %                   Save = false never calls it; the path savepath sees
-%                   holds the root and demos/; a DataPool folder is
+%                   holds the root and examples/; a DataPool folder is
 %                   inspected (every product missing in an empty one),
 %                   nothing is created in it and no preference is written;
 %                   without DataPool, DATAPOOL naming a folder that holds a
@@ -28,7 +28,7 @@ classdef TestSetup < matlab.unittest.TestCase
 %                   anything is saved.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     properties (Constant)
         Key = "timeSeriesPreparationSavepathStub"
@@ -83,7 +83,7 @@ classdef TestSetup < matlab.unittest.TestCase
             s = getappdata(groot, testCase.Key);
             entries = split(s.path, pathsep);
             testCase.verifyEqual(s.calls, 1);
-            for f = [testCase.Root, fullfile(testCase.Root, "demos")]
+            for f = [testCase.Root, fullfile(testCase.Root, "examples")]
                 testCase.verifyTrue(any(strcmpi(entries, f)), ...
                     f + " is not on the path savepath was called with.");
             end

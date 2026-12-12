@@ -122,12 +122,12 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %     2nd ed., Springer, section 3.3 (ARMA autocovariance). A. C. Harvey
 %     (1989), Forecasting, Structural Time Series Models and the Kalman
 %     Filter, Cambridge University Press (state-space form). sigtools
-%     v1.3.1 HANDOFF (docs/inputs).
+%     v1.3.1 HANDOFF (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.synthTimeSeries, timeSeriesPreparation.internal.dlyap.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}

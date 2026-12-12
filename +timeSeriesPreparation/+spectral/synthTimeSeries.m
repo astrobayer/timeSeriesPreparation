@@ -126,12 +126,12 @@ function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, options)
 %     (spectral representation). A. C. Harvey (1989), Forecasting,
 %     Structural Time Series Models and the Kalman Filter, Cambridge
 %     University Press (state space). sigtools v1.3.1 HANDOFF
-%     (docs/inputs).
+%     (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.spectral.synthFromPsd, timeSeriesPreparation.spectral.synthFromArma, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.sfreqz.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         modelType

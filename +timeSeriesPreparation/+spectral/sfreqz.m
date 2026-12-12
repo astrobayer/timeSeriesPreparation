@@ -60,12 +60,12 @@ function [H, w] = sfreqz(b, a, wOrF, Fs)
 %   REFERENCES
 %     A. V. Oppenheim, R. W. Schafer (2010), Discrete-Time Signal
 %     Processing, 3rd ed. (z-transform and frequency response).
-%     sigtools v1.3.1 HANDOFF (docs/inputs).
+%     sigtools v1.3.1 HANDOFF (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.spectral.sinvfreqz, timeSeriesPreparation.spectral.sstmcb, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.psd2arma.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}

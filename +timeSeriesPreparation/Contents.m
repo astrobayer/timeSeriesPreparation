@@ -1,5 +1,5 @@
 % timeSeriesPreparation - physics-free preparation of GRACE and GRACE-FO time series
-% Version 3.0.0  2026-12-11
+% Version 3.0.1  2026-12-12
 %
 %   Design: docs/CONCEPT.md. Order of work: docs/GUIDE.md.
 %   Setup: setup_timeSeriesPreparation. Tests: runTest_timeSeriesPreparation(tier),
@@ -125,4 +125,4 @@
 %     internal.validatePriors  - The priors as a qc.eventTable, or a
 %                                refusal (qc detectors).
 %
-%   Demos: demos/sigtoolsDemo lists the sigtools demos.
+%   Demos: examples/sigtoolsDemo lists the sigtools demos.

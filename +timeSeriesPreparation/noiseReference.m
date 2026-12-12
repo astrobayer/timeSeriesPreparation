@@ -109,12 +109,12 @@ function [asd, info] = noiseReference(model, f, options)
 %     (2022). Comparing GRACE-FO KBR and LRI ranging data with focus on
 %     carrier frequency variations. Remote Sens. 14, 4335,
 %     doi:10.3390/rs14174335 (read: arXiv:2205.08862v1, sect. 6.3).
-%     docs/references/REFERENCES.md P-9, P-13, P-21.
+%     docs/dev/references/REFERENCES.md P-9, P-13, P-21.
 %
 %   See also timeSeriesPreparation.noise, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.crnKernel.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) string

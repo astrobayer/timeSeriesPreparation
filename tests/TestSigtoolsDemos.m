@@ -1,8 +1,8 @@
 classdef TestSigtoolsDemos < matlab.unittest.TestCase
-%TESTSIGTOOLSDEMOS  Every imported sigtools demo runs from demos/ after setup.
+%TESTSIGTOOLSDEMOS  Every imported sigtools demo runs from examples/ after setup.
 %
 %   DESCRIPTION
-%     The six demo scripts and the launcher sigtoolsDemo moved to demos/ at
+%     The six demo scripts and the launcher sigtoolsDemo moved to examples/ at
 %     X-01, with their calls qualified to the new namespace. sigtools' own
 %     suites never executed them, so this is the only check that the
 %     qualification left them runnable. Each script runs in its own function
@@ -17,7 +17,7 @@ classdef TestSigtoolsDemos < matlab.unittest.TestCase
 %                 path after setup_timeSeriesPreparation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Demo = {'demo_plotPowerSpectrum', 'allanVariance_demo', ...
@@ -37,7 +37,7 @@ classdef TestSigtoolsDemos < matlab.unittest.TestCase
             % six demo scripts run only here (93 s on matthiaspc); no fast
             % test executes a demo.
             setup_timeSeriesPreparation(Verbose = false, Save = false);
-            file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "demos", Demo + ".m");
+            file = fullfile(fileparts(fileparts(mfilename("fullpath"))), "examples", Demo + ".m");
             testCase.assertTrue(isfile(file), "Missing " + file);
             runScript(file);
         end
