@@ -62,7 +62,7 @@ function [orig, imported] = importMap(archive, root)
     orig = strings(0, 1); imported = strings(0, 1);
     rules = ["spectral/", "+timeSeriesPreparation/+spectral/"
              "tsmodels/", "+timeSeriesPreparation/+tsmodels/"
-             "examples/",    "examples/"
+             "demos/",    "examples/"                       % the archive's demos/
              "tests/",    "tests/sigtools/"
              "",          "examples/"];                      % sigtoolsDemo.m
     for f = reshape(listM(archive, ""), 1, [])
