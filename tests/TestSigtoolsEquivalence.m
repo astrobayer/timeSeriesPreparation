@@ -61,7 +61,7 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
     methods (TestClassSetup)
         function archiveOnPath(testCase)
             root = fileparts(fileparts(mfilename("fullpath")));
-            zipFile = fullfile(root, "docs", "inputs", "sigtools_v1.3.1.zip");
+            zipFile = fullfile(root, "docs", "dev", "inputs", "sigtools_v1.3.1.zip");
             testCase.assertTrue(isfile(zipFile), "Archive missing: " + zipFile);
             tmp = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             unzip(zipFile, tmp);

@@ -30,8 +30,8 @@ classdef tNgfQcScreen < NgfTestCase
     methods (TestClassSetup)
         function setup(tc)
             tc.root = fileparts(fileparts(mfilename('fullpath')));
-            tc.series = readtable(fullfile(tc.root, 'tools', 'pyxcheck', 'pelt_series.csv'));
-            tc.oracle = readtable(fullfile(tc.root, 'tools', 'pyxcheck', 'pelt_oracle.csv'), 'TextType', 'string');
+            tc.series = readtable(fullfile(tc.root, 'oracles', 'pyxcheck', 'pelt_series.csv'));
+            tc.oracle = readtable(fullfile(tc.root, 'oracles', 'pyxcheck', 'pelt_oracle.csv'), 'TextType', 'string');
             tc.crn = sin(pi * (0:29)' / 30).^2;
         end
     end

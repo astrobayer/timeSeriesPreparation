@@ -25,7 +25,7 @@ classdef tNgfQc < NgfTestCase
     methods (Static)
         function [x, flagged] = oracle()
             here = fileparts(mfilename('fullpath'));
-            T = readtable(fullfile(fileparts(here), 'tools', 'pyxcheck', 'hampel_oracle.csv'));
+            T = readtable(fullfile(fileparts(here), 'oracles', 'pyxcheck', 'hampel_oracle.csv'));
             x = T.x; flagged = logical(T.flagged);
         end
     end
@@ -57,7 +57,7 @@ classdef tNgfQc < NgfTestCase
     end
     methods (Test, TestTags = {'reference'})
         function hampelReference(tc)
-            % Oracle: tools/pyxcheck/hampel_check.py (standard library since 2026-09-07, independent code path).
+            % Oracle: oracles/pyxcheck/hampel_check.py (standard library since 2026-09-07, independent code path).
             [x, flagged] = tNgfQc.oracle();
             m = timeSeriesPreparation.qc.hampel(x, 'Window', 21, 'Threshold', 4);
             tc.verifyEqual(m, flagged, 'flag pattern differs from the independent Python oracle');

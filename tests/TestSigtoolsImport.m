@@ -37,7 +37,7 @@ classdef TestSigtoolsImport < matlab.unittest.TestCase
     methods (TestClassSetup)
         function unzipArchive(testCase)
             testCase.Root = string(fileparts(fileparts(mfilename("fullpath"))));
-            zipFile = fullfile(testCase.Root, "docs", "inputs", "sigtools_v1.3.1.zip");
+            zipFile = fullfile(testCase.Root, "docs", "dev", "inputs", "sigtools_v1.3.1.zip");
             testCase.assertTrue(isfile(zipFile), "Archive missing: " + zipFile);
             tmp = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             unzip(zipFile, tmp);
