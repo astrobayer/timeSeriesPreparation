@@ -139,12 +139,12 @@ function report = checkAlignment(obs, ref, options)
 %
 %   REFERENCES
 %     docs/CONCEPT.md section 6.1 (row 3); v3 F2 and WP-02 item 3
-%     (docs/inputs/HANDOVER_AccelCal_v3.md); v2 crossCorrLag.
+%     (docs/dev/inputs/HANDOVER_AccelCal_v3.md); v2 crossCorrLag.
 %
 %   See also timeSeriesPreparation.align, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         obs (1,1) timeSeriesPreparation.Arc

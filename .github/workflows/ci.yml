@@ -88,8 +88,8 @@ jobs:
       script: |
         python3 deps/ci-actions/matlab-audit/audit.py --config .github/matlab-audit.json --root .
         python3 deps/ci-actions/matlab-docs/generate.py --config .github/matlab-docs.json --root . --check
-        python3 tests/tools/checkTierRepresentatives.py --selftest   # D-27 rule 5 (2.3.3)
-        python3 tests/tools/checkTierRepresentatives.py
+        python3 tools/checkTierRepresentatives.py --selftest   # D-27 rule 5 (2.3.3)
+        python3 tools/checkTierRepresentatives.py
       # D6: the fast tier must take 5 min or less on A8 (8.07 min before
       # 2.0.0, run 46191856275); 8 is the hard stop. A dispatched deep run
       # needs more: set by the tier.

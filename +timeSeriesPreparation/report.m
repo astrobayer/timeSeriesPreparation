@@ -97,13 +97,13 @@ function out = report(res, options)
 %     speed only. The page embeds the PNGs, about 0.1 to 0.5 MB each.
 %
 %   REFERENCES
-%     docs/CONCEPT.md 10.1 (X-11), docs/inputs/HANDOVER_AccelCal_v3.md
+%     docs/CONCEPT.md 10.1 (X-11), docs/dev/inputs/HANDOVER_AccelCal_v3.md
 %     WP-20; HANDOVER X-11.
 %
 %   See also timeSeriesPreparation.run, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.noiseReference.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         res (1,1) struct

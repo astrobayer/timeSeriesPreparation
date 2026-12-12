@@ -99,12 +99,12 @@ function [S, f, info] = arma2psd(b, a, Fs, options)
 %   REFERENCES
 %     G. E. P. Box, G. M. Jenkins (1970), Time Series Analysis: Forecasting
 %     and Control, Holden-Day (ARMA spectrum). sigtools v1.3.1 HANDOFF
-%     (docs/inputs), section 5 (PSD scaling).
+%     (docs/dev/inputs), section 5 (PSD scaling).
 %
 %   See also timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.synthTimeSeries.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}

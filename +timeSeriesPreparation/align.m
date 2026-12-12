@@ -96,12 +96,12 @@ function out = align(obs, ref, options)
 %
 %   REFERENCES
 %     docs/CONCEPT.md sections 5.2 (units), 6.1 (row 3); v3 WP-11 item 1
-%     and F2 (docs/inputs/HANDOVER_AccelCal_v3.md); v2 alignAccelSeries.
+%     and F2 (docs/dev/inputs/HANDOVER_AccelCal_v3.md); v2 alignAccelSeries.
 %
 %   See also timeSeriesPreparation.checkAlignment, timeSeriesPreparation.Arc, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         obs (1,1) timeSeriesPreparation.Arc

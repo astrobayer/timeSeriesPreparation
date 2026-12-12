@@ -1,12 +1,29 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.62 · 2026-12-11 · one setup, one test entry point, absolute paths, release 3.0.0**
+**Revision 0.63 · 2026-12-12 · the common repository layout, release 3.0.1**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## The common repository layout, release 3.0.1 — 2026-12-12; scope frozen 2026-12-12
+
+The owner, 2026-12-12: "Consolidate the file structure of each repo. They should be
+similar for easy orientation" (ci-admin `docs/REPO_LAYOUT.md`). PATCH 3.0.1; no function,
+option or identifier changes.
+
+- Moved: `demos/` -> `examples/` (setup puts it on the path); `tests/tools/pyxcheck` ->
+  `tests/oracles/pyxcheck`; `tests/tools/checkTierRepresentatives.py` -> `tools/`;
+  `docs/inputs` and `docs/references` -> `docs/dev/`. New `CLAUDE.md`; the README opens
+  with Install, Tests, Data, Layout, Documentation, Licence.
+- `html/buildSearchDatabase.m` stays: the shared docs generator writes it there.
+- Static: shared audit 184 files at 3.0.1 clean (footers rewritten, catalogue rewritten),
+  docs generator 98 files in sync, tier representatives 0 findings and its self-test.
+  No MATLAB in the session (tier B); A8 runs the fast tier on the pull request.
 
 ---
 

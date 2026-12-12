@@ -63,12 +63,12 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %
 %   REFERENCES
 %     G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis:
-%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/inputs).
+%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs).
 %
 %   See also timeSeriesPreparation.tsmodels.tsPacf, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}

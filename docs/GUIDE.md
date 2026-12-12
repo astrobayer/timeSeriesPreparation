@@ -371,7 +371,7 @@ Rules:
 
 ## 6. Stage C — collect the references
 
-The single bibliography is the register `docs/references/REFERENCES.md` in
+The single bibliography is the register `docs/dev/references/REFERENCES.md` in
 timeSeriesPreparation (created 2026-09-19).
 - Each row: id, full citation, where the local copy lives, what it is needed
   for.

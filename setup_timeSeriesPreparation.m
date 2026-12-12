@@ -8,7 +8,7 @@ function info = setup_timeSeriesPreparation(options)
 %     The one setup of this toolbox (docs/DATA_POOL.md section 5; the
 %     convention of every astrobayer toolbox, 3.0.0). It
 %       1. adds the repository root (the folder holding
-%          +timeSeriesPreparation) and demos/ to the MATLAB path and, with
+%          +timeSeriesPreparation) and examples/ to the MATLAB path and, with
 %          Save (the default), writes the path with savepath, so it
 %          survives a restart of MATLAB; a savepath that fails (pathdef.m
 %          not writable) is a warning, and the path of this session stays
@@ -83,7 +83,7 @@ function info = setup_timeSeriesPreparation(options)
 %     docs/CONCEPT.md section 3.1; docs/DATA_POOL.md sections 1, 5 and 6.
 %   See also runTest_timeSeriesPreparation, timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport.
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         options.Save (1,1) logical = true
@@ -111,7 +111,7 @@ function info = setup_timeSeriesPreparation(options)
     end
 
     root = string(fileparts(mfilename("fullpath")));
-    addpath(char(root), char(fullfile(root, "demos")));
+    addpath(char(root), char(fullfile(root, "examples")));
 
     info = struct("root", root, "version", timeSeriesPreparation.internal.toolboxVersion(), ...
         "gracefoReading", ~isempty(meta.package.fromName('gracefoReading')), ...

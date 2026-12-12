@@ -169,7 +169,7 @@ L0  +spectral  (sigtools/spectral: 10 functions)      +tsmodels (sigtools/tsmode
 - The sigtools functions keep their names inside two sub-packages, e.g.
   `timeSeriesPreparation.spectral.psd2arma` and
   `timeSeriesPreparation.tsmodels.tsFitSarima`. `sigtoolsDemo` moves to
-  `demos/`.
+  `examples/`.
 - **No least-squares estimator.**
   - `bootstrap` and `crossval` take a statistic handle.
   - `fill` with collocation takes a covariance model, built by
@@ -641,7 +641,7 @@ day), matching the filter outputs below.
 
 ### 9.3 Verification results of 2026-09-19 — measured
 
-Evidence is a registered document (`docs/references/REFERENCES.md`) with its
+Evidence is a registered document (`docs/dev/references/REFERENCES.md`) with its
 page, or real bytes with the file named.
 
 | item | status | result | evidence |

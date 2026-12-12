@@ -3,6 +3,18 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 3.0.1 — 2026-12-12
+
+PATCH: the file layout every astrobayer toolbox shares (ci-admin
+`docs/REPO_LAYOUT.md`). No function, option or identifier changes.
+
+- `demos/` is `examples/`; the setup puts `examples/` on the path.
+- The Python oracles of `tests/tools/pyxcheck` are in `tests/oracles/pyxcheck`;
+  `checkTierRepresentatives.py` is in `tools/`.
+- `docs/inputs` and `docs/references` are in `docs/dev/`.
+- New `CLAUDE.md`; the README opens with Install, Tests, Data, Layout,
+  Documentation and Licence.
+
 ## 3.0.0 — 2026-12-11
 
 MAJOR: one setup and one test entry point, named after the repository; nothing

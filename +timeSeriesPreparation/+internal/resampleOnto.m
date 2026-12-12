@@ -64,12 +64,12 @@ function [yq, info] = resampleOnto(t, y, valid, tq, method, maxGap)
 %
 %   REFERENCES
 %     docs/CONCEPT.md sections 5.1, 6.1; v3 WP-11 item 1
-%     (docs/inputs/HANDOVER_AccelCal_v3.md); v2 alignAccelSeries.
+%     (docs/dev/inputs/HANDOVER_AccelCal_v3.md); v2 alignAccelSeries.
 %
 %   See also timeSeriesPreparation.align, timeSeriesPreparation.checkAlignment, interp1.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     M = size(y, 2);
     yq = NaN(numel(tq), M);

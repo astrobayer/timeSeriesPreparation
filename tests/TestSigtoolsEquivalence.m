@@ -5,7 +5,7 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 %     X-02 changed sigtools' conventions (arguments blocks, identifiers,
 %     help, one Lyapunov solver, plotting split out) and promised the
 %     numbers unchanged (CONCEPT 10.1, 12.5). This is the gate. The archived
-%     docs/inputs/sigtools_v1.3.1.zip is unzipped into a temporary folder
+%     docs/dev/inputs/sigtools_v1.3.1.zip is unzipped into a temporary folder
 %     and its spectral/ and tsmodels/ put on the path, where the original
 %     functions answer to their unqualified names. Each case calls the
 %     original and the converted function on the same data, with the
@@ -42,7 +42,7 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
 %                   departure that no longer departs is reported.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case
@@ -61,7 +61,7 @@ classdef TestSigtoolsEquivalence < matlab.unittest.TestCase
     methods (TestClassSetup)
         function archiveOnPath(testCase)
             root = fileparts(fileparts(mfilename("fullpath")));
-            zipFile = fullfile(root, "docs", "inputs", "sigtools_v1.3.1.zip");
+            zipFile = fullfile(root, "docs", "dev", "inputs", "sigtools_v1.3.1.zip");
             testCase.assertTrue(isfile(zipFile), "Archive missing: " + zipFile);
             tmp = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder;
             unzip(zipFile, tmp);
