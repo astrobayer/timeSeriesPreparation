@@ -176,7 +176,9 @@ def main():
     if '--selftest' in sys.argv:
         selftest()
         return 0
-    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # tests/ of this repository, never the whole tree: CI checks the dependencies
+    # out into deps/, and their tests are not this suite.
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tests')
     findings = check(root)
     for line in findings:
         print('tier: ' + line)
