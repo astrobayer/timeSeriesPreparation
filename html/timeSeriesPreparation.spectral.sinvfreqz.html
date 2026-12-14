@@ -46,7 +46,7 @@ th { background: #f0f0f0; }
 <tr><td><code>a</code></td><td>1,na+1</td><td><code>double</code></td><td>&mdash;</td><td>- Denominator coefficients [1 a1 ... a_na].</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>sigtools HANDOFF section 3 (NumPy re-derivation of the exact logic): a known ARMA is recovered to about 1e-15, and a smooth 4th-order low-pass target is fitted to 0.0075 dB RMS, stable and minimum-phase. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>sigtools HANDOFF section 3 (NumPy re-derivation of the exact logic): a known ARMA is recovered to about 1e-15, and a smooth 4th-order low-pass target is fitted to 0.0075 dB RMS, stable and minimum-phase. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.</p>
 <h2>Errors</h2>
 <p>(none) Non-numeric input, orders that are not non-negative integer scalars, or a maxIter that is not a positive integer are refused by the arguments block with a MATLAB: identifier.</p>
 <h2>Example</h2>
@@ -57,9 +57,9 @@ Hd = timeSeriesPreparation.spectral.sfreqz([1 -0.5 0.2], [1 -1.2 0.6], w);
 <h2>Limitations</h2>
 <p>No user weights and no stability enforcement: an unstable or non-minimum-phase result is possible, and psd2arma reflects such roots afterwards. The least-squares matrix is ill-conditioned for high orders.</p>
 <h2>References</h2>
-<p>C. K. Sanathanan, J. Koerner (1963), IEEE Trans. Autom. Control 8(1), 56-58. E. C. Levy (1959), IRE Trans. Autom. Control 4(1), 37-44. sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>C. K. Sanathanan, J. Koerner (1963), IEEE Trans. Autom. Control 8(1), 56-58. E. C. Levy (1959), IRE Trans. Autom. Control 4(1), 37-44. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.sfreqz</code>, <code>timeSeriesPreparation.spectral.sstmcb</code>, <code>timeSeriesPreparation.spectral.psd2arma</code>, <code>timeSeriesPreparation.spectral.arma2psd</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/sinvfreqz.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/sinvfreqz.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

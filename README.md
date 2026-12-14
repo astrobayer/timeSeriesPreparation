@@ -11,7 +11,7 @@ rangingPreparation (LRI/KBR):
 - bootstrap and cross-validation;
 - correlation analysis.
 
-**Status: release 3.0.1** (the common repository layout; 3.0.0: one setup and one
+**Status: release 3.0.2** (the two archived inputs and the two suites that read one of them are removed; 3.0.1: the common repository layout; 3.0.0: one setup and one
 test entry point, as in every astrobayer toolbox; absolute paths, nothing looked up).
 Besides the list above it holds `run` on one arc or a campaign (an Arc
 array), the stage cache, the NetCDF export and `report`, for GRACE-FO and

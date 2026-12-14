@@ -26,7 +26,7 @@ classdef TestCrnKernel < matlab.unittest.TestCase
 %                      has no batched form; crnApply carries both.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-09-23 08:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-09-23 08:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Preset = {'ACC', 'KBR'}

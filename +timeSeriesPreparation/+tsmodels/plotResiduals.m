@@ -38,12 +38,12 @@ function h = plotResiduals(out)
 %     Always a new figure.
 %
 %   REFERENCES
-%     sigtools v1.3.1 tsCheckResiduals (docs/dev/inputs), its plot branch.
+%     sigtools v1.3.1 tsCheckResiduals (the archive, in docs/dev/inputs to 3.0.1), its plot branch.
 %
 %   See also timeSeriesPreparation.tsmodels.tsCheckResiduals, timeSeriesPreparation.tsmodels.tsLjungBox.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         out (1,1) struct

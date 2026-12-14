@@ -51,7 +51,7 @@ th { background: #f0f0f0; }
 <tr><td><code>hi</code></td><td>h,1</td><td><code>double</code></td><td>&mdash;</td><td>- Upper bound of the (1 - alpha) interval.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>sigtools v1.3.1 but for 2.2.0&#x27;s fixes: an exact-ML model is forecast from its Kalman state (the exact conditional mean; v1.3.1 fed its scaled standardised innovations into the MA recursion, off by 0.15 % at theta = 0.99 and n = 100), and the bootstrap pool of a CSS model leaves out the residuals CSS fixes at zero. TestSigtoolsEquivalence lists these as departures. The sigtools HANDOFF (section 3) records: the seasonal path against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se within about 0.3 % and the one-step se exactly; the bootstrap half-width reproduces the Gaussian one to about 1-3 % for Gaussian residuals, with about nominal out-of-sample coverage for Gaussian and skewed innovations. The normal quantile is good to about 1e-9 (the source&#x27;s comment on its Acklam approximation).</p>
+<p>sigtools v1.3.1 but for 2.2.0&#x27;s fixes: an exact-ML model is forecast from its Kalman state (the exact conditional mean; v1.3.1 fed its scaled standardised innovations into the MA recursion, off by 0.15 % at theta = 0.99 and n = 100), and the bootstrap pool of a CSS model leaves out the residuals CSS fixes at zero. TestSigtoolsEquivalence (to 3.0.1) listed these as departures. The sigtools HANDOFF (section 3) records: the seasonal path against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se within about 0.3 % and the one-step se exactly; the bootstrap half-width reproduces the Gaussian one to about 1-3 % for Gaussian residuals, with about nominal out-of-sample coverage for Gaussian and skewed innovations. The normal quantile is good to about 1e-9 (the source&#x27;s comment on its Acklam approximation).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -68,6 +68,6 @@ th { background: #f0f0f0; }
 <p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, G. M. Ljung (2015), Time Series Analysis: Forecasting and Control, 5th ed., Wiley. J. Durbin, S. J. Koopman (2012), Time Series Analysis by State Space Methods, 2nd ed., Oxford University Press. P. J. Acklam (2003), An algorithm for computing the inverse normal cumulative distribution function. sigtools v1.3.1 HANDOFF, section 3.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsFitArima</code>, <code>timeSeriesPreparation.tsmodels.tsFitSarima</code>, <code>timeSeriesPreparation.tsmodels.tsIntegrate</code>, <code>timeSeriesPreparation.tsmodels.tsModelDisp</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsForecast.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsForecast.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

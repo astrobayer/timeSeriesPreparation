@@ -50,7 +50,7 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD, options)
 %     The recursion is exact up to rounding; a denominator below eps is
 %     replaced by +/-eps. The PSD projection stops at a change below 1e-10
 %     or after 100 sweeps. Unchanged from sigtools v1.3.1;
-%     TestSigtoolsEquivalence holds it bit for bit.
+%     TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.
 %
 %   ERRORS
 %     Gaps:
@@ -83,12 +83,12 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD, options)
 %   REFERENCES
 %     J. Durbin (1960), Rev. Int. Stat. Inst. 28(3), 233-244.
 %     G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis:
-%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs).
+%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).
 %
 %   See also timeSeriesPreparation.tsmodels.tsAcf, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}

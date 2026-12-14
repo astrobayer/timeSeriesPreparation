@@ -1,12 +1,39 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.63 · 2026-12-12 · the common repository layout, release 3.0.1**
+**Revision 0.64 · 2026-12-14 · the archives and their two suites removed, release 3.0.2**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## The archives and their two suites removed, release 3.0.2 — 2026-12-14; scope frozen 2026-12-14
+
+The owner, 2026-12-14, on the way to a public repository (ci-admin CI_GUIDE D-29):
+"timeSeriesPreparation: remove both and two suites. The equivalence has been proven."
+PATCH 3.0.2; no function, option or identifier changes, no numerical result changes.
+
+- Removed: `docs/dev/inputs/AccelBiasScaleToolbox_v2.4.2.zip`,
+  `docs/dev/inputs/sigtools_v1.3.1.zip`, `tests/TestSigtoolsEquivalence.m` (42 tests),
+  `tests/TestSigtoolsImport.m` (1 test). The history is rewritten without the two
+  archives and lives in a fresh repository; tag `v3.0.1` no longer contains them.
+- **Lost, and accepted by the owner:** the bit-for-bit gate against sigtools v1.3.1
+  (ORC-8) and, with the suite's help text, its list of deliberate departures. The
+  table "R-014 ..." of release 2.2.0 below still names the cases the numerics review
+  changed.
+- New: `tests/TestSigtoolsLegacyList.m`, fast, one test; the representative of
+  `TestSigtoolsLegacy/legacyCaseCountIsTwentyNine` in place of
+  `TestSigtoolsImport/archiveIsCoveredCompletely`. No owner exception was added to
+  `tools/checkTierRepresentatives.py`.
+- Help texts: 26 mentions of `TestSigtoolsEquivalence` and 19 references into the
+  sigtools archive now say "to 3.0.1". `LICENSE` names Matthias Weigelt.
+- Static: shared audit, docs generator, tier representatives and its self-test (see
+  the pull request for the counts). **No MATLAB in the session (tier B): the new test
+  was checked against the two sources in Python only; A8 runs it on the pull
+  request.**
 
 ---
 

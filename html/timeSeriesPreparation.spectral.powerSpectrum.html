@@ -29,7 +29,7 @@ spec = timeSeriesPreparation.spectral.powerSpectrum(Fs, x, Type = &quot;amplitud
 spec = timeSeriesPreparation.spectral.powerSpectrum(dt, x, WelchAverages = 8)
 spec = [timeSeriesPreparation.spectral.powerSpectrum(t1, x1, Label = &quot;A&quot;), timeSeriesPreparation.spectral.powerSpectrum(t2, x2, Label = &quot;B&quot;)]</code></pre>
 <h2>Description</h2>
-<p>The estimation half of sigtools&#x27; plotPowerSpectrum, split off so that numbers never require a figure (owner decision 2026-09-23, X-02). The arithmetic is v1.3.1&#x27;s; TestSigtoolsEquivalence compares it with the archive.</p>
+<p>The estimation half of sigtools&#x27; plotPowerSpectrum, split off so that numbers never require a figure (owner decision 2026-09-23, X-02). The arithmetic is v1.3.1&#x27;s; TestSigtoolsEquivalence (to 3.0.1) compared it with the archive.</p>
 <p>The first input carries the sampling in one of five forms: double time stamps in s (any origin); int64 GPS nanoseconds, the package&#x27;s time convention, converted to seconds after t(1) exactly in int64; datetime stamps; duration stamps or one duration sample step; one double sampling rate in Hz.</p>
 <p>An evenly sampled, gap-free series gets a Welch-averaged windowed FFT periodogram; a series with NaN gaps or uneven sampling gets a Lomb-Scargle periodogram (floating-mean GLS by default, Zechmeister and Kuerster 2009). Both use one scaling: power      one-sided PSD, unit^2/Hz, S(f) = 2 |X|^2 / (fs sum w^2) amplitude  sinusoid amplitude, unit so A sin(2 pi f0 t) peaks at about A in the amplitude spectrum whatever the sampling. The PSD follows sigtools&#x27; convention (trapz(f, S) = variance), shared with arma2psd and synthTimeSeries.</p>
 <p>FAP gives false-alarm levels for a Lomb-Scargle series: &quot;analytic&quot; uses M = round(T_span (f_max - f_min)), at least 1, independent frequencies of the searched grid f_min..f_max; &quot;bootstrap&quot; shuffles the data over the fixed sampling times NBoot times. Both assume a white-noise null; a red-noise record looks over-significant with either. NPeaks returns the highest distinct maxima of the Type quantity, at least MinPeakDistance apart (default the Rayleigh resolution 1/T_span), refined by a 3-point parabola. Several series are one struct array: concatenate the results.</p>
@@ -97,9 +97,9 @@ spec = timeSeriesPreparation.spectral.powerSpectrum(t, sin(2*pi*3*t), Type = &qu
 <h2>Limitations</h2>
 <p>One series per call. The bootstrap FAP draws from the global random stream (randperm); set rng for reproducible levels. Lomb-Scargle costs O(N M) with M frequencies.</p>
 <h2>References</h2>
-<p>P. D. Welch (1967), IEEE Trans. Audio Electroacoust. 15(2), 70-73. J. D. Scargle (1982), ApJ 263, 835-853. M. Zechmeister, M. Kuerster (2009), A&amp;A 496, 577-584. F. J. Harris (1978), Proc. IEEE 66(1), 51-83 (windows). D. B. Percival, A. T. Walden (1993), Spectral Analysis for Physical Applications, Cambridge University Press, section 7.1 (equivalent dof of WOSA). sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>P. D. Welch (1967), IEEE Trans. Audio Electroacoust. 15(2), 70-73. J. D. Scargle (1982), ApJ 263, 835-853. M. Zechmeister, M. Kuerster (2009), A&amp;A 496, 577-584. F. J. Harris (1978), Proc. IEEE 66(1), 51-83 (windows). D. B. Percival, A. T. Walden (1993), Spectral Analysis for Physical Applications, Cambridge University Press, section 7.1 (equivalent dof of WOSA). sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.plotPowerSpectrum</code>, <code>timeSeriesPreparation.spectral.allanVariance</code>, <code>timeSeriesPreparation.spectral.spec2acv</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/powerSpectrum.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/powerSpectrum.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -38,7 +38,7 @@ th { background: #f0f0f0; }
 <tr><td><code>x</code></td><td>M+d,1</td><td><code>double</code></td><td>&mdash;</td><td>- Reconstructed series on the original scale, M = numel(y), d = numel(x0).</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Exact up to rounding in the cumulative sums; tsIntegrate(tsDiff(x, d)) returns x to rounding. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>Exact up to rounding in the cumulative sums; tsIntegrate(tsDiff(x, d)) returns x to rounding. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.</p>
 <h2>Errors</h2>
 <p>(none) A non-numeric, complex or non-finite y, or a non-numeric x0, is refused by the arguments block with a MATLAB: identifier.</p>
 <h2>Example</h2>
@@ -49,9 +49,9 @@ xr = timeSeriesPreparation.tsmodels.tsIntegrate(y, x0);</code></pre>
 <h2>Limitations</h2>
 <p>Lag-1 levels only, matching tsDiff. The rounding error of the cumulative sums grows with the length and with d.</p>
 <h2>References</h2>
-<p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsDiff</code>, <code>timeSeriesPreparation.tsmodels.tsForecast</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsIntegrate.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsIntegrate.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

@@ -44,12 +44,12 @@ function h = plotPsd2armaFit(results)
 %     draws two panels.
 %
 %   REFERENCES
-%     sigtools v1.3.1 psd2arma (docs/dev/inputs), its Display branch.
+%     sigtools v1.3.1 psd2arma (the archive, in docs/dev/inputs to 3.0.1), its Display branch.
 %
 %   See also timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.plotPowerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         results (1,1) struct

@@ -11,7 +11,7 @@ function spec = powerSpectrum(tOrFs, x, options)
 %   DESCRIPTION
 %     The estimation half of sigtools' plotPowerSpectrum, split off so that
 %     numbers never require a figure (owner decision 2026-09-23, X-02).
-%     The arithmetic is v1.3.1's; TestSigtoolsEquivalence compares it with
+%     The arithmetic is v1.3.1's; TestSigtoolsEquivalence (to 3.0.1) compared it with
 %     the archive.
 %
 %     The first input carries the sampling in one of five forms: double
@@ -199,12 +199,12 @@ function spec = powerSpectrum(tOrFs, x, options)
 %     51-83 (windows). D. B. Percival, A. T. Walden (1993), Spectral
 %     Analysis for Physical Applications, Cambridge University Press,
 %     section 7.1 (equivalent dof of WOSA). sigtools v1.3.1 HANDOFF
-%     (docs/dev/inputs).
+%     (the archive, in docs/dev/inputs to 3.0.1).
 %
 %   See also timeSeriesPreparation.spectral.plotPowerSpectrum, timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.spec2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tOrFs

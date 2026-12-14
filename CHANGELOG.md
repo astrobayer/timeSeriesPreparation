@@ -3,6 +3,38 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 3.0.2 — 2026-12-14
+
+PATCH: the repository becomes public, and two archives leave it. No function,
+option or identifier changes; no numerical result changes.
+
+Removed (the owner, 2026-12-14: "remove both and two suites. The equivalence has
+been proven."):
+
+- `docs/dev/inputs/AccelBiasScaleToolbox_v2.4.2.zip` and
+  `docs/dev/inputs/sigtools_v1.3.1.zip`, from the tree and from the history (the
+  repository is a fresh one; the old one is archived privately). Their digests
+  stay in `docs/dev/inputs/README.md`.
+- `TestSigtoolsEquivalence` (ORC-8, 42 tests: every converted sigtools function
+  against v1.3.1, bit for bit or as a listed departure) and `TestSigtoolsImport`
+  (1 test: the archive is covered completely). Both unzipped the sigtools
+  archive. **What is lost with them:** no test compares the functions with
+  sigtools v1.3.1 any more, and the list of deliberate departures that
+  `TestSigtoolsEquivalence` carried in its help is no longer in the repository
+  (HANDOVER, release 2.2.0, keeps the table of the numerics review). The
+  functions' own suites and `TestNumericsReview` are unchanged.
+
+Changed:
+
+- Help texts that said `TestSigtoolsEquivalence` holds or compares something say
+  that it did so to 3.0.1; references into the sigtools archive say that it was in
+  `docs/dev/inputs` to 3.0.1. 26 mentions and 19 locations; generated pages follow.
+- `TestSigtoolsLegacy/legacyCaseCountIsTwentyNine` names a new fast representative
+  (CI_GUIDE D-27, rule 5): `TestSigtoolsLegacyList/runnerNamesTheCasesOfTheList`
+  (new), which holds without running the legacy runner that its case table, its
+  local functions and `TestSigtoolsLegacy`'s `Case` list are the same 29 names.
+- `LICENSE`: the copyright holder is Matthias Weigelt (was `astrobayer`).
+
 ## 3.0.1 — 2026-12-12
 
 PATCH: the file layout every astrobayer toolbox shares (ci-admin

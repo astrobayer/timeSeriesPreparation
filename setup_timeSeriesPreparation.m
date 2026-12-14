@@ -83,7 +83,7 @@ function info = setup_timeSeriesPreparation(options)
 %     docs/CONCEPT.md section 3.1; docs/DATA_POOL.md sections 1, 5 and 6.
 %   See also runTest_timeSeriesPreparation, timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport.
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         options.Save (1,1) logical = true

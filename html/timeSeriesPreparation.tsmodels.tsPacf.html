@@ -50,7 +50,7 @@ th { background: #f0f0f0; }
 <tr><td><code>conf</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- Half-width of the 95 % white-noise band.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>The recursion is exact up to rounding; a denominator below eps is replaced by +/-eps. The PSD projection stops at a change below 1e-10 or after 100 sweeps. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>The recursion is exact up to rounding; a denominator below eps is replaced by +/-eps. The PSD projection stops at a change below 1e-10 or after 100 sweeps. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -70,9 +70,9 @@ th { background: #f0f0f0; }
 <h2>Limitations</h2>
 <p>The projection is a heuristic nearest point, not a certified Frobenius-nearest one, and costs an eigendecomposition of a (maxLag+1)-square matrix per sweep. Without it, heavy gapping can give |PACF| &gt; 1.</p>
 <h2>References</h2>
-<p>J. Durbin (1960), Rev. Int. Stat. Inst. 28(3), 233-244. G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>J. Durbin (1960), Rev. Int. Stat. Inst. 28(3), 233-244. G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsAcf</code>, <code>timeSeriesPreparation.tsmodels.tsFitArima</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsPacf.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsPacf.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

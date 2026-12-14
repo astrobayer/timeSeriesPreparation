@@ -107,13 +107,13 @@ function model = tsFitArima(x, p, d, q, options)
 %                               flag 1. A "yw" model has no nObs, obs and
 %                               condition, stdErr is [] and k = p+2. The
 %                               fields that depend on the method are kept
-%                               as in v1.3.1 (TestSigtoolsEquivalence);
+%                               as in v1.3.1 (TestSigtoolsEquivalence, to 3.0.1);
 %                               test them with isfield.
 %
 %   ACCURACY
 %     sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the
 %     reparametrisation, standard-error steps, nObs and the CSS
-%     conditioning sample), which TestSigtoolsEquivalence lists as
+%     conditioning sample), which TestSigtoolsEquivalence (to 3.0.1) listed as
 %     departures. The sigtools HANDOFF (section 3) records independent NumPy
 %     re-derivations: the exact AR(1) log-likelihood matches the closed-form
 %     Gaussian density to about 1e-12; the Richardson-Hessian standard
@@ -182,7 +182,7 @@ function model = tsFitArima(x, p, d, q, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitAR, timeSeriesPreparation.tsmodels.tsFitMA, timeSeriesPreparation.tsmodels.tsFitARMA, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x

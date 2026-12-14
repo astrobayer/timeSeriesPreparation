@@ -65,7 +65,7 @@ th { background: #f0f0f0; }
 <tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: df, dt, N, resampled, resampleSpace, nBadBins; varIn (trapz of the input PSD); variance (R(0) after smoothing and taper, as in arma2acv and synthTimeSeries); varOut (deprecated in 2.3.0, removed in 3.0.0), the same value; windowLoss, 1 - variance/varIn; integralTimescale, trapz(lags,R)/R(0), s; firstZero and tauDecorr, first crossing of 0 and 1/e, s (NaN if none); Rstd (L,1), [] unless DOF (for &quot;acf&quot; normalised by R(0), neglecting the R(0) uncertainty).</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>With Taper &quot;none&quot; and Smooth &quot;none&quot;, R(0) equals trapz(f,S) exactly and &quot;ifft&quot; and &quot;direct&quot; agree to rounding error (sigtools v1.3.1). The &quot;direct&quot; R(0) is NUFFT-accurate, about 1e-12, and arma2acv equals spec2acv(arma2psd(...)) at integer lags to about 1e-15 on a fine grid (sigtools HANDOFF sections 3 and 3a). Resampling and zero-padding add the interpolation error of the input grid. The numbers are sigtools v1.3.1&#x27;s (TestSigtoolsEquivalence) except Sided &quot;two&quot; on a grid without negative frequencies (2.3.0).</p>
+<p>With Taper &quot;none&quot; and Smooth &quot;none&quot;, R(0) equals trapz(f,S) exactly and &quot;ifft&quot; and &quot;direct&quot; agree to rounding error (sigtools v1.3.1). The &quot;direct&quot; R(0) is NUFFT-accurate, about 1e-12, and arma2acv equals spec2acv(arma2psd(...)) at integer lags to about 1e-15 on a fine grid (sigtools HANDOFF sections 3 and 3a). Resampling and zero-padding add the interpolation error of the input grid. The numbers are sigtools v1.3.1&#x27;s (TestSigtoolsEquivalence, to 3.0.1) except Sided &quot;two&quot; on a grid without negative frequencies (2.3.0).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -97,9 +97,9 @@ S  = 1./(1 + (f/50).^4);
 <h2>Limitations</h2>
 <p>The spectrum is assumed zero outside the given band, so an undersampled low-frequency end biases long lags and R(0). The uncertainty assumes independent chi-square bins before smoothing.</p>
 <h2>References</h2>
-<p>N. Wiener (1930), Acta Math. 55, 117-258; A. Khintchine (1934), Math. Ann. 109, 604-615 (Wiener-Khinchin theorem). J. S. Bendat, A. G. Piersol (2010), Random Data, 4th ed., Wiley (spectral uncertainty). sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>N. Wiener (1930), Acta Math. 55, 117-258; A. Khintchine (1934), Math. Ann. 109, 604-615 (Wiener-Khinchin theorem). J. S. Bendat, A. G. Piersol (2010), Random Data, 4th ed., Wiley (spectral uncertainty). sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.arma2acv</code>, <code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.psd2arma</code>, <code>timeSeriesPreparation.spectral.powerSpectrum</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/spec2acv.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/spec2acv.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

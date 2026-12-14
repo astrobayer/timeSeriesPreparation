@@ -65,8 +65,8 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
 %     That of tsFitSarima for each fit; the search itself is exhaustive over
 %     the grid. The exact-ML SARIMA likelihood reproduces the direct
 %     multivariate-normal density to about 1e-14 (sigtools v1.3.1 HANDOFF,
-%     section 3). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence
-%     holds it bit for bit.
+%     section 3). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1)
+%     held it bit for bit.
 %
 %   ERRORS
 %     Options:
@@ -95,13 +95,13 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
 %
 %   REFERENCES
 %     G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis:
-%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs),
+%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1),
 %     sections 3 and 6.
 %
 %   See also timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}

@@ -94,13 +94,13 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %                               (tsFitArima's obs is (N,1) on x). No
 %                               standard errors. condition and obs exist
 %                               only for their method, as in v1.3.1
-%                               (TestSigtoolsEquivalence); test them with
+%                               (TestSigtoolsEquivalence, to 3.0.1); test them with
 %                               isfield.
 %
 %   ACCURACY
 %     sigtools v1.3.1 but for the fixes of 2.2.0 (MA sign of the
 %     reparametrisation, the CSS conditioning sample), which
-%     TestSigtoolsEquivalence lists as departures. The sigtools HANDOFF (section 3) records that the
+%     TestSigtoolsEquivalence (to 3.0.1) listed as departures. The sigtools HANDOFF (section 3) records that the
 %     expanded-ARMA Kalman filter reproduces the direct multivariate-normal
 %     concentrated log-likelihood to about 1e-14, both for a complete
 %     series and with missing samples (gap filter against the density of
@@ -157,7 +157,7 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x

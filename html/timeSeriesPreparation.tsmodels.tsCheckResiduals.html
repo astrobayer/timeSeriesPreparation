@@ -39,7 +39,7 @@ out = timeSeriesPreparation.tsmodels.tsCheckResiduals(model, maxLag)</code></pre
 <tr><td><code>out</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: resid (N,1) standardised residuals, NaN at gaps; acf (L,1), lags 1..L; acfConf, the +/- white-noise band; lags and lbLags (L,1), both 1..L (the same vector under two names); lbP and lbQ (L,1), the Ljung-Box p-values and statistics; jbStat, jbP; qqSample (nObs,1), the sorted standardised residuals; qqTheoretical (nObs,1), the normal quantiles at (k - 0.5)/nObs.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>The Ljung-Box p-values are tsLjungBox&#x27;s upper tails; the Jarque-Bera p-value is the exact chi2(2) tail exp(-jbStat/2). The normal quantiles use the Acklam rational approximation, whose relative error is below 1.15e-9. The numbers are v1.3.1&#x27;s for an exact-ML model; TestSigtoolsEquivalence holds that case bit for bit.</p>
+<p>The Ljung-Box p-values are tsLjungBox&#x27;s upper tails; the Jarque-Bera p-value is the exact chi2(2) tail exp(-jbStat/2). The normal quantiles use the Acklam rational approximation, whose relative error is below 1.15e-9. The numbers are v1.3.1&#x27;s for an exact-ML model; TestSigtoolsEquivalence (to 3.0.1) held that case bit for bit.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -56,6 +56,6 @@ out = timeSeriesPreparation.tsmodels.tsCheckResiduals(timeSeriesPreparation.tsmo
 <p>G. M. Ljung, G. E. P. Box (1978), Biometrika 65(2), 297-303. C. M. Jarque, A. K. Bera (1980), Econ. Lett. 6(3), 255-259. P. J. Acklam (2003), An algorithm for computing the inverse normal cumulative distribution function.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.plotResiduals</code>, <code>timeSeriesPreparation.tsmodels.tsLjungBox</code>, <code>timeSeriesPreparation.tsmodels.tsAcf</code>, <code>timeSeriesPreparation.tsmodels.tsFitArima</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsCheckResiduals.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsCheckResiduals.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

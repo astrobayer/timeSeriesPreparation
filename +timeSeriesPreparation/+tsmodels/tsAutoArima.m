@@ -48,7 +48,7 @@ function [best, candidates] = tsAutoArima(x, maxAR, maxMA, d, options)
 %
 %   ACCURACY
 %     Each candidate is a tsFitArima fit, so sigtools v1.3.1's numbers but
-%     for tsFitArima's fixes of 2.2.0 (TestSigtoolsEquivalence lists them
+%     for tsFitArima's fixes of 2.2.0 (TestSigtoolsEquivalence (to 3.0.1) listed them
 %     as departures). The selection is only
 %     as good as the individual optima (fminsearch from four starts).
 %
@@ -86,7 +86,7 @@ function [best, candidates] = tsAutoArima(x, maxAR, maxMA, d, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x

@@ -90,7 +90,7 @@ function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, options)
 %     realisation scatters around the target like any Gaussian estimate.
 %     The numbers are sigtools v1.3.1's except the DC and Nyquist bins of
 %     the PSD path (2.2.0, N-015; 2.1.0 gave them twice the variance);
-%     TestSigtoolsEquivalence compares them with the archive.
+%     TestSigtoolsEquivalence (to 3.0.1) compared them with the archive.
 %
 %   ERRORS
 %     Input:
@@ -126,12 +126,12 @@ function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, options)
 %     (spectral representation). A. C. Harvey (1989), Forecasting,
 %     Structural Time Series Models and the Kalman Filter, Cambridge
 %     University Press (state space). sigtools v1.3.1 HANDOFF
-%     (docs/dev/inputs).
+%     (the archive, in docs/dev/inputs to 3.0.1).
 %
 %   See also timeSeriesPreparation.spectral.synthFromPsd, timeSeriesPreparation.spectral.synthFromArma, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.sfreqz.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         modelType

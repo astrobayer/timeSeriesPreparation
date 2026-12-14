@@ -62,7 +62,7 @@ th { background: #f0f0f0; }
 <tr><td><code>results</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: b, a, Fs, NoiseVariance; fGrid (NFrequencies+1,1) Hz; PSDtarget and PSDfit (NFrequencies+1,1); RMSErrorDb, MaxErrorDb (the achieved fit, dB); OrderInfo, always with the fields na, nb, searched, rmsErrDb (the sweep&#x27;s score of the chosen order, see step 5; NaN for a fixed Order) and aic (NaN unless OrderCriterion &quot;aic&quot;); Poles, Zeros; IsStable, IsMinPhaseZeros. The PascalCase fields keep their sigtools v1.3.1 names.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>results.RMSErrorDb and MaxErrorDb measure the achieved fit on the grid. For known ARMA targets, sinvfreqz recovers the generating filter to about 1e-15, and a smooth 4th-order low-pass is fitted to 0.0075 dB RMS (sigtools HANDOFF section 3, NumPy re-derivation). The numbers are sigtools v1.3.1&#x27;s (TestSigtoolsEquivalence), except the &quot;auto&quot; order of a target whose |H|^2 falls below eps: the old absolute floor scored every order 0 dB there and kept order 1 (2.3.0).</p>
+<p>results.RMSErrorDb and MaxErrorDb measure the achieved fit on the grid. For known ARMA targets, sinvfreqz recovers the generating filter to about 1e-15, and a smooth 4th-order low-pass is fitted to 0.0075 dB RMS (sigtools HANDOFF section 3, NumPy re-derivation). The numbers are sigtools v1.3.1&#x27;s (TestSigtoolsEquivalence, to 3.0.1), except the &quot;auto&quot; order of a target whose |H|^2 falls below eps: the old absolute floor scored every order 0 dB there and kept order 1 (2.3.0).</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -92,6 +92,6 @@ S = 1 ./ (1 + (f/5).^2).^2;
 <p>C. K. Sanathanan, J. Koerner (1963), IEEE Trans. Autom. Control 8(1), 56-58. K. Steiglitz, L. E. McBride (1965), IEEE Trans. Autom. Control 10(4), 461-464. A. V. Oppenheim, R. W. Schafer (2010), Discrete-Time Signal Processing, 3rd ed., section 13 (real cepstrum).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.plotPsd2armaFit</code>, <code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.sinvfreqz</code>, <code>timeSeriesPreparation.spectral.sstmcb</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/psd2arma.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/psd2arma.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

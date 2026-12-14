@@ -54,7 +54,7 @@ function out = tsCheckResiduals(model, maxLag)
 %     normal quantiles
 %     use the Acklam rational approximation, whose relative error is below
 %     1.15e-9. The numbers are v1.3.1's for an exact-ML model;
-%     TestSigtoolsEquivalence holds that case bit for bit.
+%     TestSigtoolsEquivalence (to 3.0.1) held that case bit for bit.
 %
 %   ERRORS
 %     Data (raised by the callees, passed through):
@@ -85,7 +85,7 @@ function out = tsCheckResiduals(model, maxLag)
 %   See also timeSeriesPreparation.tsmodels.plotResiduals, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsAcf, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
