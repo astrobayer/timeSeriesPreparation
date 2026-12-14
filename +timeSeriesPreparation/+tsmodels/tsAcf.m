@@ -36,8 +36,8 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %   ACCURACY
 %     Exact arithmetic of the estimator, no approximation beyond rounding.
 %     The band is the large-sample normal approximation (Box, Jenkins,
-%     Reinsel). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence
-%     holds it bit for bit.
+%     Reinsel). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1)
+%     held it bit for bit.
 %
 %   ERRORS
 %     Input:
@@ -63,12 +63,12 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %
 %   REFERENCES
 %     G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis:
-%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs).
+%     Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).
 %
 %   See also timeSeriesPreparation.tsmodels.tsPacf, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}

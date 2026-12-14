@@ -17,7 +17,7 @@ classdef TestSigtoolsDemos < matlab.unittest.TestCase
 %                 path after setup_timeSeriesPreparation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-11-28 20:15 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Demo = {'demo_plotPowerSpectrum', 'allanVariance_demo', ...

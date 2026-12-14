@@ -54,7 +54,7 @@ best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Metho
 <tr><td><code>tbl</code></td><td>R,9</td><td><code>double</code></td><td>&mdash;</td><td>- One row per successful fit, [p d q P D Q criterion aic bic], sorted ascending by the criterion (column 7). Unlike tsAutoArima&#x27;s (R,6) candidates it has no logL column (v1.3.1 layout, kept).</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>That of tsFitSarima for each fit; the search itself is exhaustive over the grid. The exact-ML SARIMA likelihood reproduces the direct multivariate-normal density to about 1e-14 (sigtools v1.3.1 HANDOFF, section 3). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>That of tsFitSarima for each fit; the search itself is exhaustive over the grid. The exact-ML SARIMA likelihood reproduces the direct multivariate-normal density to about 1e-14 (sigtools v1.3.1 HANDOFF, section 3). Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -68,9 +68,9 @@ best = timeSeriesPreparation.tsmodels.tsAutoSarima(x, [1 0 0], [1 0 0], 6, Metho
 <h2>Limitations</h2>
 <p>The cost grows with the product of the grid sizes, each fit with NStart optimiser starts. AIC/BIC across different d and D are not strictly comparable (see above). Only the tsFitSarima options listed above are forwarded.</p>
 <h2>References</h2>
-<p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (docs/dev/inputs), sections 3 and 6.</p>
+<p>G. E. P. Box, G. M. Jenkins, G. C. Reinsel, Time Series Analysis: Forecasting and Control, Wiley. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1), sections 3 and 6.</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsFitSarima</code>, <code>timeSeriesPreparation.tsmodels.tsAutoArima</code>, <code>timeSeriesPreparation.tsmodels.tsForecast</code>, <code>timeSeriesPreparation.tsmodels.tsModelDisp</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAutoSarima.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsAutoSarima.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

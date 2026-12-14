@@ -67,7 +67,7 @@ function [tau, avar, adev, info] = allanVariance(x, Fs, m, level)
 %     for edf >= 3. At 95 % its lower 2.5 % quantile errs by 16 % at edf 3,
 %     4 % at edf 5 and 0.7 % at edf 10 (measured against an exact quantile,
 %     2026-09-23), so the widest-tau bounds are rough. The bounds are
-%     sigtools v1.3.1's; TestSigtoolsEquivalence compares them with the
+%     sigtools v1.3.1's; TestSigtoolsEquivalence (to 3.0.1) compared them with the
 %     archive.
 %
 %   ERRORS
@@ -92,7 +92,7 @@ function [tau, avar, adev, info] = allanVariance(x, Fs, m, level)
 %   See also timeSeriesPreparation.spectral.plotAllanVariance, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.spec2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     x {mustBeNumeric}

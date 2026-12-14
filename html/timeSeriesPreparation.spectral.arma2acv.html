@@ -53,7 +53,7 @@ th { background: #f0f0f0; }
 <tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: variance (gamma(0) before any acf normalisation); method (&#x27;lyapunov&#x27; | &#x27;psi&#x27;); Poles, Zeros; IsStable (always true, see DESCRIPTION); NoiseVariance; integralTimescale, (0.5 + sum_(k=1..maxLag) rho(k)) dt, one-sided, in s with Fs, else in samples; dt (1 or 1/Fs); psiTerms (NaN for &quot;lyapunov&quot;); integralTime (deprecated in 2.3.0, removed in 3.0.0), the same value as integralTimescale. The PascalCase fields keep their sigtools v1.3.1 names.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>sigtools HANDOFF section 3 (NumPy re-derivation): the Lyapunov and psi methods agree to about 1e-15 across AR(1), MA(2), ARMA(2,1) and ARMA(1,3); the AR(1) and MA(q) closed forms are exact; arma2acv equals spec2acv(arma2psd(...)) at integer lags to about 1e-15 on a fine grid; the doubling Lyapunov solve matches the Kronecker solve to about 1e-15. The numbers are sigtools v1.3.1&#x27;s; TestSigtoolsEquivalence holds them bit for bit.</p>
+<p>sigtools HANDOFF section 3 (NumPy re-derivation): the Lyapunov and psi methods agree to about 1e-15 across AR(1), MA(2), ARMA(2,1) and ARMA(1,3); the AR(1) and MA(q) closed forms are exact; arma2acv equals spec2acv(arma2psd(...)) at integer lags to about 1e-15 on a fine grid; the doubling Lyapunov solve matches the Kronecker solve to about 1e-15. The numbers are sigtools v1.3.1&#x27;s; TestSigtoolsEquivalence (to 3.0.1) held them bit for bit.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -68,9 +68,9 @@ th { background: #f0f0f0; }
 <h2>Limitations</h2>
 <p>Stationary models only; no integrated (ARIMA) or seasonal differencing. Method &quot;psi&quot; is approximate for poles near the unit circle (truncation at 1e5 terms). info.integralTimescale is a finite sum up to maxLag, not the infinite integral, and a rectangle sum: spec2acv&#x27;s field of the same name is the trapezoid trapz(lags, R)/R(0), which differs by 0.5 rho(maxLag) dt.</p>
 <h2>References</h2>
-<p>P. J. Brockwell, R. A. Davis (1991), Time Series: Theory and Methods, 2nd ed., Springer, section 3.3 (ARMA autocovariance). A. C. Harvey (1989), Forecasting, Structural Time Series Models and the Kalman Filter, Cambridge University Press (state-space form). sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>P. J. Brockwell, R. A. Davis (1991), Time Series: Theory and Methods, 2nd ed., Springer, section 3.3 (ARMA autocovariance). A. C. Harvey (1989), Forecasting, Structural Time Series Models and the Kalman Filter, Cambridge University Press (state-space form). sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.spec2acv</code>, <code>timeSeriesPreparation.spectral.psd2arma</code>, <code>timeSeriesPreparation.spectral.synthTimeSeries</code>, <code>timeSeriesPreparation.internal.dlyap</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/arma2acv.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/arma2acv.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

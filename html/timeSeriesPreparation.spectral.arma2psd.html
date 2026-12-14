@@ -55,7 +55,7 @@ th { background: #f0f0f0; }
 <tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: variance (trapz(f,S) of the one-sided PSD; NaN for a single point), Poles, Zeros, IsStable, NoiseVariance, H (K,1) complex response.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>sigtools HANDOFF section 3 (NumPy re-derivation): the Parseval identity trapz(f,S) = sigma_w^2 sum(psi^2) holds to ratio 1.0, up to the trapezoidal quadrature error of the grid. The numbers are sigtools v1.3.1&#x27;s apart from info.variance with Sided &quot;two&quot; (2.2.0, N-014); TestSigtoolsEquivalence compares them with the archive.</p>
+<p>sigtools HANDOFF section 3 (NumPy re-derivation): the Parseval identity trapz(f,S) = sigma_w^2 sum(psi^2) holds to ratio 1.0, up to the trapezoidal quadrature error of the grid. The numbers are sigtools v1.3.1&#x27;s apart from info.variance with Sided &quot;two&quot; (2.2.0, N-014); TestSigtoolsEquivalence (to 3.0.1) compared them with the archive.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -69,9 +69,9 @@ th { background: #f0f0f0; }
 <h2>Limitations</h2>
 <p>Discrete-time model only; the spectrum is periodic in Fs and is returned up to Fs/2. info.variance is a trapezoidal sum on the chosen grid, so a coarse grid under-resolves sharp peaks, and an unsorted Frequencies grid gives a meaningless info.variance.</p>
 <h2>References</h2>
-<p>G. E. P. Box, G. M. Jenkins (1970), Time Series Analysis: Forecasting and Control, Holden-Day (ARMA spectrum). sigtools v1.3.1 HANDOFF (docs/dev/inputs), section 5 (PSD scaling).</p>
+<p>G. E. P. Box, G. M. Jenkins (1970), Time Series Analysis: Forecasting and Control, Holden-Day (ARMA spectrum). sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1), section 5 (PSD scaling).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.psd2arma</code>, <code>timeSeriesPreparation.spectral.arma2acv</code>, <code>timeSeriesPreparation.spectral.spec2acv</code>, <code>timeSeriesPreparation.spectral.sfreqz</code>, <code>timeSeriesPreparation.spectral.synthTimeSeries</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/arma2psd.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/arma2psd.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

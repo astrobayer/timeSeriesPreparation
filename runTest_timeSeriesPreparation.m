@@ -103,7 +103,7 @@ function results = runTest_timeSeriesPreparation(tier, options)
 %     docs/DATA_POOL.md section 5.
 %   See also setup_timeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         tier (1,1) string {mustBeMember(tier, ["fast" "deep"])} = "fast"

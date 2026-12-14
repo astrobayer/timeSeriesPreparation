@@ -43,7 +43,7 @@ th { background: #f0f0f0; }
 <tr><td><code>a</code></td><td>1,na+1</td><td><code>double</code></td><td>&mdash;</td><td>- Denominator coefficients [1 a1 ... a_na].</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>sigtools HANDOFF section 3 (NumPy re-derivation of the exact logic): the generating filter is recovered exactly. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>sigtools HANDOFF section 3 (NumPy re-derivation of the exact logic): the generating filter is recovered exactly. Unchanged from sigtools v1.3.1; TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.</p>
 <h2>Errors</h2>
 <p>(none) Non-numeric input, orders that are not non-negative integer scalars, or a maxIter that is not a positive integer are refused by the arguments block with a MATLAB: identifier.</p>
 <h2>Example</h2>
@@ -53,9 +53,9 @@ th { background: #f0f0f0; }
 <h2>Limitations</h2>
 <p>Unit-impulse input only (no general input/output pair). No stability enforcement. The regressor has L rows and nb+na+1 columns, so h should be several times longer than the model order.</p>
 <h2>References</h2>
-<p>K. Steiglitz, L. E. McBride (1965), IEEE Trans. Autom. Control 10(4), 461-464. sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>K. Steiglitz, L. E. McBride (1965), IEEE Trans. Autom. Control 10(4), 461-464. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.sfreqz</code>, <code>timeSeriesPreparation.spectral.sinvfreqz</code>, <code>timeSeriesPreparation.spectral.psd2arma</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/sstmcb.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/sstmcb.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

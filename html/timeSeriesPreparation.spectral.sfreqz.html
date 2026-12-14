@@ -42,7 +42,7 @@ th { background: #f0f0f0; }
 <tr><td><code>w</code></td><td>M,1</td><td><code>double</code></td><td>&mdash;</td><td>rad/sa Angular frequencies actually used.</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>Direct evaluation of the two polynomials; the error is that of the power accumulation, which grows with the order. sigtools&#x27; HANDOFF states no separate number for it; its fits (sinvfreqz, sstmcb) are checked through it. The arithmetic is sigtools v1.3.1&#x27;s; TestSigtoolsEquivalence holds it bit for bit.</p>
+<p>Direct evaluation of the two polynomials; the error is that of the power accumulation, which grows with the order. sigtools&#x27; HANDOFF states no separate number for it; its fits (sinvfreqz, sstmcb) are checked through it. The arithmetic is sigtools v1.3.1&#x27;s; TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.</p>
 <h2>Errors</h2>
 <p>(none) A non-numeric input, or an Fs that is not a positive finite scalar, is refused by the arguments block with a MATLAB: identifier.</p>
 <h2>Example</h2>
@@ -52,9 +52,9 @@ H = timeSeriesPreparation.spectral.sfreqz([1 -0.5 0.2], [1 -1.2 0.6], w);</code>
 <h2>Limitations</h2>
 <p>Evaluates on a given grid only (no automatic grid, no plot). The power accumulation loses accuracy for very high orders; factor such filters into sections.</p>
 <h2>References</h2>
-<p>A. V. Oppenheim, R. W. Schafer (2010), Discrete-Time Signal Processing, 3rd ed. (z-transform and frequency response). sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>A. V. Oppenheim, R. W. Schafer (2010), Discrete-Time Signal Processing, 3rd ed. (z-transform and frequency response). sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.sinvfreqz</code>, <code>timeSeriesPreparation.spectral.sstmcb</code>, <code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.psd2arma</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/sfreqz.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/sfreqz.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

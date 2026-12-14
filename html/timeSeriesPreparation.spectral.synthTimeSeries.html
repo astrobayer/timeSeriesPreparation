@@ -60,7 +60,7 @@ are the same two calls with named inputs.</code></pre>
 <tr><td><code>info</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: method (&#x27;spectral&#x27; | &#x27;arma-stationary&#x27;); Fs; N; df, Hz; variance, the target process variance (trapz(f,S), or sigma_w^2 sum(psi^2) from 2000+ impulse samples), as in arma2acv and spec2acv; targetVariance (deprecated in 2.3.0, removed in 3.0.0), the same value; empiricalVariance (mean column variance); warmupFree (true).</td></tr>
 </table>
 <h2>Accuracy</h2>
-<p>sigtools HANDOFF section 3 (NumPy re-derivation): the PSD path is unbiased (mean bias about 1e-5, error falling as 1/sqrt(M) over M realisations); the ARMA path variance matches theory; the ratio of first-block to last-block mean square is about 1.00 (no warmup); the Hermitian assembly is correct for even and odd N. A single realisation scatters around the target like any Gaussian estimate. The numbers are sigtools v1.3.1&#x27;s except the DC and Nyquist bins of the PSD path (2.2.0, N-015; 2.1.0 gave them twice the variance); TestSigtoolsEquivalence compares them with the archive.</p>
+<p>sigtools HANDOFF section 3 (NumPy re-derivation): the PSD path is unbiased (mean bias about 1e-5, error falling as 1/sqrt(M) over M realisations); the ARMA path variance matches theory; the ratio of first-block to last-block mean square is about 1.00 (no warmup); the Hermitian assembly is correct for even and odd N. A single realisation scatters around the target like any Gaussian estimate. The numbers are sigtools v1.3.1&#x27;s except the DC and Nyquist bins of the PSD path (2.2.0, N-015; 2.1.0 gave them twice the variance); TestSigtoolsEquivalence (to 3.0.1) compared them with the archive.</p>
 <h2>Errors</h2>
 <table>
 <tr><th>identifier</th><th>cause</th><th>condition</th></tr>
@@ -76,9 +76,9 @@ are the same two calls with named inputs.</code></pre>
 <h2>Limitations</h2>
 <p>Gaussian only: non-Gaussian higher moments are not reproduced. The PSD path is periodic with period N (circular), so the ACV wraps around. The draws use the global random stream (rng), not a RandStream argument; Seed makes a call reproducible. The ARMA path loops sample by sample in MATLAB and is slow for very long series.</p>
 <h2>References</h2>
-<p>M. Shinozuka, G. Deodatis (1991), Appl. Mech. Rev. 44(4), 191-204 (spectral representation). A. C. Harvey (1989), Forecasting, Structural Time Series Models and the Kalman Filter, Cambridge University Press (state space). sigtools v1.3.1 HANDOFF (docs/dev/inputs).</p>
+<p>M. Shinozuka, G. Deodatis (1991), Appl. Mech. Rev. 44(4), 191-204 (spectral representation). A. C. Harvey (1989), Forecasting, Structural Time Series Models and the Kalman Filter, Cambridge University Press (state space). sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.spectral.synthFromPsd</code>, <code>timeSeriesPreparation.spectral.synthFromArma</code>, <code>timeSeriesPreparation.spectral.arma2psd</code>, <code>timeSeriesPreparation.spectral.psd2arma</code>, <code>timeSeriesPreparation.spectral.spec2acv</code>, <code>timeSeriesPreparation.spectral.powerSpectrum</code>, <code>timeSeriesPreparation.spectral.sfreqz</code></p>
-<p class="footer">timeSeriesPreparation v3.0.1 - generated from the help block of +timeSeriesPreparation/+spectral/synthTimeSeries.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v3.0.2 - generated from the help block of +timeSeriesPreparation/+spectral/synthTimeSeries.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

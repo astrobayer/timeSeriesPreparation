@@ -72,7 +72,7 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %     fed its scaled standardised innovations into the MA recursion, off
 %     by 0.15 % at theta = 0.99 and n = 100), and the bootstrap pool of a
 %     CSS model leaves out the residuals CSS fixes at zero.
-%     TestSigtoolsEquivalence lists these as departures. The sigtools
+%     TestSigtoolsEquivalence (to 3.0.1) listed these as departures. The sigtools
 %     HANDOFF (section 3) records: the seasonal path
 %     against a 150k-200k-run Monte Carlo for SARIMA(1,0,0)(1,1,0)_4 and
 %     (1,1,1)(1,1,0)_4 gives the point forecast to Monte-Carlo noise, se
@@ -120,7 +120,7 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsIntegrate, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct

@@ -111,7 +111,7 @@ function [b, a, results] = psd2arma(f, S, Fs, options)
 %     grid. For known ARMA targets, sinvfreqz recovers the generating
 %     filter to about 1e-15, and a smooth 4th-order low-pass is fitted to
 %     0.0075 dB RMS (sigtools HANDOFF section 3, NumPy re-derivation).
-%     The numbers are sigtools v1.3.1's (TestSigtoolsEquivalence), except
+%     The numbers are sigtools v1.3.1's (TestSigtoolsEquivalence, to 3.0.1), except
 %     the "auto" order of a target whose |H|^2 falls below eps: the old
 %     absolute floor scored every order 0 dB there and kept order 1
 %     (2.3.0).
@@ -168,7 +168,7 @@ function [b, a, results] = psd2arma(f, S, Fs, options)
 %   See also timeSeriesPreparation.spectral.plotPsd2armaFit, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.sinvfreqz, timeSeriesPreparation.spectral.sstmcb.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     f (:,1) double {mustBeFinite}

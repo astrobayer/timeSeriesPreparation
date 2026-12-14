@@ -59,12 +59,12 @@ function h = plotAllanVariance(tau, adev, info, options)
 %     matches the bounds.
 %
 %   REFERENCES
-%     sigtools v1.3.1 allanVariance (docs/dev/inputs), its doPlot branch.
+%     sigtools v1.3.1 allanVariance (the archive, in docs/dev/inputs to 3.0.1), its doPlot branch.
 %
 %   See also timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.plotPowerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tau (:,1) double

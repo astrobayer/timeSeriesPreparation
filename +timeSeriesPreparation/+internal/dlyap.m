@@ -35,7 +35,7 @@ function P = dlyap(T, Q, tol, maxIter)
 %     The doubling iterate matches the Kronecker solve to about 1e-15
 %     relative (sigtools HANDOFF section 3, NumPy re-derivation). The
 %     arithmetic is that of the v1.3.1 copies, operation for operation, so
-%     TestSigtoolsEquivalence holds every caller's output bit for bit.
+%     TestSigtoolsEquivalence (to 3.0.1) held every caller's output bit for bit.
 %
 %   ERRORS
 %     Numerical:
@@ -57,7 +57,7 @@ function P = dlyap(T, Q, tol, maxIter)
 %   See also timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         T (:,:) double

@@ -34,7 +34,7 @@ classdef TestDataSources < matlab.unittest.TestCase
 %                   text, and the healthy planted case is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-12-01 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         FileLimit = 2^20            % D4: 1 MB per file (read as MiB)

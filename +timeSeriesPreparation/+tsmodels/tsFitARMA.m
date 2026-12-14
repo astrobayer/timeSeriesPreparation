@@ -35,7 +35,7 @@ function model = tsFitARMA(x, p, q, options)
 %
 %   ACCURACY
 %     That of tsFitArima, which it calls; unchanged from sigtools v1.3.1;
-%     TestSigtoolsEquivalence holds it bit for bit.
+%     TestSigtoolsEquivalence (to 3.0.1) held it bit for bit.
 %
 %   ERRORS
 %     (none of its own)
@@ -59,7 +59,7 @@ function model = tsFitARMA(x, p, q, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsFitAR, timeSeriesPreparation.tsmodels.tsFitMA, timeSeriesPreparation.tsmodels.tsAutoArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x

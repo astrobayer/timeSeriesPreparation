@@ -9,14 +9,15 @@ classdef (TestTags = {'extended'}) TestSigtoolsLegacy < matlab.unittest.TestCase
 %     so the imported suite is counted as its HANDOFF states it: 180
 %     class-based tests plus 29 legacy ones. runAllTests itself stays
 %     byte-identical to the archive apart from namespace qualifiers
-%     (TestSigtoolsImport).
+%     (TestSigtoolsImport, to 3.0.1; the archive and that suite were removed
+%     in 3.0.2).
 %
 %   COVERAGE
 %     reference  - each legacy case passed (sigtools' own oracles, ORC-8).
 %     contract   - runAllTests runs exactly 29 cases, all of them named here.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.1 | 2026-09-22 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v3.0.2 | 2026-09-22 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (TestParameter)
         Case = {'test_acf_whitenoise', 'test_acf_known', 'test_pacf_ar1', ...
@@ -79,8 +80,9 @@ classdef (TestTags = {'extended'}) TestSigtoolsLegacy < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'contract'})
         function legacyCaseCountIsTwentyNine(testCase)
-            % Representative: TestSigtoolsImport/archiveIsCoveredCompletely
-            %   (the imported runAllTests is the archive's; the count needs the run).
+            % Representative: TestSigtoolsLegacyList/runnerNamesTheCasesOfTheList
+            %   (the same 29 names, read from the runner's source without
+            %   running it; the count of cases that RAN needs the run).
             % Each listed case is looked up by legacyCasePasses; the count
             % catches a case runAllTests gained that the list does not name.
             testCase.verifyNumElements(testCase.Results, 29, ...
