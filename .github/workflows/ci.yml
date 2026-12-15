@@ -141,13 +141,15 @@ jobs:
   # shared audit, the documentation check and the tier-representative check
   # of `local`'s script (the shared hosted workflow has no script step), and
   # the coverage report; they run on A8 when the owner takes the commits
-  # onto a branch. 25 minutes is a bound NOT YET MEASURED on a hosted
-  # machine; the first run replaces it.
+  # onto a branch. 15 minutes: MEASURED on the first hosted run
+  # (2026-12-15, main, green on both, the two dependencies checked out
+  # without a token), ubuntu-latest took 5:56 and windows-latest 8:36 in
+  # all, the latter with the MATLAB cache stored for the first time.
   hosted:
     if: ${{ github.event_name == 'pull_request' || inputs.hosted }}
     uses: astrobayer/ci-actions/.github/workflows/matlab-hosted.yml@v3.0.1
     with:
-      timeout-minutes: 25
+      timeout-minutes: 15
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
          {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
