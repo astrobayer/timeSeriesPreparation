@@ -47,6 +47,20 @@
 # Author:  Developed by Matthias Weigelt with the help of Anthropic
 #          Claude Code, 2026-09-22
 
+#
+# WHO RUNS WHERE (CI_GUIDE D-26, D-29; 2026-12-15). The admission is in the
+# shared workflows of astrobayer/ci-actions, not in this file, and a caller
+# cannot widen it:
+#   - the owner's pull request (a branch of this repository): `local` on
+#     A8; `hosted` is skipped, no hosted minute;
+#   - a pull request from the fork of a member of the organisation: `hosted`
+#     on GitHub's machines (Ubuntu and Windows); `local` is skipped;
+#   - a fork pull request of anybody else: both skipped, also after an
+#     approval.
+# The required check stays `local / MATLAB local`. The owner reads the
+# hosted result of a developer's pull request before merging it.
+# Hosted job: developed by Matthias Weigelt with the help of Anthropic
+# Claude Fable 5.2, 2026-12-15.
 name: ci
 
 on:
@@ -65,6 +79,10 @@ on:
         type: choice
         options: [fast, deep]
         default: fast
+      hosted:
+        description: "Also run the fast tier on GitHub's machines (Ubuntu and Windows). Off by default: the owner's runs are on A8"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -113,3 +131,26 @@ jobs:
       artifacts: artifacts/
     secrets:
       READ_TOKEN: ${{ secrets.REFERENCE_READ_TOKEN }}
+
+  # THE FAST TIER ON GITHUB'S MACHINES, for the organisation's developers
+  # (CI_GUIDE D-29): their pull requests come from forks and never reach A8.
+  # The shared workflow admits a fork pull request of a MEMBER and a manual
+  # run by the owner, and skips everything else before a runner is assigned.
+  # It runs the fast tier with the same two dependencies as `local`, at the
+  # same tags; both are public, so no token is passed. NOT run here: the
+  # shared audit, the documentation check and the tier-representative check
+  # of `local`'s script (the shared hosted workflow has no script step), and
+  # the coverage report; they run on A8 when the owner takes the commits
+  # onto a branch. 25 minutes is a bound NOT YET MEASURED on a hosted
+  # machine; the first run replaces it.
+  hosted:
+    if: ${{ github.event_name == 'pull_request' || inputs.hosted }}
+    uses: astrobayer/ci-actions/.github/workflows/matlab-hosted.yml@v3.0.1
+    with:
+      timeout-minutes: 25
+      siblings: >-
+        [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
+         {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
+      artifacts: artifacts/
+      shards: |
+        [{"name": "fast", "command": "runTest_timeSeriesPreparation('fast', 'Exit', true);"}]
