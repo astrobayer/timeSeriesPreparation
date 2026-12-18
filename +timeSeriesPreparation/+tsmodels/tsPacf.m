@@ -96,17 +96,16 @@ function [pacf, lags, conf] = tsPacf(x, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs, leading] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsPacf", ["MakePSD"], varargin, 2);
+    [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsPacf", string.empty, varargin, 2);
     [maxLag, makePSD] = leadingArguments(leading{:});
-    data = dataArguments(dataPairs{:});
-    if ~isempty(makePSD) && ~isempty(data.MakePSD) ...
-            && logical(makePSD) ~= logical(data.MakePSD)
+    if ~isempty(makePSD) && ~isempty(options.MakePSD) ...
+            && logical(makePSD) ~= logical(options.MakePSD)
         error('timeSeriesPreparation:tsPacf:aliasConflict', ...
             ['The positional makePSD (%d) and the option MakePSD (%d) differ; ', ...
-             'pass only MakePSD.'], logical(makePSD), logical(data.MakePSD));
+             'pass only MakePSD.'], logical(makePSD), logical(options.MakePSD));
     end
-    if ~isempty(data.MakePSD), makePSD = data.MakePSD; end
+    if ~isempty(options.MakePSD), makePSD = options.MakePSD; end
 
     x = x(:);
     N = numel(x);
@@ -178,12 +177,5 @@ function [maxLag, makePSD] = leadingArguments(maxLag, makePSD)
 arguments
     maxLag {mustBeScalarOrEmpty, mustBeNumeric} = []
     makePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
-end
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.MakePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
 end
 end

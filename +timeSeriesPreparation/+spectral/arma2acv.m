@@ -137,9 +137,8 @@ function [R, lags, info] = arma2acv(b, a, maxLag, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "arma2acv", ["NoiseVariance" "PsiTerms" "Fs"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "arma2acv", string.empty, varargin);
     b = b(:).';  a = a(:).';
     opts = options;
 
@@ -269,13 +268,4 @@ end
 function mustBeTextOption(value, allowed, identifier)
 % Short name for the shared validator internal.mustBeTextOption.
     timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-    data.PsiTerms {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThanOrEqual(data.PsiTerms, 2)} = []
-    data.Fs {mustBeScalarOrEmpty, mustBeNumeric, mustBePositive} = []
-end
 end

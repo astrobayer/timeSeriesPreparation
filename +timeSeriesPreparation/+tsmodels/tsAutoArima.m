@@ -96,20 +96,19 @@ function [best, candidates] = tsAutoArima(x, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs, leading] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsAutoArima", ["Criterion" "Constant" "Method" "Display" "MaxIter"], varargin, 3);
+    [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsAutoArima", string.empty, varargin, 3);
     [maxAR, maxMA, d] = leadingArguments(leading{:});
-    data = dataArguments(dataPairs{:});
     if isempty(maxAR), maxAR = 3; end
     if isempty(maxMA), maxMA = 3; end
     if isempty(d),     d = 0;     end
 
-    crit = lower(data.Criterion);
+    crit = lower(options.Criterion);
     keep = namedargs2cell(rmfield(options, 'Criterion'));
     % CSS conditions every order on the same first max(maxAR, maxMA)
     % samples, so that the likelihoods share one sample and compare
     % (N-008).
-    if isfield(options, 'Method') && strcmpi(string(data.Method), "css")
+    if ~isempty(options.Method) && strcmpi(string(options.Method), "css")
         keep = [keep, {'NCondition', max(maxAR, maxMA)}];
     end
 
@@ -160,16 +159,5 @@ arguments
     maxAR {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
     maxMA {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
     d {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 0
-end
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Criterion {mustBeTextScalar, mustBeCriterion} = 'aic'
-    data.Constant
-    data.Method
-    data.Display
-    data.MaxIter
 end
 end

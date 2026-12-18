@@ -114,9 +114,8 @@ function [S, f, info] = arma2psd(b, a, Fs, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "arma2psd", ["NFrequencies" "Frequencies" "NoiseVariance" "NFreq"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "arma2psd", string.empty, varargin);
     b = b(:).';  a = a(:).';
     opts = options;
     opts.NFrequencies = resolveRenamedOption(opts.NFrequencies, 1024, opts.NFreq, ...
@@ -182,14 +181,4 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.NFrequencies (1,1) {mustBeNumeric,  mustBeGreaterThanOrEqual(data.NFrequencies, 2)} = 1024
-    data.Frequencies {mustBeFrequencyGrid} = []
-    data.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-    data.NFreq {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThanOrEqual(data.NFreq, 2)} = []
-end
 end

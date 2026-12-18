@@ -169,11 +169,9 @@ function model = tsFitSarima(x, order, seasonal, s, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsFitSarima", ...
-        ["Method" "Constant" "Display" "MaxIter" "NStart" "NCondition" "Condition"], varargin);
-    data = dataArguments(dataPairs{:});
-    data.NCondition = local_resolveAlias(data.NCondition, data.Condition);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitSarima", string.empty, varargin);
+    options.NCondition = local_resolveAlias(options.NCondition, options.Condition);
 
     x = x(:);
     validateattributes(x, {'numeric'}, {'vector','real'}, mfilename, 'x');
@@ -192,8 +190,8 @@ function model = tsFitSarima(x, order, seasonal, s, varargin)
         s = max(round(s), 1);
     end
 
-    hasConst = logical(data.Constant);
-    method   = lower(char(data.Method));
+    hasConst = logical(options.Constant);
+    method   = lower(char(options.Method));
 
     % ---- missing-sample handling (exact ML only) ------------------------
     obs = ~isnan(x);
@@ -239,13 +237,13 @@ function model = tsFitSarima(x, order, seasonal, s, varargin)
 
     % ---- CSS conditioning sample (N-008) -------------------------------
     nCondition = max(p + s*P, q + s*Q);
-    if ~isempty(data.NCondition)
-        if data.NCondition < nCondition || data.NCondition > n - 2
+    if ~isempty(options.NCondition)
+        if options.NCondition < nCondition || options.NCondition > n - 2
             error('timeSeriesPreparation:tsFitSarima:badCondition', ...
                 'NCondition must lie in [max(p+sP, q+sQ), n-2] = [%d, %d]; got %d.', ...
-                nCondition, n - 2, data.NCondition);
+                nCondition, n - 2, options.NCondition);
         end
-        nCondition = data.NCondition;
+        nCondition = options.NCondition;
     end
 
     % ---- objective: CSS or exact Gaussian ML ----------------------------
@@ -259,10 +257,10 @@ function model = tsFitSarima(x, order, seasonal, s, varargin)
     % ---- unconstrained multi-start --------------------------------------
     muSeed = hasConst * mean(w(obsW));
 
-    searchOpts = optimset('Display', char(data.Display), 'MaxIter', data.MaxIter, ...
+    searchOpts = optimset('Display', char(options.Display), 'MaxIter', options.MaxIter, ...
                     'MaxFunEvals', 2000*(p+q+P+Q+2), 'TolX', 1e-8, 'TolFun', 1e-8);
     kPar = hasConst + p + q + P + Q;
-    starts = cell(1, max(1, round(data.NStart)));
+    starts = cell(1, max(1, round(options.NStart)));
     starts{1} = [repmat(muSeed, hasConst, 1); zeros(p+q+P+Q, 1)];
     rngState = rng; restoreRng = onCleanup(@() rng(rngState)); %#ok<NASGU>
     for j = 2:numel(starts)
@@ -480,17 +478,4 @@ function mustBeSarimaMethod(v)
         error('timeSeriesPreparation:tsFitSarima:badOption', ...
             'Method must be ''css'' or ''exact'' (case-insensitive); got ''%s''.', char(v));
     end
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Method {mustBeSarimaMethod} = 'css'
-    data.Constant (1,1) {mustBeNumericOrLogical} = true
-    data.Display {mustBeTextScalar} = 'off'
-    data.MaxIter (1,1) {mustBePositive} = 3000
-    data.NStart (1,1) {mustBeGreaterThanOrEqual(data.NStart, 1)} = 3
-    data.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger,  mustBeNonnegative} = []
-    data.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger,  mustBeNonnegative} = []
-end
 end

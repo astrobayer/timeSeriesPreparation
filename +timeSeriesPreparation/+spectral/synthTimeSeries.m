@@ -143,9 +143,8 @@ function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "synthTimeSeries", ["NoiseVariance" "Mean" "Seed" "NColumns"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "synthTimeSeries", string.empty, varargin);
     modelType = lower(char(modelType));
     if ~any(strcmp(modelType, {'psd','arma'}))
         error('timeSeriesPreparation:synthTimeSeries:mode', ...
@@ -318,14 +317,4 @@ end
 function mustBeTextOption(value, allowed, identifier)
 % Short name for the shared validator internal.mustBeTextOption.
     timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-    data.Mean (1,1) {mustBeNumeric, mustBeFinite} = 0
-    data.Seed {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-    data.NColumns (1,1) {mustBeNumeric, mustBeGreaterThanOrEqual(data.NColumns, 1)} = 1
-end
 end

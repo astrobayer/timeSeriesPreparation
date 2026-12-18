@@ -30,9 +30,17 @@ option names are exact.
   ci-admin's `convertToEngine.py` from their arguments blocks (names, defaults, classes,
   sizes and validators those of 3.0.2), and `Arc.derive` by hand, because its `Units`
   defaulted to the arc's units, which a schema cannot read: the schema's default is empty
-  and the method fills it. Data given by name (an `Arc`, a `Config` as `Preproc`, a
-  table, a handle) stay in a local arguments block `dataArguments`; optional positional
-  arguments are taken as the arguments block took them.
+  and the method fills it. Data given by name (an `Arc`, a `Config` as `Preproc`, epochs,
+  masks, a fitted model, a design matrix, a handle) stay in a local arguments block
+  `dataArguments`; optional positional arguments are taken as the arguments block took
+  them. A name its block declared without a class is typed by ci-admin's rule (standard,
+  section 2, as amended 2026-12-18): from the validators, the help, the default, and by
+  hand in `tools/optionsTypes.json` (12 decisions), so `Seed`, `Mean`, `NoiseVariance`,
+  `Method`, `Criterion`, `MaxIter` and the like are options and in the stamp. The
+  conversion found one defect of its own making and fixed it: in `tsAutoSarima`,
+  `isfield(options, 'Method')` after the entry was always false, so CSS was chosen
+  whatever `Method` said; `Method` is now an option, empty by default, and the test reads
+  `isempty(options.Method)`.
 - **What changes for a caller:** option names are exact; a wrong option is
   `timeSeriesPreparation:options:<kind>` instead of MATLAB's validator identifiers;
   several problems of one call are one error. Identifiers a function raises itself are
@@ -43,7 +51,7 @@ option names are exact.
   sub-options and one preset per product; that is a design decision for the owner and
   stays as it is here.
 - **Counts**, predicted before the run: fast tier = main's fast tier, measured first in
-  the same session, + 43 (`tOptionsEngine` 37, `tOptionsConformance` 6).
+  the same session, + 44 (`tOptionsEngine` 38, `tOptionsConformance` 6).
 
 ---
 

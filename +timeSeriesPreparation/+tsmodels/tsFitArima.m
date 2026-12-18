@@ -194,12 +194,11 @@ function model = tsFitArima(x, p, d, q, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsFitArima", ["Constant" "Method" "Display" "MaxIter" "NCondition" "Condition"], varargin);
-    data = dataArguments(dataPairs{:});
-    data.NCondition = local_resolveAlias(data.NCondition, data.Condition);
-    method   = lower(char(data.Method));
-    hasConst = logical(data.Constant);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitArima", string.empty, varargin);
+    options.NCondition = local_resolveAlias(options.NCondition, options.Condition);
+    method   = lower(char(options.Method));
+    hasConst = logical(options.Constant);
 
     x = x(:);
     validateattributes(x, {'numeric'}, {'vector','real'});
@@ -260,13 +259,13 @@ function model = tsFitArima(x, p, d, q, varargin)
     % zero; a common nCondition makes the CSS likelihoods of different
     % orders comparable (N-008).
     nCondition = max(p, q);
-    if ~isempty(data.NCondition)
-        if data.NCondition < nCondition || data.NCondition > n - 2
+    if ~isempty(options.NCondition)
+        if options.NCondition < nCondition || options.NCondition > n - 2
             error('timeSeriesPreparation:tsFitArima:badCondition', ...
                 'NCondition must lie in [max(p,q), n-2] = [%d, %d]; got %d.', ...
-                nCondition, n - 2, data.NCondition);
+                nCondition, n - 2, options.NCondition);
         end
-        nCondition = data.NCondition;
+        nCondition = options.NCondition;
     end
     switch method
         case 'exact'
@@ -289,7 +288,7 @@ function model = tsFitArima(x, p, d, q, varargin)
     objPsi = @(psi) objNat(local_reparam(psi, p, q, hasConst));
 
     % ---- Multi-start optimisation --------------------------------------
-    searchOpts = optimset('Display', char(data.Display), 'MaxIter', data.MaxIter, ...
+    searchOpts = optimset('Display', char(options.Display), 'MaxIter', options.MaxIter, ...
                  'MaxFunEvals', 2000*(p+q+2), 'TolX', 1e-8, 'TolFun', 1e-8);
 
     starts = local_startSet(w, obsW, p, q, hasConst);   % cell of psi vectors
@@ -703,16 +702,4 @@ function s = local_typeName(p,d,q)
     else
         s = sprintf('ARIMA(%d,%d,%d)',p,d,q);
     end
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Constant (1,1) {mustBeNumericOrLogical} = true
-    data.Method {mustBeTextScalar} = 'exact'
-    data.Display {mustBeTextScalar} = 'off'
-    data.MaxIter (1,1) {mustBePositive} = 2000
-    data.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger,  mustBeNonnegative} = []
-    data.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger,  mustBeNonnegative} = []
-end
 end

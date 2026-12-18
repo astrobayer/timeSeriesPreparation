@@ -114,9 +114,8 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsAutoSarima", ["Criterion" "Method" "Constant" "Display" "MaxIter" "NStart"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsAutoSarima", string.empty, varargin);
     if isempty(maxOrder),    maxOrder    = [2 1 2]; end
     if isempty(maxSeasonal), maxSeasonal = [1 1 1]; end
     validateattributes(maxOrder,    {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
@@ -124,7 +123,7 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, varargin)
     validateattributes(maxSeasonal, {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
         mfilename, 'maxSeasonal');
 
-    crit = lower(char(data.Criterion));
+    crit = lower(char(options.Criterion));
     keep = namedargs2cell(rmfield(options, 'Criterion'));
     if ~any(strcmp(crit, {'aic','bic'}))
         error('timeSeriesPreparation:tsAutoSarima:criterion', ...
@@ -137,7 +136,7 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, varargin)
     % With CSS every candidate is conditioned so that its residuals cover
     % the same samples x(cTot+1:end), whatever its orders and its
     % differencing; the likelihoods then compare (N-008).
-    isCss = ~isfield(options, 'Method') || strcmpi(string(data.Method), "css");
+    isCss = ~~isempty(options.Method) || strcmpi(string(options.Method), "css");
     cTot = maxd + s*maxD + max(maxp + s*maxP, maxq + s*maxQ);
 
     orders = local_orderGrid(maxOrder, maxSeasonal);   % rows [p d q P D Q]
@@ -182,16 +181,4 @@ function orders = local_orderGrid(maxOrder, maxSeasonal)
         0:maxSeasonal(1), 0:maxOrder(3), 0:maxOrder(2), 0:maxOrder(1));
     orders = [pg(:) dg(:) qg(:) Pg(:) Dg(:) Qg(:)];
     orders(all(orders == 0, 2), :) = [];
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Criterion {mustBeTextScalar} = 'aic'
-    data.Method
-    data.Constant
-    data.Display
-    data.MaxIter
-    data.NStart
-end
 end

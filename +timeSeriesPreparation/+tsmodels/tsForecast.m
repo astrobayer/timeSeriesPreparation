@@ -129,15 +129,14 @@ function [yhat, se, lo, hi] = tsForecast(model, h, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs, leading] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsForecast", ["Bootstrap" "NBoot" "Seed"], varargin, 1);
+    [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsForecast", string.empty, varargin, 1);
     alpha = leadingArguments(leading{:});
-    data = dataArguments(dataPairs{:});
     if isempty(alpha), alpha = 0.05; end
 
-    doBoot = logical(data.Bootstrap);
-    nBoot  = round(data.NBoot);
-    seed   = data.Seed;
+    doBoot = logical(options.Bootstrap);
+    nBoot  = round(options.NBoot);
+    seed   = options.Seed;
 
     % ---- seasonal path: expanded ARMA + combined differencing ----------
     isSeasonal = isfield(model,'arExpanded') && isfield(model,'maExpanded') ...
@@ -494,14 +493,5 @@ function alpha = leadingArguments(alpha)
 % The optional positional arguments, as the arguments block declared them.
 arguments
     alpha {mustBeScalarOrEmpty, mustBeNumeric, mustBeOpenUnitInterval} = 0.05
-end
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Bootstrap (1,1) {mustBeNumericOrLogical} = false
-    data.NBoot (1,1) {mustBeGreaterThanOrEqual(data.NBoot, 100)} = 2000
-    data.Seed {mustBeScalarOrEmpty} = []
 end
 end

@@ -66,19 +66,8 @@ function [x, t, info] = synthFromArma(b, a, Fs, N, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "synthFromArma", ["NoiseVariance" "Mean" "Seed" "NColumns"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "synthFromArma", string.empty, varargin);
     args = namedargs2cell(rmfield(options, "meta"));
     [x, t, info] = timeSeriesPreparation.spectral.synthTimeSeries("arma", b, a, Fs, N, args{:});
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-    data.Mean (1,1) {mustBeNumeric, mustBeFinite} = 0
-    data.Seed {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-    data.NColumns (1,1) {mustBeNumeric, mustBeGreaterThanOrEqual(data.NColumns, 1)} = 1
-end
 end

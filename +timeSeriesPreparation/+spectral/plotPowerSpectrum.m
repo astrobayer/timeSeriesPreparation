@@ -93,7 +93,7 @@ function h = plotPowerSpectrum(spec, varargin)
         varargin
     end
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "plotPowerSpectrum", ["Level" "Axes" "Confidence"], varargin);
+        "plotPowerSpectrum", ["Axes"], varargin);
     data = dataArguments(dataPairs{:});
     need = ["label" "type" "frequency" "power" "amplitude" "method" "dof" ...
         "fapLevels" "spectralWindow" "peakFrequency" "peakValue"];
@@ -274,8 +274,6 @@ end
 function data = dataArguments(data)
 % The data this function takes by name: what is no option (options standard, section 2).
 arguments
-    data.Level {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThan(data.Level, 0), mustBeLessThan(data.Level, 1)} = []
     data.Axes = []
-    data.Confidence {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThan(data.Confidence, 0), mustBeLessThan(data.Confidence, 1)} = []
 end
 end

@@ -178,8 +178,8 @@ end
 arguments (Repeating)
     varargin
 end
-[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry("psd2arma", ["Order"], varargin);
-data = dataArguments(dataPairs{:});
+options = timeSeriesPreparation.internal.optionsEntry( ...
+    "psd2arma", string.empty, varargin);
 opts = options;
 opts.NFrequencies = resolveRenamedOption(opts.NFrequencies, 2048, opts.NFFT, ...
     "NFrequencies", "NFFT", "timeSeriesPreparation:psd2arma:aliasConflict");
@@ -490,11 +490,4 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Order {mustBeOrder} = "auto"
-end
 end

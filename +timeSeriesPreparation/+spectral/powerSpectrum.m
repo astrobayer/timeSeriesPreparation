@@ -213,10 +213,8 @@ function spec = powerSpectrum(tOrFs, x, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "powerSpectrum", ...
-        ["Frequencies" "WindowParameter" "SegmentLength" "WelchAverages" "MaxFreq" "FAP" "MinPeakDistance" "WindowParam" "NAvg"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "powerSpectrum", string.empty, varargin);
     opts = options;
     conflictId = "timeSeriesPreparation:powerSpectrum:aliasConflict";
     opts.WindowParameter = resolveRenamedOption(opts.WindowParameter, [], ...
@@ -622,19 +620,4 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Frequencies {mustBeNumeric, mustBeFrequencies} = []
-    data.WindowParameter {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-    data.SegmentLength {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThanOrEqual(data.SegmentLength, 8)} = []
-    data.WelchAverages {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThanOrEqual(data.WelchAverages, 1)} = []
-    data.MaxFreq {mustBeScalarOrEmpty, mustBeNumeric, mustBePositive} = []
-    data.FAP {mustBeNumeric, mustBeGreaterThan(data.FAP, 0),  mustBeLessThan(data.FAP, 1)} = []
-    data.MinPeakDistance {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = []
-    data.WindowParam {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-    data.NAvg {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThanOrEqual(data.NAvg, 1)} = []
-end
 end

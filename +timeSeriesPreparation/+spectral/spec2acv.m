@@ -213,10 +213,8 @@ end
 arguments (Repeating)
     varargin
 end
-[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-    "spec2acv", ...
-    ["Lags" "InterpFactor" "MaxBins" "TaperParameter" "SmoothWidth" "DOF" "UniformGridTolerance" "Window" "WindowParam" "GridTol"], varargin);
-data = dataArguments(dataPairs{:});
+options = timeSeriesPreparation.internal.optionsEntry( ...
+    "spec2acv", string.empty, varargin);
 opts = options;
 conflictId = "timeSeriesPreparation:spec2acv:aliasConflict";
 opts.Taper = lower(string(resolveRenamedOption(opts.Taper, "none", opts.Window, ...
@@ -618,20 +616,4 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Lags (:,1) {mustBeNumeric, mustBeReal, mustBeNonnegative} = []
-    data.InterpFactor (1,1) {mustBeInteger, mustBePositive} = 1
-    data.MaxBins (1,1) {mustBeInteger, mustBePositive} = 2^20
-    data.TaperParameter {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
-    data.SmoothWidth {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal, mustBePositive} = []
-    data.DOF {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
-    data.UniformGridTolerance (1,1) {mustBeNumeric, mustBeReal, mustBePositive} = 1e-6
-    data.Window {mustBeTextOption(data.Window,  ["none","cosine","hann","hamming","blackman","gauss","tukey","exp"],  "timeSeriesPreparation:spec2acv:badOption")} = []
-    data.WindowParam {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
-    data.GridTol {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal, mustBePositive} = []
-end
 end

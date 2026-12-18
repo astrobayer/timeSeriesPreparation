@@ -68,19 +68,8 @@ function model = tsFitAR(x, p, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "tsFitAR", ["Constant" "Method" "Display" "MaxIter"], varargin);
-    data = dataArguments(dataPairs{:});
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitAR", string.empty, varargin);
     nv = namedargs2cell(rmfield(options, "meta"));
     model = timeSeriesPreparation.tsmodels.tsFitArima(x, p, 0, 0, nv{:});
-end
-
-function data = dataArguments(data)
-% The data this function takes by name: what is no option (options standard, section 2).
-arguments
-    data.Constant
-    data.Method
-    data.Display
-    data.MaxIter
-end
 end
