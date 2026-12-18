@@ -603,18 +603,6 @@ q   = (1-w).*v(lo) + w.*v(hi);
 end
 
 % ========================================================================
-function mustBeFrequencies(f)
-% Empty, or a vector of positive frequencies (v1.3.1's rule).
-    if ~isempty(f) && ~(isvector(f) && all(f > 0))
-        error("timeSeriesPreparation:powerSpectrum:badOption", ...
-            "Frequencies must be a vector of positive values.");
-    end
-end
-
-function mustBeTextOption(value, allowed, identifier)
-% Short name for the shared validator internal.mustBeTextOption.
-    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end
 
 function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
 % Short name for the shared alias rule internal.resolveRenamedOption.

@@ -288,9 +288,9 @@ function res = run(arc, varargin)
             "run needs at least one arc; got an empty Arc array.");
     end
     for name = ["Statistic" "Loss"]
-        if ~isempty(options.(name)) && ~isa(options.(name), "function_handle")
+        if ~isempty(data.(name)) && ~isa(data.(name), "function_handle")
             error("timeSeriesPreparation:run:inputHandle", ...
-                "%s must be a function handle; got %s.", name, class(options.(name)));
+                "%s must be a function handle; got %s.", name, class(data.(name)));
         end
     end
     if ~isempty(data.Config)

@@ -472,10 +472,3 @@ function str = local_sarimaName(p,d,q,P,D,Q,s)
 end
 
 % ======================================================================
-function mustBeSarimaMethod(v)
-% Case-insensitive "css" or "exact", as v1.3.1's inputParser validator.
-    if ~any(strcmpi(char(v), {'css','exact'}))
-        error('timeSeriesPreparation:tsFitSarima:badOption', ...
-            'Method must be ''css'' or ''exact'' (case-insensitive); got ''%s''.', char(v));
-    end
-end

@@ -131,9 +131,13 @@ function kernel = crnKernel(preset, varargin)
             error("timeSeriesPreparation:crnKernel:unknownPreset", ...
                 "Unknown preset ""%s""; use ""ACC"", ""KBR"" or ""LRI"".", preset);
     end
-    overridden = string(fieldnames(options))';
+    % the parameters the call stated override the preset: since 4.0.0 the options
+    % arrive complete (every name, empty where not given) and stamped (meta)
+    overridden = setdiff(string(fieldnames(options))', "meta", "stable");
     for f = overridden
-        p.(f) = options.(f);
+        if ~isempty(options.(f))
+            p.(f) = options.(f);
+        end
     end
 
     fs = p.Fs;

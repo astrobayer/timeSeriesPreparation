@@ -313,8 +313,3 @@ function [x, info] = armaSynthesis(b, a, noiseVariance, N, nColumns, info)
         x(:,c) = xc;
     end
 end
-
-function mustBeTextOption(value, allowed, identifier)
-% Short name for the shared validator internal.mustBeTextOption.
-    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end

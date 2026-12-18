@@ -1344,6 +1344,72 @@ S.fields = {
     };
 S.rules = cell(0, 3);
 end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeCriterion(v)
+% Case-insensitive "aic" or "bic".
+    if ~any(strcmpi(v, {'aic','bic'}))
+        error('timeSeriesPreparation:tsAutoArima:badOption', ...
+            'Criterion must be ''aic'' or ''bic'' (case-insensitive).');
+    end
+end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeFrequencies(f)
+% Empty, or a vector of positive frequencies (v1.3.1's rule).
+    if ~isempty(f) && ~(isvector(f) && all(f > 0))
+        error("timeSeriesPreparation:powerSpectrum:badOption", ...
+            "Frequencies must be a vector of positive values.");
+    end
+end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeFrequencyGrid(f)
+% Empty, or a vector of values >= 0 (v1.3.1's rule).
+    if ~isempty(f) && ~(isvector(f) && all(f >= 0))
+        error("timeSeriesPreparation:arma2psd:badOption", ...
+            "Frequencies must be empty or a vector of values >= 0.");
+    end
+end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeOrder(order)
+% "auto" (any letter case), or [na nb]: two non-negative integers.
+    if (isstring(order) && isscalar(order)) || (ischar(order) && isrow(order))
+        ok = strcmpi(order, "auto");
+    else
+        ok = isnumeric(order) && numel(order) == 2 && all(isfinite(order)) ...
+            && all(order >= 0) && all(order == round(order));
+    end
+    if ~ok
+        error("timeSeriesPreparation:psd2arma:badOrder", ...
+            "Order must be ""auto"" or [na nb], two non-negative integers.");
+    end
+end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeSarimaMethod(v)
+% Case-insensitive "css" or "exact", as v1.3.1's inputParser validator.
+    if ~any(strcmpi(char(v), {'css','exact'}))
+        error('timeSeriesPreparation:tsFitSarima:badOption', ...
+            'Method must be ''css'' or ''exact'' (case-insensitive); got ''%s''.', char(v));
+    end
+end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeScale(v)
+% "log" or "linear", case-insensitive as in v1.3.1.
+    if ~any(strcmpi(v, ["log" "linear"]))
+        error("timeSeriesPreparation:plotPowerSpectrum:badOption", ...
+            "Scale must be ""log"" or ""linear"".");
+    end
+end
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeTextOption(value, allowed, identifier)
+% Short name for the shared validator internal.mustBeTextOption.
+    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
+end
 % ---------------------------------------------------------------------------------------------
 function why = iRunValidators(v, checks)
 % The MATLAB validators the engine does not state itself, run in order: "" or the first

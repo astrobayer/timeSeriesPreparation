@@ -164,18 +164,6 @@ function [S, f, info] = arma2psd(b, a, Fs, varargin)
 end
 
 % ----------------------------------------------------------------------
-function mustBeFrequencyGrid(f)
-% Empty, or a vector of values >= 0 (v1.3.1's rule).
-    if ~isempty(f) && ~(isvector(f) && all(f >= 0))
-        error("timeSeriesPreparation:arma2psd:badOption", ...
-            "Frequencies must be empty or a vector of values >= 0.");
-    end
-end
-
-function mustBeTextOption(value, allowed, identifier)
-% Short name for the shared validator internal.mustBeTextOption.
-    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end
 
 function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
 % Short name for the shared alias rule internal.resolveRenamedOption.

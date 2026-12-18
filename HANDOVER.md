@@ -40,7 +40,14 @@ option names are exact.
   conversion found one defect of its own making and fixed it: in `tsAutoSarima`,
   `isfield(options, 'Method')` after the entry was always false, so CSS was chosen
   whatever `Method` said; `Method` is now an option, empty by default, and the test reads
-  `isempty(options.Method)`.
+  `isempty(options.Method)`. The first branch run on the PC (2026-12-18, at `2755252`) found three more of the
+  conversion's own making, fixed: the local validators the retyping moved into the schema
+  (`mustBeTextOption`, `mustBeOrder`, `mustBeCriterion`, ...) lived in the functions' files,
+  out of the schema's reach (moved into the schema file; ci-admin's generator now does
+  this); `run` read its data `Statistic` and `Loss` as `options.(name)`; `crnKernel` laid
+  every field of the now complete options over the preset, empties and `meta` included
+  (only the stated ones now). The help examples of the private files are left out of the
+  docs (`.github/matlab-docs.json`).
 - **What changes for a caller:** option names are exact; a wrong option is
   `timeSeriesPreparation:options:<kind>` instead of MATLAB's validator identifiers;
   several problems of one call are one error. Identifiers a function raises itself are

@@ -145,13 +145,6 @@ function [best, candidates] = tsAutoArima(x, varargin)
 end
 
 % ----------------------------------------------------------------------
-function mustBeCriterion(v)
-% Case-insensitive "aic" or "bic".
-    if ~any(strcmpi(v, {'aic','bic'}))
-        error('timeSeriesPreparation:tsAutoArima:badOption', ...
-            'Criterion must be ''aic'' or ''bic'' (case-insensitive).');
-    end
-end
 
 function [maxAR, maxMA, d] = leadingArguments(maxAR, maxMA, d)
 % The optional positional arguments, as the arguments block declared them.

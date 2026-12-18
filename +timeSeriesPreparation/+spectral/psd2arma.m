@@ -467,25 +467,6 @@ pk = poly(r);          % monic polynomial with reflected roots
 p = pk * p0(1);         % restore original leading coefficient
 end
 
-function mustBeOrder(order)
-% "auto" (any letter case), or [na nb]: two non-negative integers.
-    if (isstring(order) && isscalar(order)) || (ischar(order) && isrow(order))
-        ok = strcmpi(order, "auto");
-    else
-        ok = isnumeric(order) && numel(order) == 2 && all(isfinite(order)) ...
-            && all(order >= 0) && all(order == round(order));
-    end
-    if ~ok
-        error("timeSeriesPreparation:psd2arma:badOrder", ...
-            "Order must be ""auto"" or [na nb], two non-negative integers.");
-    end
-end
-
-function mustBeTextOption(value, allowed, identifier)
-% Short name for the shared validator internal.mustBeTextOption.
-    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end
-
 function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...

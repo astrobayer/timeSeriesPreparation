@@ -257,14 +257,6 @@ function s = ternaryStr(s, alt)
 if isempty(s), s = alt; end
 end
 
-function mustBeScale(v)
-% "log" or "linear", case-insensitive as in v1.3.1.
-    if ~any(strcmpi(v, ["log" "linear"]))
-        error("timeSeriesPreparation:plotPowerSpectrum:badOption", ...
-            "Scale must be ""log"" or ""linear"".");
-    end
-end
-
 function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...

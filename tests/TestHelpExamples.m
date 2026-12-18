@@ -55,12 +55,6 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32 did not run cleanly.");
         end
 
-        function timeSeriesPreparation_internal_optionsEntry_example1(testCase)
-            % EXAMPLE 1 of timeSeriesPreparation.internal.optionsEntry
-            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_optionsEntry_1(), ...
-                "EXAMPLE 1 of timeSeriesPreparation.internal.optionsEntry did not run cleanly.");
-        end
-
         function timeSeriesPreparation_internal_poolReport_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.internal.poolReport
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_poolReport_1(), ...
@@ -475,18 +469,6 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.partialCorrelation did not run cleanly.");
         end
 
-        function timeSeriesPreparation_private_optionsEngine_example1(testCase)
-            % EXAMPLE 1 of timeSeriesPreparation.private.optionsEngine
-            testCase.verifyWarningFree(@() example_timeSeriesPreparation_private_optionsEngine_1(), ...
-                "EXAMPLE 1 of timeSeriesPreparation.private.optionsEngine did not run cleanly.");
-        end
-
-        function timeSeriesPreparation_private_optionsSchemas_example1(testCase)
-            % EXAMPLE 1 of timeSeriesPreparation.private.optionsSchemas
-            testCase.verifyWarningFree(@() example_timeSeriesPreparation_private_optionsSchemas_1(), ...
-                "EXAMPLE 1 of timeSeriesPreparation.private.optionsSchemas did not run cleanly.");
-        end
-
         function timeSeriesPreparation_readNetcdf_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.readNetcdf: Export a five-sample arc and read its time and observations back.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_readNetcdf_1(), ...
@@ -558,14 +540,6 @@ function example_timeSeriesPreparation_internal_fnv1a32_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32, verbatim from its help block.
     h = timeSeriesPreparation.internal.fnv1a32("a");
     hex = lower(dec2hex(h, 8));
-end
-
-function example_timeSeriesPreparation_internal_optionsEntry_1()  %#ok<DEFNU>
-% EXAMPLE 1 of timeSeriesPreparation.internal.optionsEntry, verbatim from its help block.
-    function y = smooth(x, varargin)
-        options = demoBox.internal.optionsEntry("smooth", string.empty, varargin);
-        y = movmean(x, options.Window);
-    end
 end
 
 function example_timeSeriesPreparation_internal_poolReport_1()  %#ok<DEFNU>
@@ -1039,17 +1013,6 @@ function example_timeSeriesPreparation_partialCorrelation_1()  %#ok<DEFNU>
     eclipse = 0.7 * beta + randn(rs, 500, 1);
     residual = 0.5 * beta + randn(rs, 500, 1);
     res = timeSeriesPreparation.partialCorrelation([residual beta eclipse], Names = ["residual" "betaPrime" "eclipse"], NBoot = 200);
-end
-
-function example_timeSeriesPreparation_private_optionsEngine_1()  %#ok<DEFNU>
-% EXAMPLE 1 of timeSeriesPreparation.private.optionsEngine, verbatim from its help block.
-    o = orbitIntegration.options("fitArc", "ArcLength_h", 30);
-    o = orbitIntegration.options("fitArc", o, "integrate.Order", 10);
-end
-
-function example_timeSeriesPreparation_private_optionsSchemas_1()  %#ok<DEFNU>
-% EXAMPLE 1 of timeSeriesPreparation.private.optionsSchemas, verbatim from its help block.
-    r = optionsSchemas(); S = r.("<target>")();   % from timeSeriesPreparation.optionSet
 end
 
 function example_timeSeriesPreparation_readNetcdf_1()  %#ok<DEFNU>

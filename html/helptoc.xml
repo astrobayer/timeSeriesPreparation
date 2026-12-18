@@ -29,7 +29,6 @@
         <tocitem target="timeSeriesPreparation.internal.mustBeTextOption.html">timeSeriesPreparation.internal.mustBeTextOption</tocitem>
         <tocitem target="timeSeriesPreparation.internal.nConditioned.html">timeSeriesPreparation.internal.nConditioned</tocitem>
         <tocitem target="timeSeriesPreparation.internal.normInv.html">timeSeriesPreparation.internal.normInv</tocitem>
-        <tocitem target="timeSeriesPreparation.internal.optionsEntry.html">timeSeriesPreparation.internal.optionsEntry</tocitem>
         <tocitem target="timeSeriesPreparation.internal.pacf2coef.html">timeSeriesPreparation.internal.pacf2coef</tocitem>
         <tocitem target="timeSeriesPreparation.internal.poolReport.html">timeSeriesPreparation.internal.poolReport</tocitem>
         <tocitem target="timeSeriesPreparation.internal.provJsonLd.html">timeSeriesPreparation.internal.provJsonLd</tocitem>
@@ -51,8 +50,6 @@
         <tocitem target="timeSeriesPreparation.observability.html">timeSeriesPreparation.observability</tocitem>
         <tocitem target="timeSeriesPreparation.optionSet.html">timeSeriesPreparation.optionSet</tocitem>
         <tocitem target="timeSeriesPreparation.partialCorrelation.html">timeSeriesPreparation.partialCorrelation</tocitem>
-        <tocitem target="timeSeriesPreparation.private.optionsEngine.html">timeSeriesPreparation.private.optionsEngine</tocitem>
-        <tocitem target="timeSeriesPreparation.private.optionsSchemas.html">timeSeriesPreparation.private.optionsSchemas</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectImpulses.html">timeSeriesPreparation.qc.detectImpulses</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectJumps.html">timeSeriesPreparation.qc.detectJumps</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectTemplates.html">timeSeriesPreparation.qc.detectTemplates</tocitem>

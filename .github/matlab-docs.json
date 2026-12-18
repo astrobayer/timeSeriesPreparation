@@ -9,7 +9,9 @@
     "+timeSeriesPreparation"
   ],
   "exclude": [
-    "**/Contents.m"
+    "**/Contents.m",
+    "**/private/**",
+    "**/+internal/optionsEntry.m"
   ],
   "entries": "template",
   "output": "html",
