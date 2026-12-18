@@ -19,7 +19,7 @@ timeSeriesPreparation is in wave 1. MAJOR 4.0.0: an option's error identifier ch
 option names are exact.
 
 - **The carried files**, copied word for word from ci-admin `options/` and pinned there:
-  `+timeSeriesPreparation/private/optionsEngine.m` (engine 1.2.0),
+  `+timeSeriesPreparation/private/optionsEngine.m` (engine 1.3.0),
   `+timeSeriesPreparation/+internal/optionsEntry.m` (1.1.0), `tests/tOptionsEngine.m`,
   `tests/tOptionsConformance.m`. `.github/matlab-audit.json` skips them (profile
   `carried`) and holds the schema file and `tests/optionsFront.m` to a help block with
@@ -51,7 +51,7 @@ option names are exact.
   sub-options and one preset per product; that is a design decision for the owner and
   stays as it is here.
 - **Counts**, predicted before the run: fast tier = main's fast tier, measured first in
-  the same session, + 44 (`tOptionsEngine` 38, `tOptionsConformance` 6).
+  the same session, + 45 (`tOptionsEngine` 39, `tOptionsConformance` 6).
 
 ---
 
