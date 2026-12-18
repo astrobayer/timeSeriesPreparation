@@ -110,7 +110,8 @@ function out = align(obs, ref, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("align", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "align", string.empty, varargin);
     checkUnits(obs, ref);
     % Filled rows are predictions, not data: no support (L-005).
     valid = all(isfinite(ref.obs), 2) & ref.weights > 0 & ~ref.filled;

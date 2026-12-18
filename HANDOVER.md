@@ -44,7 +44,9 @@ option names are exact.
   conversion's own making, fixed: the local validators the retyping moved into the schema
   (`mustBeTextOption`, `mustBeOrder`, `mustBeCriterion`, ...) lived in the functions' files,
   out of the schema's reach (moved into the schema file; ci-admin's generator now does
-  this); `run` read its data `Statistic` and `Loss` as `options.(name)`; `crnKernel` laid
+  this); `run` hands its options on whole, so its data go back into them (the 46 functions
+  regenerated from `main` by the current generator, which does that wherever a struct is
+  handed on; the first conversion predated it); `crnKernel` laid
   every field of the now complete options over the preset, empties and `meta` included
   (only the stated ones now). The help examples of the private files are left out of the
   docs (`.github/matlab-docs.json`).

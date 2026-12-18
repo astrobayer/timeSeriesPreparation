@@ -264,3 +264,8 @@ function [R, nPsi] = acvPsi(ar, ma, noiseVariance, maxLag, poles, nPsiReq)
         R(k+1) = noiseVariance * (psi(1:nPsi-k)' * psi(k+1:nPsi));
     end
 end
+
+function mustBeTextOption(value, allowed, identifier)
+% Short name for the shared validator internal.mustBeTextOption.
+    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
+end

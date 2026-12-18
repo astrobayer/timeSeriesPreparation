@@ -107,7 +107,8 @@ function [loss, info] = crossval(x, lossFcn, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("crossval", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "crossval", string.empty, varargin);
     if ~isempty(options.Gap)
         if ~isempty(options.Buffer) && ~isequal(options.Gap, options.Buffer)
             error("timeSeriesPreparation:crossval:aliasConflict", ...

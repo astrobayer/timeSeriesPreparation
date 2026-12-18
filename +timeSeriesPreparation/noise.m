@@ -133,7 +133,8 @@ function nm = noise(arc, order, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("noise", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "noise", string.empty, varargin);
     acvMaxLag = resolveAlias(options.AcvMaxLag, options.MaxLag, "AcvMaxLag", "MaxLag", 100);
     ljungBoxLags = resolveAlias(options.LjungBoxLags, options.Lags, "LjungBoxLags", "Lags", 20);
 

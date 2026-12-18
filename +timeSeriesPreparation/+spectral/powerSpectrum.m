@@ -604,6 +604,11 @@ end
 
 % ========================================================================
 
+function mustBeTextOption(value, allowed, identifier)
+% Short name for the shared validator internal.mustBeTextOption.
+    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
+end
+
 function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, oldName, identifier)
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...

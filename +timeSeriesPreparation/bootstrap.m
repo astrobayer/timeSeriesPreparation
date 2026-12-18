@@ -112,7 +112,8 @@ function [stat, info] = bootstrap(x, statFcn, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("bootstrap", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "bootstrap", string.empty, varargin);
     N = size(x, 1);
     stat = callStat(statFcn, x, []);
     K = numel(stat);

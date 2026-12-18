@@ -91,7 +91,8 @@ end
 arguments (Repeating)
     varargin
 end
-options = timeSeriesPreparation.internal.optionsEntry("residuals", string.empty, varargin);
+options = timeSeriesPreparation.internal.optionsEntry( ...
+    "residuals", string.empty, varargin);
 madToSigma = 1.4826;                                % MAD -> sigma for Gaussian noise (Hampel 1974)
 if ~ismatrix(measured) || ~isequal(size(measured), size(modelled))
     error("timeSeriesPreparation:residuals:inputShape", ...

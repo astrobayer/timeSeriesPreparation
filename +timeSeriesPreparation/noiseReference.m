@@ -123,7 +123,8 @@ function [asd, info] = noiseReference(model, f, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("noiseReference", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "noiseReference", string.empty, varargin);
     darbeheshti = "Darbeheshti et al. (2017), Earth Syst. Sci. Data 9, 833-848";
     hasAxis = ~isempty(options.Axis);
     switch model

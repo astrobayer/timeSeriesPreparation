@@ -95,6 +95,9 @@ function h = plotPowerSpectrum(spec, varargin)
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
         "plotPowerSpectrum", ["Axes"], varargin);
     data = dataArguments(dataPairs{:});
+    for name = string(fieldnames(data))'
+        options.(name) = data.(name);
+    end
     need = ["label" "type" "frequency" "power" "amplitude" "method" "dof" ...
         "fapLevels" "spectralWindow" "peakFrequency" "peakValue"];
     if isempty(spec) || ~all(isfield(spec, need)) || numel(unique(string({spec.type}))) > 1

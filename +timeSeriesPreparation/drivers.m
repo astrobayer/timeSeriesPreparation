@@ -94,7 +94,8 @@ function drv = drivers(arc, series, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("drivers", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "drivers", string.empty, varargin);
     if isempty(series) || ~all(isfield(series, ["name" "t" "value" "unit"]))
         error("timeSeriesPreparation:drivers:badSeries", ...
             "series needs at least one element with the fields name, t, value and unit.");

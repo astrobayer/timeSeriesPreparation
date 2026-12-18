@@ -281,23 +281,27 @@ function res = run(arc, varargin)
     end
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
         "run", ...
-        ["Config" "Reference" "QualFlags" "Thrusters" "Eclipse" "Events" "Soe" "User" "Design" "Statistic" "Loss" "Drivers"], varargin);
+        ["Config", "Reference", "QualFlags", "Thrusters", "Eclipse", "Events", ...
+         "Soe", "User", "Design", "Statistic", "Loss", "Drivers"], varargin);
     data = dataArguments(dataPairs{:});
+    for name = string(fieldnames(data))'
+        options.(name) = data.(name);
+    end
     if isempty(arc)
         error("timeSeriesPreparation:run:inputCount", ...
             "run needs at least one arc; got an empty Arc array.");
     end
     for name = ["Statistic" "Loss"]
-        if ~isempty(data.(name)) && ~isa(data.(name), "function_handle")
+        if ~isempty(options.(name)) && ~isa(options.(name), "function_handle")
             error("timeSeriesPreparation:run:inputHandle", ...
-                "%s must be a function handle; got %s.", name, class(data.(name)));
+                "%s must be a function handle; got %s.", name, class(options.(name)));
         end
     end
-    if ~isempty(data.Config)
+    if ~isempty(options.Config)
         % The folders run writes are named by their absolute paths
         % (docs/DATA_POOL.md section 1, 3.0.0).
         for name = ["outDir" "cacheDir"]
-            folder = string(data.Config.run.(name));
+            folder = string(options.Config.run.(name));
             if strlength(folder) > 0
                 timeSeriesPreparation.internal.requireAbsolutePath(folder, "cfg.run." + name);
             end
@@ -307,10 +311,10 @@ function res = run(arc, varargin)
         res = campaign(reshape(arc, 1, []), options);
         return
     end
-    if numel(data.Reference) > 1
+    if numel(options.Reference) > 1
         error("timeSeriesPreparation:run:inputCount", ...
             "One arc takes one Reference; got %d. Pass an Arc array as arc for a campaign.", ...
-            numel(data.Reference));
+            numel(options.Reference));
     end
     res = runArc(arc, options);
 end

@@ -166,7 +166,8 @@ function [arc, info] = fill(arc, varargin)
     arguments (Repeating)
         varargin
     end
-    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry("fill", ["Model"], varargin);
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "fill", ["Model"], varargin);
     data = dataArguments(dataPairs{:});
     if ~isempty(options.MaxGap)
         if ~isempty(options.MaxGapDuration) && ~isequal(options.MaxGap, options.MaxGapDuration)

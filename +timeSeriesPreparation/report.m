@@ -111,7 +111,8 @@ function out = report(res, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("report", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "report", string.empty, varargin);
     if options.ExportTo ~= ""
         % The folder written is named by its absolute path (3.0.0).
         timeSeriesPreparation.internal.requireAbsolutePath(options.ExportTo, "ExportTo");

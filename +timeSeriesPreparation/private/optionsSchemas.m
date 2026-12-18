@@ -40,8 +40,10 @@ function registry = optionsSchemas()
 %
 %   See also timeSeriesPreparation.optionSet.
 %
+%   Generated 2026-12-18 22:52 UTC by Claude Opus 5.5 (Anthropic); convertToEngine.py.
+%
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.0 | 2026-12-18 23:10 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
 registry = struct();
     registry.Arc_derive = @iTarget_Arc_derive;
     registry.detectImpulses = @iTarget_detectImpulses;
@@ -92,7 +94,7 @@ registry = struct();
     registry.run = @iTarget_run;
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_detectImpulses()
 % The options of timeSeriesPreparation.qc.detectImpulses,
 % generated from its arguments block by convertToEngine.py.
@@ -112,7 +114,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_detectJumps()
 % The options of timeSeriesPreparation.qc.detectJumps,
 % generated from its arguments block by convertToEngine.py.
@@ -138,7 +140,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_detectTemplates()
 % The options of timeSeriesPreparation.qc.detectTemplates,
 % generated from its arguments block by convertToEngine.py.
@@ -158,7 +160,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_hampel()
 % The options of timeSeriesPreparation.qc.hampel,
 % generated from its arguments block by convertToEngine.py.
@@ -178,7 +180,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_residuals()
 % The options of timeSeriesPreparation.qc.residuals,
 % generated from its arguments block by convertToEngine.py.
@@ -201,7 +203,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_screen()
 % The options of timeSeriesPreparation.qc.screen,
 % generated from its arguments block by convertToEngine.py.
@@ -248,7 +250,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_arma2acv()
 % The options of timeSeriesPreparation.spectral.arma2acv,
 % generated from its arguments block by convertToEngine.py.
@@ -274,7 +276,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_arma2psd()
 % The options of timeSeriesPreparation.spectral.arma2psd,
 % generated from its arguments block by convertToEngine.py.
@@ -304,7 +306,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_plotAllanVariance()
 % The options of timeSeriesPreparation.spectral.plotAllanVariance,
 % generated from its arguments block by convertToEngine.py.
@@ -313,15 +315,17 @@ S.version = 1;
 S.fields = {
     "Level", [], "double", [1 1], ...
         "see the help of timeSeriesPreparation.spectral.plotAllanVariance", ...
-        {"AllowEmpty", true, "Min", 0, "MinExclusive", true, "Max", 1, "MaxExclusive", true}
+        {"AllowEmpty", true, "Min", 0, "MinExclusive", true, "Max", 1, ...
+            "MaxExclusive", true}
     "CiLevel", [], "double", [1 1], ...
         "see the help of timeSeriesPreparation.spectral.plotAllanVariance", ...
-        {"AllowEmpty", true, "Min", 0, "MinExclusive", true, "Max", 1, "MaxExclusive", true}
+        {"AllowEmpty", true, "Min", 0, "MinExclusive", true, "Max", 1, ...
+            "MaxExclusive", true}
     };
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_plotPowerSpectrum()
 % The options of timeSeriesPreparation.spectral.plotPowerSpectrum,
 % generated from its arguments block by convertToEngine.py.
@@ -355,7 +359,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_powerSpectrum()
 % The options of timeSeriesPreparation.spectral.powerSpectrum,
 % generated from its arguments block by convertToEngine.py.
@@ -437,7 +441,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_psd2arma()
 % The options of timeSeriesPreparation.spectral.psd2arma,
 % generated from its arguments block by convertToEngine.py.
@@ -490,7 +494,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_spec2acv()
 % The options of timeSeriesPreparation.spectral.spec2acv,
 % generated from its arguments block by convertToEngine.py.
@@ -556,7 +560,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_synthFromArma()
 % The options of timeSeriesPreparation.spectral.synthFromArma,
 % generated from its arguments block by convertToEngine.py.
@@ -579,7 +583,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_synthFromPsd()
 % The options of timeSeriesPreparation.spectral.synthFromPsd,
 % generated from its arguments block by convertToEngine.py.
@@ -602,7 +606,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_synthTimeSeries()
 % The options of timeSeriesPreparation.spectral.synthTimeSeries,
 % generated from its arguments block by convertToEngine.py.
@@ -628,7 +632,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsAutoArima()
 % The options of timeSeriesPreparation.tsmodels.tsAutoArima,
 % generated from its arguments block by convertToEngine.py.
@@ -654,7 +658,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsAutoSarima()
 % The options of timeSeriesPreparation.tsmodels.tsAutoSarima,
 % generated from its arguments block by convertToEngine.py.
@@ -683,7 +687,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsFitAR()
 % The options of timeSeriesPreparation.tsmodels.tsFitAR,
 % generated from its arguments block by convertToEngine.py.
@@ -706,7 +710,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsFitARMA()
 % The options of timeSeriesPreparation.tsmodels.tsFitARMA,
 % generated from its arguments block by convertToEngine.py.
@@ -729,7 +733,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsFitArima()
 % The options of timeSeriesPreparation.tsmodels.tsFitArima,
 % generated from its arguments block by convertToEngine.py.
@@ -758,7 +762,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsFitMA()
 % The options of timeSeriesPreparation.tsmodels.tsFitMA,
 % generated from its arguments block by convertToEngine.py.
@@ -781,7 +785,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsFitSarima()
 % The options of timeSeriesPreparation.tsmodels.tsFitSarima,
 % generated from its arguments block by convertToEngine.py.
@@ -813,7 +817,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsForecast()
 % The options of timeSeriesPreparation.tsmodels.tsForecast,
 % generated from its arguments block by convertToEngine.py.
@@ -833,7 +837,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_tsPacf()
 % The options of timeSeriesPreparation.tsmodels.tsPacf,
 % generated from its arguments block by convertToEngine.py.
@@ -847,7 +851,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_Arc_requireOneRelease()
 % The options of timeSeriesPreparation.Arc.requireOneRelease,
 % generated from its arguments block by convertToEngine.py.
@@ -861,7 +865,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_Arc()
 % The options of timeSeriesPreparation.Arc,
 % generated from its arguments block by convertToEngine.py.
@@ -881,7 +885,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_align()
 % The options of timeSeriesPreparation.align,
 % generated from its arguments block by convertToEngine.py.
@@ -898,7 +902,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_binnedMap()
 % The options of timeSeriesPreparation.binnedMap,
 % generated from its arguments block by convertToEngine.py.
@@ -915,7 +919,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_bootstrap()
 % The options of timeSeriesPreparation.bootstrap,
 % generated from its arguments block by convertToEngine.py.
@@ -941,7 +945,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_checkAlignment()
 % The options of timeSeriesPreparation.checkAlignment,
 % generated from its arguments block by convertToEngine.py.
@@ -967,7 +971,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_correlate()
 % The options of timeSeriesPreparation.correlate,
 % generated from its arguments block by convertToEngine.py.
@@ -1005,7 +1009,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_crnApply()
 % The options of timeSeriesPreparation.crnApply,
 % generated from its arguments block by convertToEngine.py.
@@ -1019,7 +1023,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_crnKernel()
 % The options of timeSeriesPreparation.crnKernel,
 % generated from its arguments block by convertToEngine.py.
@@ -1045,7 +1049,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_crossval()
 % The options of timeSeriesPreparation.crossval,
 % generated from its arguments block by convertToEngine.py.
@@ -1065,7 +1069,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_drivers()
 % The options of timeSeriesPreparation.drivers,
 % generated from its arguments block by convertToEngine.py.
@@ -1082,7 +1086,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_exportNetcdf()
 % The options of timeSeriesPreparation.exportNetcdf,
 % generated from its arguments block by convertToEngine.py.
@@ -1099,7 +1103,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_fill()
 % The options of timeSeriesPreparation.fill,
 % generated from its arguments block by convertToEngine.py.
@@ -1122,7 +1126,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_mask()
 % The options of timeSeriesPreparation.mask,
 % generated from its arguments block by convertToEngine.py.
@@ -1151,7 +1155,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_noise()
 % The options of timeSeriesPreparation.noise,
 % generated from its arguments block by convertToEngine.py.
@@ -1186,7 +1190,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_noiseReference()
 % The options of timeSeriesPreparation.noiseReference,
 % generated from its arguments block by convertToEngine.py.
@@ -1203,7 +1207,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_observability()
 % The options of timeSeriesPreparation.observability,
 % generated from its arguments block by convertToEngine.py.
@@ -1223,7 +1227,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_partialCorrelation()
 % The options of timeSeriesPreparation.partialCorrelation,
 % generated from its arguments block by convertToEngine.py.
@@ -1252,7 +1256,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_regressDrivers()
 % The options of timeSeriesPreparation.regressDrivers,
 % generated from its arguments block by convertToEngine.py.
@@ -1290,7 +1294,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_report()
 % The options of timeSeriesPreparation.report,
 % generated from its arguments block by convertToEngine.py.
@@ -1307,7 +1311,7 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
-% ------------------------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------------
 function S = iTarget_run()
 % The options of timeSeriesPreparation.run,
 % generated from its arguments block by convertToEngine.py.
@@ -1330,38 +1334,13 @@ S.fields = {
 S.rules = cell(0, 3);
 end
 
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeTextOption(value, allowed, identifier)
+% Short name for the shared validator internal.mustBeTextOption.
+    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
+end
 
-% ------------------------------------------------------------------------------------------------
-function S = iTarget_Arc_derive()
-% The options of timeSeriesPreparation.Arc.derive (written by hand: its arguments block
-% defaulted Units to the arc's units, which a schema cannot read; the method fills it).
-S.name = "Arc_derive";
-S.version = 1;
-S.fields = {
-    "Units", string.empty, "string", [1 NaN], ...
-        "see the help of timeSeriesPreparation.Arc.derive; empty: the arc's units", ...
-        {"AllowEmpty", true}
-    };
-S.rules = cell(0, 3);
-end
-% ------------------------------------------------------------------------------------
-% A validator moved here from the file that declared it.
-function mustBeCriterion(v)
-% Case-insensitive "aic" or "bic".
-    if ~any(strcmpi(v, {'aic','bic'}))
-        error('timeSeriesPreparation:tsAutoArima:badOption', ...
-            'Criterion must be ''aic'' or ''bic'' (case-insensitive).');
-    end
-end
-% ------------------------------------------------------------------------------------
-% A validator moved here from the file that declared it.
-function mustBeFrequencies(f)
-% Empty, or a vector of positive frequencies (v1.3.1's rule).
-    if ~isempty(f) && ~(isvector(f) && all(f > 0))
-        error("timeSeriesPreparation:powerSpectrum:badOption", ...
-            "Frequencies must be a vector of positive values.");
-    end
-end
 % ------------------------------------------------------------------------------------
 % A validator moved here from the file that declared it.
 function mustBeFrequencyGrid(f)
@@ -1371,6 +1350,27 @@ function mustBeFrequencyGrid(f)
             "Frequencies must be empty or a vector of values >= 0.");
     end
 end
+
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeScale(v)
+% "log" or "linear", case-insensitive as in v1.3.1.
+    if ~any(strcmpi(v, ["log" "linear"]))
+        error("timeSeriesPreparation:plotPowerSpectrum:badOption", ...
+            "Scale must be ""log"" or ""linear"".");
+    end
+end
+
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeFrequencies(f)
+% Empty, or a vector of positive frequencies (v1.3.1's rule).
+    if ~isempty(f) && ~(isvector(f) && all(f > 0))
+        error("timeSeriesPreparation:powerSpectrum:badOption", ...
+            "Frequencies must be a vector of positive values.");
+    end
+end
+
 % ------------------------------------------------------------------------------------
 % A validator moved here from the file that declared it.
 function mustBeOrder(order)
@@ -1386,6 +1386,17 @@ function mustBeOrder(order)
             "Order must be ""auto"" or [na nb], two non-negative integers.");
     end
 end
+
+% ------------------------------------------------------------------------------------
+% A validator moved here from the file that declared it.
+function mustBeCriterion(v)
+% Case-insensitive "aic" or "bic".
+    if ~any(strcmpi(v, {'aic','bic'}))
+        error('timeSeriesPreparation:tsAutoArima:badOption', ...
+            'Criterion must be ''aic'' or ''bic'' (case-insensitive).');
+    end
+end
+
 % ------------------------------------------------------------------------------------
 % A validator moved here from the file that declared it.
 function mustBeSarimaMethod(v)
@@ -1395,21 +1406,21 @@ function mustBeSarimaMethod(v)
             'Method must be ''css'' or ''exact'' (case-insensitive); got ''%s''.', char(v));
     end
 end
-% ------------------------------------------------------------------------------------
-% A validator moved here from the file that declared it.
-function mustBeScale(v)
-% "log" or "linear", case-insensitive as in v1.3.1.
-    if ~any(strcmpi(v, ["log" "linear"]))
-        error("timeSeriesPreparation:plotPowerSpectrum:badOption", ...
-            "Scale must be ""log"" or ""linear"".");
-    end
+
+% ------------------------------------------------------------------------------------------------
+function S = iTarget_Arc_derive()
+% The options of timeSeriesPreparation.Arc.derive (written by hand: its arguments block
+% defaulted Units to the arc's units, which a schema cannot read; the method fills it).
+S.name = "Arc_derive";
+S.version = 1;
+S.fields = {
+    "Units", string.empty, "string", [1 NaN], ...
+        "see the help of timeSeriesPreparation.Arc.derive; empty: the arc's units", ...
+        {"AllowEmpty", true}
+    };
+S.rules = cell(0, 3);
 end
-% ------------------------------------------------------------------------------------
-% A validator moved here from the file that declared it.
-function mustBeTextOption(value, allowed, identifier)
-% Short name for the shared validator internal.mustBeTextOption.
-    timeSeriesPreparation.internal.mustBeTextOption(value, allowed, identifier);
-end
+
 % ---------------------------------------------------------------------------------------------
 function why = iRunValidators(v, checks)
 % The MATLAB validators the engine does not state itself, run in order: "" or the first
@@ -1424,3 +1435,4 @@ for k = 1:numel(checks)
     end
 end
 end
+

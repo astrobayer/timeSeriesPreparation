@@ -153,7 +153,8 @@ function report = checkAlignment(obs, ref, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("checkAlignment", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "checkAlignment", string.empty, varargin);
     M = numel(obs.names);
     if numel(ref.names) ~= M
         error("timeSeriesPreparation:checkAlignment:columnMismatch", ...

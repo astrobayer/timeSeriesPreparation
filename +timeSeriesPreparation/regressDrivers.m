@@ -120,7 +120,8 @@ function res = regressDrivers(P, Z, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("regressDrivers", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "regressDrivers", string.empty, varargin);
     if ~isempty(options.Names)
         if ~isempty(options.ParameterNames) && ~isequal(options.Names, options.ParameterNames)
             error("timeSeriesPreparation:regressDrivers:aliasConflict", ...

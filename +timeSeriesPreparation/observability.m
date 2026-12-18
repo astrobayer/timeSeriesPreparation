@@ -127,7 +127,8 @@ function report = observability(arc, X, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("observability", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "observability", string.empty, varargin);
     if ~isempty(options.Names)
         if ~isempty(options.RegressorNames) ...
                 && ~isequal(reshape(options.Names, 1, []), reshape(options.RegressorNames, 1, []))

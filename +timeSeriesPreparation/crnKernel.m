@@ -116,7 +116,8 @@ function kernel = crnKernel(preset, varargin)
     arguments (Repeating)
         varargin
     end
-    options = timeSeriesPreparation.internal.optionsEntry("crnKernel", string.empty, varargin);
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "crnKernel", string.empty, varargin);
     switch upper(preset)
         case "ACC"
             p = struct("Fs", 10, "Nc", 7, "Tf", 140.7, "B", 0.035, "F0", 0.37e-3);
@@ -134,10 +135,9 @@ function kernel = crnKernel(preset, varargin)
     % the parameters the call stated override the preset: since 4.0.0 the options
     % arrive complete (every name, empty where not given) and stamped (meta)
     overridden = setdiff(string(fieldnames(options))', "meta", "stable");
+    overridden = overridden(arrayfun(@(f) ~isempty(options.(f)), overridden));
     for f = overridden
-        if ~isempty(options.(f))
-            p.(f) = options.(f);
-        end
+        p.(f) = options.(f);
     end
 
     fs = p.Fs;
