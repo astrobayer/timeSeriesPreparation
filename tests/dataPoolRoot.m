@@ -20,7 +20,7 @@ function pool = dataPoolRoot(testCase, need)
 %     test calls it (2.0.0): those read tests/data/excerpts (excerptFile).
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         testCase (1,1) matlab.unittest.TestCase

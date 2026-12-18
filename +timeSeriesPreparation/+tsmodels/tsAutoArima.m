@@ -1,4 +1,4 @@
-function [best, candidates] = tsAutoArima(x, maxAR, maxMA, d, options)
+function [best, candidates] = tsAutoArima(x, varargin)
 %TSAUTOARIMA  Grid search over ARIMA(p,d,q) orders minimising AIC or BIC.
 %
 %   SYNTAX
@@ -86,31 +86,30 @@ function [best, candidates] = tsAutoArima(x, maxAR, maxMA, d, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
-        maxAR {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
-        maxMA {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
-        d {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 0
-        options.Criterion {mustBeTextScalar, mustBeCriterion} = 'aic'
         % Forwarded to tsFitArima only when given, so that its own
         % defaults and validation apply otherwise, as in v1.3.1.
-        options.Constant
-        options.Method
-        options.Display
-        options.MaxIter
     end
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsAutoArima", ["Criterion" "Constant" "Method" "Display" "MaxIter"], varargin, 3);
+    [maxAR, maxMA, d] = leadingArguments(leading{:});
+    data = dataArguments(dataPairs{:});
     if isempty(maxAR), maxAR = 3; end
     if isempty(maxMA), maxMA = 3; end
     if isempty(d),     d = 0;     end
 
-    crit = lower(options.Criterion);
+    crit = lower(data.Criterion);
     keep = namedargs2cell(rmfield(options, 'Criterion'));
     % CSS conditions every order on the same first max(maxAR, maxMA)
     % samples, so that the likelihoods share one sample and compare
     % (N-008).
-    if isfield(options, 'Method') && strcmpi(string(options.Method), "css")
+    if isfield(options, 'Method') && strcmpi(string(data.Method), "css")
         keep = [keep, {'NCondition', max(maxAR, maxMA)}];
     end
 
@@ -153,4 +152,24 @@ function mustBeCriterion(v)
         error('timeSeriesPreparation:tsAutoArima:badOption', ...
             'Criterion must be ''aic'' or ''bic'' (case-insensitive).');
     end
+end
+
+function [maxAR, maxMA, d] = leadingArguments(maxAR, maxMA, d)
+% The optional positional arguments, as the arguments block declared them.
+arguments
+    maxAR {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
+    maxMA {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 3
+    d {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = 0
+end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Criterion {mustBeTextScalar, mustBeCriterion} = 'aic'
+    data.Constant
+    data.Method
+    data.Display
+    data.MaxIter
+end
 end

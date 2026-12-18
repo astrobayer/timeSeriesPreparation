@@ -1,4 +1,4 @@
-function [R, lags, info] = spec2acv(f, S, options)
+function [R, lags, info] = spec2acv(f, S, varargin)
 %SPEC2ACV  One- or two-sided PSD/ASD to auto-covariance / -correlation.
 %
 %   SYNTAX
@@ -204,46 +204,19 @@ function [R, lags, info] = spec2acv(f, S, options)
 %   See also timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.powerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     f (:,1) {mustBeNumeric, mustBeReal}
     S (:,1) {mustBeNumeric}
-    options.InputType     (1,1) string {mustBeTextOption(options.InputType, ["psd","asd"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "psd"
-    options.Sided         (1,1) string {mustBeTextOption(options.Sided, ["one","two"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "one"
-    options.Output        (1,1) string {mustBeTextOption(options.Output, ["acv","acf"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "acv"
-    options.Method        (1,1) string {mustBeTextOption(options.Method, ["ifft","direct"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "ifft"
-    options.Lags          (:,1) {mustBeNumeric, mustBeReal, mustBeNonnegative} = []
-    options.InterpFactor  (1,1) {mustBeInteger, mustBePositive} = 1
-    options.MaxBins       (1,1) {mustBeInteger, mustBePositive} = 2^20
-    options.ResampleSpace (1,1) string {mustBeTextOption(options.ResampleSpace, ...
-                          ["auto","linear","loglog"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "auto"
-    options.Taper         (1,1) string {mustBeTextOption(options.Taper, ...
-                          ["none","cosine","hann","hamming","blackman","gauss","tukey","exp"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "none"
-    options.TaperParameter {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
-    options.Smooth        (1,1) string {mustBeTextOption(options.Smooth, ...
-                          ["none","boxcar","triangle","cosine","hann","gauss","octave"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "none"
-    options.SmoothWidth   {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal, mustBePositive} = []
-    options.DOF           {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
-    options.NanPolicy     (1,1) string {mustBeTextOption(options.NanPolicy, ...
-                          ["interp","zero","error"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = "interp"
-    options.UniformGridTolerance (1,1) {mustBeNumeric, mustBeReal, mustBePositive} = 1e-6
-    options.Window        {mustBeTextOption(options.Window, ...
-                          ["none","cosine","hann","hamming","blackman","gauss","tukey","exp"], ...
-                          "timeSeriesPreparation:spec2acv:badOption")} = []
-    options.WindowParam   {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
-    options.GridTol       {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal, mustBePositive} = []
 end
-
-%% ---- Options: deprecated aliases, letter case, "not set" -------------------
+arguments (Repeating)
+    varargin
+end
+[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+    "spec2acv", ...
+    ["Lags" "InterpFactor" "MaxBins" "TaperParameter" "SmoothWidth" "DOF" "UniformGridTolerance" "Window" "WindowParam" "GridTol"], varargin);
+data = dataArguments(dataPairs{:});
 opts = options;
 conflictId = "timeSeriesPreparation:spec2acv:aliasConflict";
 opts.Taper = lower(string(resolveRenamedOption(opts.Taper, "none", opts.Window, ...
@@ -645,4 +618,20 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Lags (:,1) {mustBeNumeric, mustBeReal, mustBeNonnegative} = []
+    data.InterpFactor (1,1) {mustBeInteger, mustBePositive} = 1
+    data.MaxBins (1,1) {mustBeInteger, mustBePositive} = 2^20
+    data.TaperParameter {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
+    data.SmoothWidth {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal, mustBePositive} = []
+    data.DOF {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
+    data.UniformGridTolerance (1,1) {mustBeNumeric, mustBeReal, mustBePositive} = 1e-6
+    data.Window {mustBeTextOption(data.Window,  ["none","cosine","hann","hamming","blackman","gauss","tukey","exp"],  "timeSeriesPreparation:spec2acv:badOption")} = []
+    data.WindowParam {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal} = []
+    data.GridTol {mustBeScalarOrEmpty, mustBeNumeric, mustBeReal, mustBePositive} = []
+end
 end

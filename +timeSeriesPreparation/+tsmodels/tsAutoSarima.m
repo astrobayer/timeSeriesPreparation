@@ -1,4 +1,4 @@
-function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
+function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, varargin)
 %TSAUTOSARIMA  Grid search over seasonal ARIMA orders minimising AIC or BIC.
 %
 %   SYNTAX
@@ -101,23 +101,22 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
         maxOrder {mustBeNumeric}
         maxSeasonal {mustBeNumeric}
         s (1,1) {mustBeNumeric, mustBeInteger, mustBeGreaterThanOrEqual(s, 2)}
-        options.Criterion {mustBeTextScalar} = 'aic'
         % Forwarded to tsFitSarima only when given, so that its own
         % defaults apply otherwise.
-        options.Method
-        options.Constant
-        options.Display
-        options.MaxIter
-        options.NStart
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsAutoSarima", ["Criterion" "Method" "Constant" "Display" "MaxIter" "NStart"], varargin);
+    data = dataArguments(dataPairs{:});
     if isempty(maxOrder),    maxOrder    = [2 1 2]; end
     if isempty(maxSeasonal), maxSeasonal = [1 1 1]; end
     validateattributes(maxOrder,    {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
@@ -125,7 +124,7 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
     validateattributes(maxSeasonal, {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
         mfilename, 'maxSeasonal');
 
-    crit = lower(char(options.Criterion));
+    crit = lower(char(data.Criterion));
     keep = namedargs2cell(rmfield(options, 'Criterion'));
     if ~any(strcmp(crit, {'aic','bic'}))
         error('timeSeriesPreparation:tsAutoSarima:criterion', ...
@@ -138,7 +137,7 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
     % With CSS every candidate is conditioned so that its residuals cover
     % the same samples x(cTot+1:end), whatever its orders and its
     % differencing; the likelihoods then compare (N-008).
-    isCss = ~isfield(options, 'Method') || strcmpi(string(options.Method), "css");
+    isCss = ~isfield(options, 'Method') || strcmpi(string(data.Method), "css");
     cTot = maxd + s*maxD + max(maxp + s*maxP, maxq + s*maxQ);
 
     orders = local_orderGrid(maxOrder, maxSeasonal);   % rows [p d q P D Q]
@@ -183,4 +182,16 @@ function orders = local_orderGrid(maxOrder, maxSeasonal)
         0:maxSeasonal(1), 0:maxOrder(3), 0:maxOrder(2), 0:maxOrder(1));
     orders = [pg(:) dg(:) qg(:) Pg(:) Dg(:) Qg(:)];
     orders(all(orders == 0, 2), :) = [];
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Criterion {mustBeTextScalar} = 'aic'
+    data.Method
+    data.Constant
+    data.Display
+    data.MaxIter
+    data.NStart
+end
 end

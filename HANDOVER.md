@@ -1,12 +1,49 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.64 · 2026-12-14 · the archives and their two suites removed, release 3.0.2**
+**Revision 0.65 · 2026-12-18 · every option through the common options engine, release 4.0.0**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Every option through the common options engine, release 4.0.0 — 2026-12-18; scope frozen 2026-12-18
+
+The owner, 2026-12-18, across the organisation: "I wanted one single scheme for all. It
+starts to become a confusing mix", "I want it applied to all repos", "Let's go for the
+three waves". The scheme is ci-admin `docs/OPTIONS_STANDARD.md` (draft PR ci-admin #67);
+timeSeriesPreparation is in wave 1. MAJOR 4.0.0: an option's error identifier changes and
+option names are exact.
+
+- **The carried files**, copied word for word from ci-admin `options/` and pinned there:
+  `+timeSeriesPreparation/private/optionsEngine.m` (engine 1.2.0),
+  `+timeSeriesPreparation/+internal/optionsEntry.m` (1.1.0), `tests/tOptionsEngine.m`,
+  `tests/tOptionsConformance.m`. `.github/matlab-audit.json` skips them (profile
+  `carried`) and holds the schema file and `tests/optionsFront.m` to a help block with
+  the footer (profile `optionsSchemas`).
+- **The front** `timeSeriesPreparation.optionSet(target, ...)`; the schemas in
+  `+timeSeriesPreparation/private/optionsSchemas.m`, one per target.
+- **47 functions and methods** take their options through the engine: 46 converted by
+  ci-admin's `convertToEngine.py` from their arguments blocks (names, defaults, classes,
+  sizes and validators those of 3.0.2), and `Arc.derive` by hand, because its `Units`
+  defaulted to the arc's units, which a schema cannot read: the schema's default is empty
+  and the method fills it. Data given by name (an `Arc`, a `Config` as `Preproc`, a
+  table, a handle) stay in a local arguments block `dataArguments`; optional positional
+  arguments are taken as the arguments block took them.
+- **What changes for a caller:** option names are exact; a wrong option is
+  `timeSeriesPreparation:options:<kind>` instead of MATLAB's validator identifiers;
+  several problems of one call are one error. Identifiers a function raises itself are
+  unchanged.
+- **Open, not in this release: `Config`.** It is not a plain holder of options: ten
+  sections, presets chosen from the arc's mission and product, taken by `run` as
+  `Preproc`. Under the standard it maps onto one target with ten sections of
+  sub-options and one preset per product; that is a design decision for the owner and
+  stays as it is here.
+- **Counts**, predicted before the run: fast tier = main's fast tier, measured first in
+  the same session, + 43 (`tOptionsEngine` 37, `tOptionsConformance` 6).
 
 ---
 

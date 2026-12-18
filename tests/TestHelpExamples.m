@@ -10,7 +10,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
 %     generator's configuration.
 %
 %   COVERAGE
-%     'contract' - every documented EXAMPLE of timeSeriesPreparation v3.0.2 runs.
+%     'contract' - every documented EXAMPLE of timeSeriesPreparation v4.0.0 runs.
 
     methods (Test, TestTags = {'contract'})
         function timeSeriesPreparation_internal_blockLength_example1(testCase)
@@ -53,6 +53,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32: The hash of "a", as eight hexadecimal digits.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_fnv1a32_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32 did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_internal_optionsEntry_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.internal.optionsEntry
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_internal_optionsEntry_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.internal.optionsEntry did not run cleanly.");
         end
 
         function timeSeriesPreparation_internal_poolReport_example1(testCase)
@@ -457,10 +463,28 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.observability did not run cleanly.");
         end
 
+        function timeSeriesPreparation_optionSet_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.optionSet
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_optionSet_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.optionSet did not run cleanly.");
+        end
+
         function timeSeriesPreparation_partialCorrelation_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.partialCorrelation: A residual that depends on beta' only, beta' and eclipse correlated.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_partialCorrelation_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.partialCorrelation did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_private_optionsEngine_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.private.optionsEngine
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_private_optionsEngine_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.private.optionsEngine did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_private_optionsSchemas_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.private.optionsSchemas
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_private_optionsSchemas_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.private.optionsSchemas did not run cleanly.");
         end
 
         function timeSeriesPreparation_readNetcdf_example1(testCase)
@@ -534,6 +558,14 @@ function example_timeSeriesPreparation_internal_fnv1a32_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.internal.fnv1a32, verbatim from its help block.
     h = timeSeriesPreparation.internal.fnv1a32("a");
     hex = lower(dec2hex(h, 8));
+end
+
+function example_timeSeriesPreparation_internal_optionsEntry_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.internal.optionsEntry, verbatim from its help block.
+    function y = smooth(x, varargin)
+        options = demoBox.internal.optionsEntry("smooth", string.empty, varargin);
+        y = movmean(x, options.Window);
+    end
 end
 
 function example_timeSeriesPreparation_internal_poolReport_1()  %#ok<DEFNU>
@@ -994,6 +1026,12 @@ function example_timeSeriesPreparation_observability_1()  %#ok<DEFNU>
     report = timeSeriesPreparation.observability(timeSeriesPreparation.Arc(t, model, aux), [ones(1000, 1), model], RegressorNames = ["bias" "scale"]);
 end
 
+function example_timeSeriesPreparation_optionSet_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.optionSet, verbatim from its help block.
+    targets = timeSeriesPreparation.optionSet();
+    T = timeSeriesPreparation.optionSet(targets(1), "-doc");
+end
+
 function example_timeSeriesPreparation_partialCorrelation_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.partialCorrelation, verbatim from its help block.
     rs = RandStream("twister", "Seed", 22);
@@ -1001,6 +1039,17 @@ function example_timeSeriesPreparation_partialCorrelation_1()  %#ok<DEFNU>
     eclipse = 0.7 * beta + randn(rs, 500, 1);
     residual = 0.5 * beta + randn(rs, 500, 1);
     res = timeSeriesPreparation.partialCorrelation([residual beta eclipse], Names = ["residual" "betaPrime" "eclipse"], NBoot = 200);
+end
+
+function example_timeSeriesPreparation_private_optionsEngine_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.private.optionsEngine, verbatim from its help block.
+    o = orbitIntegration.options("fitArc", "ArcLength_h", 30);
+    o = orbitIntegration.options("fitArc", o, "integrate.Order", 10);
+end
+
+function example_timeSeriesPreparation_private_optionsSchemas_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.private.optionsSchemas, verbatim from its help block.
+    r = optionsSchemas(); S = r.("<target>")();   % from timeSeriesPreparation.optionSet
 end
 
 function example_timeSeriesPreparation_readNetcdf_1()  %#ok<DEFNU>

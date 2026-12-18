@@ -1,4 +1,4 @@
-function nm = noise(arc, order, options)
+function nm = noise(arc, order, varargin)
 %NOISE  Residual noise model per axis: ARMA by exact ML with gaps, or PSD -> ARMA.
 %
 %   SYNTAX
@@ -124,23 +124,16 @@ function nm = noise(arc, order, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         order (1,2) double {mustBeInteger, mustBeNonnegative}
-        options.Method (1,1) string {mustBeMember(options.Method, ["exact" "psd"])} = "exact"
-        options.AcvMaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
-        options.LjungBoxLags double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
-        options.WelchAverages (1,1) double {mustBeInteger, mustBePositive} = 32
-        options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
-        options.Stage (1,1) string = "noise"
-        options.MaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
-        options.Lags double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
     end
-
-    % Deprecated aliases (2.3.0, removed in 3.0.0); [] = not given, and the
-    % documented defaults 100 and 20 apply when neither name is given.
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry("noise", string.empty, varargin);
     acvMaxLag = resolveAlias(options.AcvMaxLag, options.MaxLag, "AcvMaxLag", "MaxLag", 100);
     ljungBoxLags = resolveAlias(options.LjungBoxLags, options.Lags, "LjungBoxLags", "Lags", 20);
 

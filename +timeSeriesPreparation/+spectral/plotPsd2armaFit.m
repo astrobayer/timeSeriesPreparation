@@ -49,7 +49,7 @@ function h = plotPsd2armaFit(results)
 %   See also timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.plotPowerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         results (1,1) struct

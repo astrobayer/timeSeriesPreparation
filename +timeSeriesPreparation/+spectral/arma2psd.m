@@ -1,4 +1,4 @@
-function [S, f, info] = arma2psd(b, a, Fs, options)
+function [S, f, info] = arma2psd(b, a, Fs, varargin)
 %ARMA2PSD  PSD or ASD, one- or two-sided, of a discrete-time ARMA process.
 %
 %   SYNTAX
@@ -104,24 +104,19 @@ function [S, f, info] = arma2psd(b, a, Fs, options)
 %   See also timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.synthTimeSeries.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}
         a {mustBeNumeric}
         Fs (1,1) {mustBeNumeric, mustBePositive, mustBeFinite}
-        options.NFrequencies (1,1) {mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.NFrequencies, 2)} = 1024
-        options.Frequencies {mustBeFrequencyGrid} = []
-        options.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-        options.Output (1,1) string {mustBeTextOption(options.Output, ["psd" "asd"], ...
-            "timeSeriesPreparation:arma2psd:badOption")} = "psd"
-        options.Sided (1,1) string {mustBeTextOption(options.Sided, ["one" "two"], ...
-            "timeSeriesPreparation:arma2psd:badOption")} = "one"
-        options.NFreq {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.NFreq, 2)} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "arma2psd", ["NFrequencies" "Frequencies" "NoiseVariance" "NFreq"], varargin);
+    data = dataArguments(dataPairs{:});
     b = b(:).';  a = a(:).';
     opts = options;
     opts.NFrequencies = resolveRenamedOption(opts.NFrequencies, 1024, opts.NFreq, ...
@@ -187,4 +182,14 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.NFrequencies (1,1) {mustBeNumeric,  mustBeGreaterThanOrEqual(data.NFrequencies, 2)} = 1024
+    data.Frequencies {mustBeFrequencyGrid} = []
+    data.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
+    data.NFreq {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThanOrEqual(data.NFreq, 2)} = []
+end
 end

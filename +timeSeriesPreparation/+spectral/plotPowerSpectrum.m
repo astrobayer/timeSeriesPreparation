@@ -1,4 +1,4 @@
-function h = plotPowerSpectrum(spec, options)
+function h = plotPowerSpectrum(spec, varargin)
 %PLOTPOWERSPECTRUM  Draw spectra from powerSpectrum: lines, peaks, FAP levels, confidence bars.
 %
 %   SYNTAX
@@ -84,22 +84,17 @@ function h = plotPowerSpectrum(spec, options)
 %   See also timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.plotAllanVariance.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         spec (1,:) struct
-        options.Level {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = []
-        options.XScale (1,1) string {mustBeScale(options.XScale)} = "log"
-        options.YScale (1,1) string {mustBeScale(options.YScale)} = "log"
-        options.Unit (1,1) string = ""
-        options.Title (1,1) string = ""
-        options.Axes = []
-        options.ShowSpectralWindow (1,1) logical = false
-        options.Confidence {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThan(options.Confidence, 0), mustBeLessThan(options.Confidence, 1)} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "plotPowerSpectrum", ["Level" "Axes" "Confidence"], varargin);
+    data = dataArguments(dataPairs{:});
     need = ["label" "type" "frequency" "power" "amplitude" "method" "dof" ...
         "fapLevels" "spectralWindow" "peakFrequency" "peakValue"];
     if isempty(spec) || ~all(isfield(spec, need)) || numel(unique(string({spec.type}))) > 1
@@ -274,4 +269,13 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Level {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThan(data.Level, 0), mustBeLessThan(data.Level, 1)} = []
+    data.Axes = []
+    data.Confidence {mustBeScalarOrEmpty, mustBeNumeric,  mustBeGreaterThan(data.Confidence, 0), mustBeLessThan(data.Confidence, 1)} = []
+end
 end

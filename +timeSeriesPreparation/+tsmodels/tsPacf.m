@@ -1,4 +1,4 @@
-function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD, options)
+function [pacf, lags, conf] = tsPacf(x, varargin)
 %TSPACF  Sample partial autocorrelation function (Durbin-Levinson, gap-aware).
 %
 %   SYNTAX
@@ -88,22 +88,25 @@ function [pacf, lags, conf] = tsPacf(x, maxLag, makePSD, options)
 %   See also timeSeriesPreparation.tsmodels.tsAcf, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
-        maxLag {mustBeScalarOrEmpty, mustBeNumeric} = []
-        makePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
-        options.MakePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
     end
-    % The positional makePSD is the deprecated form of MakePSD (2.3.0).
-    if ~isempty(makePSD) && ~isempty(options.MakePSD) ...
-            && logical(makePSD) ~= logical(options.MakePSD)
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsPacf", ["MakePSD"], varargin, 2);
+    [maxLag, makePSD] = leadingArguments(leading{:});
+    data = dataArguments(dataPairs{:});
+    if ~isempty(makePSD) && ~isempty(data.MakePSD) ...
+            && logical(makePSD) ~= logical(data.MakePSD)
         error('timeSeriesPreparation:tsPacf:aliasConflict', ...
             ['The positional makePSD (%d) and the option MakePSD (%d) differ; ', ...
-             'pass only MakePSD.'], logical(makePSD), logical(options.MakePSD));
+             'pass only MakePSD.'], logical(makePSD), logical(data.MakePSD));
     end
-    if ~isempty(options.MakePSD), makePSD = options.MakePSD; end
+    if ~isempty(data.MakePSD), makePSD = data.MakePSD; end
 
     x = x(:);
     N = numel(x);
@@ -168,4 +171,19 @@ function r = local_nearestPsdAcf(r0)
         if max(abs(new - r)) < 1e-10, r = new; break; end
         r = new;
     end
+end
+
+function [maxLag, makePSD] = leadingArguments(maxLag, makePSD)
+% The optional positional arguments, as the arguments block declared them.
+arguments
+    maxLag {mustBeScalarOrEmpty, mustBeNumeric} = []
+    makePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
+end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.MakePSD {mustBeScalarOrEmpty, mustBeNumericOrLogical} = []
+end
 end

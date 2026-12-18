@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.internal.optionsEntry</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.internal.optionsEntry</h1>
+<p></p>
+<h2>Syntax</h2>
+<pre><code>options              = &lt;toolbox&gt;.internal.optionsEntry(target, string.empty, varargin)
+[options, dataPairs] = &lt;toolbox&gt;.internal.optionsEntry(target, dataNames, varargin)
+[options, dataPairs, leading] = &lt;toolbox&gt;.internal.optionsEntry(target, dataNames, ...
+                                    varargin, nLeading)</code></pre>
+<h2>Description</h2>
+<p>Every public function with name-value options starts with this line (standard rule R4). The function&#x27;s varargin holds, after its positional data, one optional scalar struct and then name-value pairs (rule R2). The helper 1. separates the arguments named in DATANAMES (objects, handles, tables, series: what is not an option, standard section 2) from the options, whether they come in the struct or as pairs; 2. hands the options to the toolbox&#x27;s front &lt;toolbox&gt;.optionSet, which completes, checks and stamps them through the options engine and reports every problem in one error &lt;toolbox&gt;:options:&lt;kind&gt;; 3. returns the data as name-value pairs for the function&#x27;s own local arguments block (data = dataArguments(dataPairs{:})). A function with OPTIONAL POSITIONAL arguments before its options passes their number as NLEADING: up to that many leading arguments are taken as positional, but a text scalar that is the name of an option or of a data argument ends them, as MATLAB&#x27;s arguments block does it (f(x, &quot;Name&quot;, v) with an optional second argument gives the option, not the argument); so does a scalar struct that is stamped or holds only such names (the options struct). A stamped struct from &lt;toolbox&gt;.optionSet passes the front&#x27;s fast path. A call that gives no option at all gets the target&#x27;s completed defaults from a cache filled on the first such call (not for a target with a derived default); &quot;clear functions&quot; empties it. The toolbox is the package two folders above this file, so the copy is the same in every toolbox.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>target</code></td><td>1,1</td><td><code>string</code></td><td>&mdash;</td><td>the options target, a field of the front&#x27;s registry (normally the function&#x27;s name)</td></tr>
+<tr><td><code>dataNames</code></td><td>1,:</td><td><code>string</code></td><td>&mdash;</td><td>the names the function takes as data by name; string.empty when it takes none</td></tr>
+<tr><td><code>args</code></td><td>1,:</td><td><code>cell</code></td><td>&mdash;</td><td>the function&#x27;s varargin, unchanged</td></tr>
+<tr><td><code>nLeading</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>optional positional arguments before the options (default 0)</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>options</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>the complete, checked, stamped options (fields in schema order, plus .meta)</td></tr>
+<tr><td><code>dataPairs</code></td><td>1,2k</td><td><code>cell</code></td><td>&mdash;</td><td>the data given by name, as name-value pairs in the order given; a name given twice keeps its last value</td></tr>
+<tr><td><code>leading</code></td><td>1,m</td><td><code>cell</code></td><td>&mdash;</td><td>the optional positional arguments given, m &lt;= nLeading</td></tr>
+</table>
+<h2>Errors</h2>
+<p>&lt;toolbox&gt;:options:badCall  the struct is not scalar, the pairs are not pairs, or a name is not text &lt;toolbox&gt;:options:*        every problem the engine finds (via the front) Errors are raised as from the calling function (THROWASCALLER).</p>
+<h2>Example</h2>
+<pre><code>function y = smooth(x, varargin)
+    options = demoBox.internal.optionsEntry(&quot;smooth&quot;, string.empty, varargin);
+    y = movmean(x, options.Window);
+end</code></pre>
+<h2>See also</h2>
+<p><code>OPTIONSENGINE</code>, <code>THROWASCALLER</code></p>
+<p class="footer">timeSeriesPreparation v4.0.0 - generated from the help block of +timeSeriesPreparation/+internal/optionsEntry.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

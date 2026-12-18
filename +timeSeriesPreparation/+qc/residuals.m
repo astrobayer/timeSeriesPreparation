@@ -1,4 +1,4 @@
-function [r, info] = residuals(measured, modelled, options)
+function [r, info] = residuals(measured, modelled, varargin)
 %RESIDUALS  Residuals of measured minus modelled observations under a preliminary calibration, optionally whitened.
 %
 %   SYNTAX
@@ -82,17 +82,16 @@ function [r, info] = residuals(measured, modelled, options)
 %   See also timeSeriesPreparation.qc.screen, timeSeriesPreparation.qc.hampel, timeSeriesPreparation.qc.detectJumps.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     measured double
     modelled double
-    options.Bias double = []
-    options.Scale double = []
-    options.Whitening (1,1) string ...
-        {mustBeMember(options.Whitening, ["none","difference","highpass"])} = "none"
-    options.Window double = []
 end
+arguments (Repeating)
+    varargin
+end
+options = timeSeriesPreparation.internal.optionsEntry("residuals", string.empty, varargin);
 madToSigma = 1.4826;                                % MAD -> sigma for Gaussian noise (Hampel 1974)
 if ~ismatrix(measured) || ~isequal(size(measured), size(modelled))
     error("timeSeriesPreparation:residuals:inputShape", ...

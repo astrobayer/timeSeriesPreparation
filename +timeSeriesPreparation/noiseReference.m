@@ -1,4 +1,4 @@
-function [asd, info] = noiseReference(model, f, options)
+function [asd, info] = noiseReference(model, f, varargin)
 %NOISEREFERENCE  Published noise ASDs of the GRACE-FO instruments: LRI requirement, KBR, LRI laser, ACC.
 %
 %   SYNTAX
@@ -114,15 +114,16 @@ function [asd, info] = noiseReference(model, f, options)
 %   See also timeSeriesPreparation.noise, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.crnKernel.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) string
         f double {mustBePositive, mustBeFinite}
-        options.Axis string {mustBeScalarOrEmpty} = strings(0, 0)
-        options.Derivative (1,1) double {mustBeMember(options.Derivative, [0 1 2])} = 0
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry("noiseReference", string.empty, varargin);
     darbeheshti = "Darbeheshti et al. (2017), Earth Syst. Sci. Data 9, 833-848";
     hasAxis = ~isempty(options.Axis);
     switch model

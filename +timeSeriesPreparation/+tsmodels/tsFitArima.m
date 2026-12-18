@@ -1,4 +1,4 @@
-function model = tsFitArima(x, p, d, q, options)
+function model = tsFitArima(x, p, d, q, varargin)
 %TSFITARIMA  Fit an ARIMA(p,d,q) model by exact ML, CSS or Yule-Walker.
 %
 %   SYNTAX
@@ -182,26 +182,24 @@ function model = tsFitArima(x, p, d, q, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitAR, timeSeriesPreparation.tsmodels.tsFitMA, timeSeriesPreparation.tsmodels.tsFitARMA, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
         p (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
         d (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
         q (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
-        options.Constant (1,1) {mustBeNumericOrLogical} = true
-        options.Method {mustBeTextScalar} = 'exact'
-        options.Display {mustBeTextScalar} = 'off'
-        options.MaxIter (1,1) {mustBePositive} = 2000
-        options.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
-            mustBeNonnegative} = []
         % Deprecated alias of NCondition (2.3.0, removed in 3.0.0).
-        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
-            mustBeNonnegative} = []
     end
-    options.NCondition = local_resolveAlias(options.NCondition, options.Condition);
-    method   = lower(char(options.Method));
-    hasConst = logical(options.Constant);
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitArima", ["Constant" "Method" "Display" "MaxIter" "NCondition" "Condition"], varargin);
+    data = dataArguments(dataPairs{:});
+    data.NCondition = local_resolveAlias(data.NCondition, data.Condition);
+    method   = lower(char(data.Method));
+    hasConst = logical(data.Constant);
 
     x = x(:);
     validateattributes(x, {'numeric'}, {'vector','real'});
@@ -262,13 +260,13 @@ function model = tsFitArima(x, p, d, q, options)
     % zero; a common nCondition makes the CSS likelihoods of different
     % orders comparable (N-008).
     nCondition = max(p, q);
-    if ~isempty(options.NCondition)
-        if options.NCondition < nCondition || options.NCondition > n - 2
+    if ~isempty(data.NCondition)
+        if data.NCondition < nCondition || data.NCondition > n - 2
             error('timeSeriesPreparation:tsFitArima:badCondition', ...
                 'NCondition must lie in [max(p,q), n-2] = [%d, %d]; got %d.', ...
-                nCondition, n - 2, options.NCondition);
+                nCondition, n - 2, data.NCondition);
         end
-        nCondition = options.NCondition;
+        nCondition = data.NCondition;
     end
     switch method
         case 'exact'
@@ -291,7 +289,7 @@ function model = tsFitArima(x, p, d, q, options)
     objPsi = @(psi) objNat(local_reparam(psi, p, q, hasConst));
 
     % ---- Multi-start optimisation --------------------------------------
-    searchOpts = optimset('Display', char(options.Display), 'MaxIter', options.MaxIter, ...
+    searchOpts = optimset('Display', char(data.Display), 'MaxIter', data.MaxIter, ...
                  'MaxFunEvals', 2000*(p+q+2), 'TolX', 1e-8, 'TolFun', 1e-8);
 
     starts = local_startSet(w, obsW, p, q, hasConst);   % cell of psi vectors
@@ -705,4 +703,16 @@ function s = local_typeName(p,d,q)
     else
         s = sprintf('ARIMA(%d,%d,%d)',p,d,q);
     end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Constant (1,1) {mustBeNumericOrLogical} = true
+    data.Method {mustBeTextScalar} = 'exact'
+    data.Display {mustBeTextScalar} = 'off'
+    data.MaxIter (1,1) {mustBePositive} = 2000
+    data.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger,  mustBeNonnegative} = []
+    data.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger,  mustBeNonnegative} = []
+end
 end

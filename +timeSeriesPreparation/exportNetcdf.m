@@ -1,4 +1,4 @@
-function info = exportNetcdf(file, arc, options)
+function info = exportNetcdf(file, arc, varargin)
 %EXPORTNETCDF  One arc, its residual and QC events as a CF-1.12/ACDD-1.3 NetCDF-4 file with PROV-O provenance.
 %
 %   SYNTAX
@@ -120,23 +120,22 @@ function info = exportNetcdf(file, arc, options)
 %   See also timeSeriesPreparation.readNetcdf, timeSeriesPreparation.utcToGpsns, timeSeriesPreparation.internal.provJsonLd, timeSeriesPreparation.run, timeSeriesPreparation.Config.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         file (1,1) string
         arc (1,1) timeSeriesPreparation.Arc
-        options.Residual = []
-        options.Events = []
-        options.Metadata (1,1) struct = struct()
-        options.Overwrite (1,1) logical = false
-        options.Created (1,1) string = ""
     end
-    % The file written, and its sidecar, are named by an absolute path
-    % (docs/DATA_POOL.md section 1, 3.0.0).
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "exportNetcdf", ["Residual" "Events" "Metadata"], varargin);
+    data = dataArguments(dataPairs{:});
     timeSeriesPreparation.internal.requireAbsolutePath(file, "file");
 
     %% validation
-    m = metadata(options.Metadata);
+    m = metadata(data.Metadata);
     names = arc.names;
     reserved = ["time" "weights" "filled" "layers"];
     bad = cellfun(@isempty, regexp(cellstr(names), '^[A-Za-z]\w*$', 'once')) ...
@@ -147,12 +146,12 @@ function info = exportNetcdf(file, arc, options)
             "-> rename the column", ...
             names(find(bad, 1)));
     end
-    res = options.Residual;
+    res = data.Residual;
     if ~isempty(res) && (~isa(res, "timeSeriesPreparation.Arc") || ~isequal(res.t, arc.t))
         error("timeSeriesPreparation:exportNetcdf:inputEpoch", ...
             "Residual must be an Arc on arc.t -> pass run's diagnostics.residual");
     end
-    ev = options.Events;
+    ev = data.Events;
     given = ~(isnumeric(ev) && isempty(ev));               % [] = not given; a 0-row table is given
     schema = timeSeriesPreparation.qc.eventTable().Properties.VariableNames;
     if given && (~istable(ev) || ~isequal(ev.Properties.VariableNames, schema))
@@ -418,4 +417,13 @@ function v = ternary(condition, valueIfTrue, valueIfFalse)
     else
         v = valueIfFalse;
     end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Residual = []
+    data.Events = []
+    data.Metadata (1,1) struct = struct()
+end
 end

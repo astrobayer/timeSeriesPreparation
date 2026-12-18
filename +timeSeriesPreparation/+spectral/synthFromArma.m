@@ -1,4 +1,4 @@
-function [x, t, info] = synthFromArma(b, a, Fs, N, options)
+function [x, t, info] = synthFromArma(b, a, Fs, N, varargin)
 %SYNTHFROMARMA  Generate a stationary ARMA series, without warmup.
 %
 %   SYNTAX
@@ -55,19 +55,30 @@ function [x, t, info] = synthFromArma(b, a, Fs, N, options)
 %   See also timeSeriesPreparation.spectral.synthTimeSeries, timeSeriesPreparation.spectral.synthFromPsd, timeSeriesPreparation.spectral.arma2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b
         a
         Fs (1,1) {mustBeNumeric, mustBePositive, mustBeFinite}
         N (1,1) {mustBeNumeric, mustBePositive, mustBeInteger}
-        options.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-        options.Mean (1,1) {mustBeNumeric, mustBeFinite} = 0
-        options.Seed {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-        options.NColumns (1,1) {mustBeNumeric, mustBeGreaterThanOrEqual(options.NColumns, 1)} = 1
     end
-
-    args = namedargs2cell(options);
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "synthFromArma", ["NoiseVariance" "Mean" "Seed" "NColumns"], varargin);
+    data = dataArguments(dataPairs{:});
+    args = namedargs2cell(rmfield(options, "meta"));
     [x, t, info] = timeSeriesPreparation.spectral.synthTimeSeries("arma", b, a, Fs, N, args{:});
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
+    data.Mean (1,1) {mustBeNumeric, mustBeFinite} = 0
+    data.Seed {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
+    data.NColumns (1,1) {mustBeNumeric, mustBeGreaterThanOrEqual(data.NColumns, 1)} = 1
+end
 end

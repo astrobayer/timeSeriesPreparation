@@ -69,7 +69,7 @@ function [yq, info] = resampleOnto(t, y, valid, tq, method, maxGap)
 %   See also timeSeriesPreparation.align, timeSeriesPreparation.checkAlignment, interp1.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     M = size(y, 2);
     yq = NaN(numel(tq), M);

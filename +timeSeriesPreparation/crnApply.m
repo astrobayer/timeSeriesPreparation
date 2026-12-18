@@ -1,4 +1,4 @@
-function out = crnApply(arc, kernel, options)
+function out = crnApply(arc, kernel, varargin)
 %CRNAPPLY  Apply a CRN kernel to an arc, evaluated only at the output epochs.
 %
 %   SYNTAX
@@ -91,15 +91,18 @@ function out = crnApply(arc, kernel, options)
 %   See also timeSeriesPreparation.crnKernel, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         kernel (1,1) struct
-        options.OutputEpochs (:,1) {mustBeA(options.OutputEpochs, "int64")} = arc.t
-        options.Derivative (1,1) double {mustBeMember(options.Derivative, [0 1 2])} = 0
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "crnApply", ["OutputEpochs"], varargin);
+    data = dataArguments(dataPairs{:});
     tapNames = ["F" "dF" "ddF"];
     need = ["fs" "Nh" "preset" "dcGain" "source" tapNames];
     if ~all(isfield(kernel, need)) || any(arrayfun(@(f) ...
@@ -127,7 +130,7 @@ function out = crnApply(arc, kernel, options)
             "Input epoch %d is not a whole number of %d ns steps from the first.", ...
             find(mod(offsetNs, step) ~= 0, 1), step);
     end
-    tOut = options.OutputEpochs;
+    tOut = data.OutputEpochs;
     outOffsetNs = tOut - t0;
     if any(mod(outOffsetNs, step) ~= 0) || any(diff(tOut) <= 0)
         error("timeSeriesPreparation:crnApply:epochNotOnGrid", ...
@@ -168,4 +171,11 @@ function out = crnApply(arc, kernel, options)
         "Nf", 2 * Nh + 1, "fs", kernel.fs, "derivative", options.Derivative, ...
         "dcGain", kernel.dcGain, "source", kernel.source), Units = units);
     out = addLayer(out, "crnWindow", any(isnan(obs), 2));
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.OutputEpochs (:,1) {mustBeA(data.OutputEpochs, "int64")} = arc.t
+end
 end

@@ -1,4 +1,4 @@
-function [mask, events, info] = screen(measured, modelled, epoch, options)
+function [mask, events, info] = screen(measured, modelled, epoch, varargin)
 %SCREEN  Quality-control orchestrator: residuals, outliers, impulses, jumps, then the mask and the event table.
 %
 %   SYNTAX
@@ -124,29 +124,19 @@ function [mask, events, info] = screen(measured, modelled, epoch, options)
 %   See also timeSeriesPreparation.qc.residuals, timeSeriesPreparation.qc.hampel, timeSeriesPreparation.qc.detectImpulses, timeSeriesPreparation.qc.detectJumps, timeSeriesPreparation.qc.eventTable, timeSeriesPreparation.mask, timeSeriesPreparation.gpsnsToUtc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     measured double
     modelled double
     epoch
-    options.Bias double = []
-    options.Scale double = []
-    options.Whitening (1,1) string = "none"
-    options.Window double = []
-    options.HampelWindow (1,1) double = 61
-    options.HampelThreshold (1,1) double = 4
-    options.HampelMinSigma (1,1) double {mustBeNonnegative} = 0
-    options.Response double = []
-    options.ImpulsePriors = []
-    options.ImpulseThreshold (1,1) double = 5
-    options.JumpPriors = []
-    options.JumpModel (1,1) string = "level"
-    options.JumpPenalty double = []
-    options.JumpMinSegment (1,1) double = 30
-    options.Thrusters = []
-    options.Priors = []
 end
+arguments (Repeating)
+    varargin
+end
+[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+    "screen", ["ImpulsePriors" "JumpPriors" "Thrusters" "Priors"], varargin);
+data = dataArguments(dataPairs{:});
 [K, M] = size(measured);
 if ~ismatrix(measured) || ~isequal(size(measured), size(modelled)) || ~(M == 1 || M == 3)
     error("timeSeriesPreparation:screen:inputShape", ...
@@ -162,9 +152,9 @@ if isempty(epoch.TimeZone) || ~strcmp(epoch.TimeZone, 'UTC')
     error("timeSeriesPreparation:screen:inputEpoch", ...
         "epoch must carry TimeZone UTC -> set epoch.TimeZone = 'UTC'");
 end
-impulsePriors = resolveAlias(options.ImpulsePriors, options.Thrusters, ...
+impulsePriors = resolveAlias(data.ImpulsePriors, data.Thrusters, ...
     "ImpulsePriors", "Thrusters");
-jumpPriors = resolveAlias(options.JumpPriors, options.Priors, "JumpPriors", "Priors");
+jumpPriors = resolveAlias(data.JumpPriors, data.Priors, "JumpPriors", "Priors");
 [r, rinfo] = timeSeriesPreparation.qc.residuals(measured, modelled, 'Bias', options.Bias, ...
     'Scale', options.Scale, 'Whitening', options.Whitening, 'Window', options.Window);
 [outl, hinfo] = timeSeriesPreparation.qc.hampel(r, 'Window', options.HampelWindow, ...
@@ -242,5 +232,15 @@ if ~isempty(oldValue)
             name, oldName, name);
     end
     value = oldValue;
+end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.ImpulsePriors = []
+    data.JumpPriors = []
+    data.Thrusters = []
+    data.Priors = []
 end
 end
