@@ -95,8 +95,8 @@ function h = plotPowerSpectrum(spec, varargin)
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
         "plotPowerSpectrum", ["Axes"], varargin);
     data = dataArguments(dataPairs{:});
-    for name = string(fieldnames(data))'
-        options.(name) = data.(name);
+    for dataName = string(fieldnames(data))'
+        options.(dataName) = data.(dataName);
     end
     need = ["label" "type" "frequency" "power" "amplitude" "method" "dof" ...
         "fapLevels" "spectralWindow" "peakFrequency" "peakValue"];

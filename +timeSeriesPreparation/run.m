@@ -284,8 +284,8 @@ function res = run(arc, varargin)
         ["Config", "Reference", "QualFlags", "Thrusters", "Eclipse", "Events", ...
          "Soe", "User", "Design", "Statistic", "Loss", "Drivers"], varargin);
     data = dataArguments(dataPairs{:});
-    for name = string(fieldnames(data))'
-        options.(name) = data.(name);
+    for dataName = string(fieldnames(data))'
+        options.(dataName) = data.(dataName);
     end
     if isempty(arc)
         error("timeSeriesPreparation:run:inputCount", ...
