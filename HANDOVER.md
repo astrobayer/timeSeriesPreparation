@@ -19,7 +19,7 @@ timeSeriesPreparation is in wave 1. MAJOR 4.0.0: an option's error identifier ch
 option names are exact.
 
 - **The carried files**, copied word for word from ci-admin `options/` and pinned there:
-  `+timeSeriesPreparation/private/optionsEngine.m` (engine 1.3.0),
+  `+timeSeriesPreparation/private/optionsEngine.m` (engine 1.3.1),
   `+timeSeriesPreparation/+internal/optionsEntry.m` (1.1.0), `tests/tOptionsEngine.m`,
   `tests/tOptionsConformance.m`. `.github/matlab-audit.json` skips them (profile
   `carried`) and holds the schema file and `tests/optionsFront.m` to a help block with
@@ -60,7 +60,7 @@ option names are exact.
   sub-options and one preset per product; that is a design decision for the owner and
   stays as it is here.
 - **Counts**, predicted before the run: fast tier = main's fast tier, measured first in
-  the same session, + 45 (`tOptionsEngine` 39, `tOptionsConformance` 6).
+  the same session, + 46 (`tOptionsEngine` 40, `tOptionsConformance` 6). Main measured on the owner's host the same evening (gracefoReading and lsqvce mains beside it): 831 tests, 820 passed, 11 failed - the eleven need data that host's gracefoReading clone does not hold where the tests look (`tests/realdata` before gracefoReading 4.1.1) and a NonGravForces sample; the branch is judged against them: predicted **877, 866 passed, the same 11 failed**.
 
 ---
 
