@@ -46,6 +46,9 @@ classdef TestTagPolicy < matlab.unittest.TestCase
         function repositoryTestsFollowPolicy(testCase)
             folder = fileparts(mfilename("fullpath"));
             suite = matlab.unittest.TestSuite.fromFolder(folder, "IncludingSubfolders", true);
+            % 4.0.0: the two classes of the options standard are carried word for word
+            % from ci-admin and carry no tag; every runner runs them whole (R7)
+            suite = suite(~startsWith(string({suite.Name}), ["tOptionsEngine/" "tOptionsConformance/"]));
             testCase.verifyNotEmpty(suite);
             testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, ...
                 string(folder) + filesep + testCase.Exempt, testCase.Scope), ...

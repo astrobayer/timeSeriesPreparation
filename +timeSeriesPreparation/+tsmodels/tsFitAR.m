@@ -70,6 +70,8 @@ function model = tsFitAR(x, p, varargin)
     end
     options = timeSeriesPreparation.internal.optionsEntry( ...
         "tsFitAR", string.empty, varargin);
-    nv = namedargs2cell(rmfield(options, "meta"));
+    given = rmfield(options, ["meta", intersect(options.meta.assumed, ...
+        ["Constant" "Method" "Display" "MaxIter"])]);   % the optional names only where given
+    nv = namedargs2cell(given);
     model = timeSeriesPreparation.tsmodels.tsFitArima(x, p, 0, 0, nv{:});
 end

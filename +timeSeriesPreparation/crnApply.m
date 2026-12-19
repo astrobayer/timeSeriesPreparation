@@ -103,6 +103,8 @@ function out = crnApply(arc, kernel, varargin)
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
         "crnApply", ["OutputEpochs"], varargin);
     data = dataArguments(dataPairs{:});
+    if isempty(data.OutputEpochs), data.OutputEpochs = arc.t; end
+    mustBeA(data.OutputEpochs, "int64");
     tapNames = ["F" "dF" "ddF"];
     need = ["fs" "Nh" "preset" "dcGain" "source" tapNames];
     if ~all(isfield(kernel, need)) || any(arrayfun(@(f) ...
@@ -176,6 +178,6 @@ end
 function data = dataArguments(data)
 % The data this function takes by name: what is no option (options standard, section 2).
 arguments
-    data.OutputEpochs (:,1) {mustBeA(data.OutputEpochs, "int64")} = arc.t
+    data.OutputEpochs = []    % filled from the positional arguments after the call
 end
 end
