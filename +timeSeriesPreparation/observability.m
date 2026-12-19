@@ -1,4 +1,4 @@
-function report = observability(arc, X, options)
+function report = observability(arc, X, varargin)
 %OBSERVABILITY  Identifiability metrics of a design before the fit, and the minimum-data gate.
 %
 %   SYNTAX
@@ -118,18 +118,17 @@ function report = observability(arc, X, options)
 %   See also timeSeriesPreparation.Config, timeSeriesPreparation.bootstrap, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         X (:,:) double
-        options.RegressorNames string = strings(1, 0)
-        options.MinWeightFraction double {mustBeScalarOrEmpty, mustBePositive, ...
-            mustBeLessThanOrEqual(options.MinWeightFraction, 1)} = []
-        options.Names string = strings(1, 0)
     end
-
-    % Deprecated alias (2.3.0, removed in 3.0.0): Names -> RegressorNames.
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "observability", string.empty, varargin);
     if ~isempty(options.Names)
         if ~isempty(options.RegressorNames) ...
                 && ~isequal(reshape(options.Names, 1, []), reshape(options.RegressorNames, 1, []))

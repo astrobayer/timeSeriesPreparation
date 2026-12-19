@@ -1,4 +1,4 @@
-function [events, info] = detectTemplates(r, options)
+function [events, info] = detectTemplates(r, varargin)
 %DETECTTEMPLATES  Events of the template bank in a 3-axis residual, one mask per class.
 %
 %   SYNTAX
@@ -134,17 +134,17 @@ function [events, info] = detectTemplates(r, options)
 %   See also timeSeriesPreparation.qc.templateBank, timeSeriesPreparation.qc.detectImpulses, timeSeriesPreparation.qc.eventTable, timeSeriesPreparation.run, timeSeriesPreparation.gpsnsToUtc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     r double
-    options.Epoch = []
-    options.Satellite (1,1) string = ""
-    options.Bank = []
-    options.Threshold (1,1) double = 8
-    options.Priors = []
-    options.PriorWindow_s (1,1) double = 5
 end
+arguments (Repeating)
+    varargin
+end
+[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+    "detectTemplates", ["Epoch" "Bank" "Priors"], varargin);
+data = dataArguments(dataPairs{:});
 madToSigma = 1.4826;              % MAD -> sigma for Gaussian noise (Hampel 1974)
 highpassWindow = 301;             % samples = 301 s at 1 Hz, as the bank was measured (templateBank)
 supportFraction = 0.05;           % a lag is in the support where |h| reaches 5 % of its peak
@@ -153,11 +153,11 @@ if ~ismatrix(r) || M ~= 3
     error("timeSeriesPreparation:detectTemplates:inputShape", ...
         "r must be K x 3 (x, y, z) -> got %s", mat2str(size(r)));
 end
-t = options.Epoch;
+t = data.Epoch;
 timeSeriesPreparation.internal.validateEpoch(t, K, ...
     "timeSeriesPreparation:detectTemplates:inputEpoch", ...
     "timeSeriesPreparation:detectTemplates:inputShape");
-bank = options.Bank;
+bank = data.Bank;
 if isempty(bank), bank = timeSeriesPreparation.qc.templateBank(); end
 templateClasses = string(fieldnames(bank))';
 sat = options.Satellite;
@@ -173,7 +173,7 @@ if ~(options.Threshold > 0) || ~(options.PriorWindow_s > 0)
         "Threshold and PriorWindow_s must be > 0 -> got %g, %g", ...
         options.Threshold, options.PriorWindow_s);
 end
-priors = timeSeriesPreparation.internal.validatePriors(options.Priors, ...
+priors = timeSeriesPreparation.internal.validatePriors(data.Priors, ...
     timeSeriesPreparation.qc.eventTable(), "timeSeriesPreparation:detectTemplates:inputPriors");
 spacing = median(seconds(diff(t)));
 if K >= 2 && ~(abs(spacing - 1) <= 1e-3)
@@ -255,4 +255,13 @@ info.templateClassOfEvent = classAll(o);
 info.provenance = timeSeriesPreparation.internal.provenance("qc.detectTemplates", 'Options', ...
     struct('Satellite', sat, 'Threshold', options.Threshold, ...
     'PriorWindow_s', options.PriorWindow_s, 'priors', height(priors), 'classes', templateClasses));
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Epoch = []
+    data.Bank = []
+    data.Priors = []
+end
 end

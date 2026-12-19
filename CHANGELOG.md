@@ -3,6 +3,26 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.0.0 — 2026-12-18
+
+MAJOR: every name-value option goes through the common options engine of the astrobayer
+toolboxes (ci-admin `docs/OPTIONS_STANDARD.md`).
+
+Added:
+
+- `timeSeriesPreparation.optionSet(target, ...)`: the options of any function as one
+  complete, checked, stamped struct; `"-doc"` prints them. Every function with options
+  takes name-value pairs, that struct, or both (pairs win).
+- The carried files `private/optionsEngine.m`, `+internal/optionsEntry.m`,
+  `tests/tOptionsEngine.m`, `tests/tOptionsConformance.m`.
+
+Changed:
+
+- 47 functions and methods take their options through the engine. Option names are
+  exact; a wrong option raises `timeSeriesPreparation:options:<kind>` (`unknownName`
+  with the nearest name, `badType`, `badSize`, `badRange`, `notAllowed`, `badValue`)
+  instead of MATLAB's validator identifiers.
+
 ## 3.0.2 — 2026-12-14
 
 PATCH: the repository becomes public, and two archives leave it. No function,

@@ -1,4 +1,4 @@
-function [S, f, info] = arma2psd(b, a, Fs, options)
+function [S, f, info] = arma2psd(b, a, Fs, varargin)
 %ARMA2PSD  PSD or ASD, one- or two-sided, of a discrete-time ARMA process.
 %
 %   SYNTAX
@@ -104,24 +104,18 @@ function [S, f, info] = arma2psd(b, a, Fs, options)
 %   See also timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.sfreqz, timeSeriesPreparation.spectral.synthTimeSeries.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}
         a {mustBeNumeric}
         Fs (1,1) {mustBeNumeric, mustBePositive, mustBeFinite}
-        options.NFrequencies (1,1) {mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.NFrequencies, 2)} = 1024
-        options.Frequencies {mustBeFrequencyGrid} = []
-        options.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-        options.Output (1,1) string {mustBeTextOption(options.Output, ["psd" "asd"], ...
-            "timeSeriesPreparation:arma2psd:badOption")} = "psd"
-        options.Sided (1,1) string {mustBeTextOption(options.Sided, ["one" "two"], ...
-            "timeSeriesPreparation:arma2psd:badOption")} = "one"
-        options.NFreq {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.NFreq, 2)} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "arma2psd", string.empty, varargin);
     b = b(:).';  a = a(:).';
     opts = options;
     opts.NFrequencies = resolveRenamedOption(opts.NFrequencies, 1024, opts.NFreq, ...
@@ -170,13 +164,6 @@ function [S, f, info] = arma2psd(b, a, Fs, options)
 end
 
 % ----------------------------------------------------------------------
-function mustBeFrequencyGrid(f)
-% Empty, or a vector of values >= 0 (v1.3.1's rule).
-    if ~isempty(f) && ~(isvector(f) && all(f >= 0))
-        error("timeSeriesPreparation:arma2psd:badOption", ...
-            "Frequencies must be empty or a vector of values >= 0.");
-    end
-end
 
 function mustBeTextOption(value, allowed, identifier)
 % Short name for the shared validator internal.mustBeTextOption.

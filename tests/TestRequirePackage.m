@@ -17,7 +17,7 @@ classdef TestRequirePackage < matlab.unittest.TestCase
 %     robustness  - missing namespace and invalid caller are refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function presentNamespacePasses(testCase)

@@ -1,4 +1,4 @@
-function spec = powerSpectrum(tOrFs, x, options)
+function spec = powerSpectrum(tOrFs, x, varargin)
 %POWERSPECTRUM  Power and amplitude spectrum of one series: Welch FFT or Lomb-Scargle.
 %
 %   SYNTAX
@@ -204,50 +204,17 @@ function spec = powerSpectrum(tOrFs, x, options)
 %   See also timeSeriesPreparation.spectral.plotPowerSpectrum, timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.spec2acv.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tOrFs
         x {mustBeNumeric, mustBeVector(x, "allow-all-empties")}
-        options.Label (1,1) string = "Series 1"
-        options.Type (1,1) string {mustBeTextOption(options.Type, ["psd" "amplitude"], ...
-            "timeSeriesPreparation:powerSpectrum:badOption")} = "psd"
-        options.Frequencies {mustBeNumeric, mustBeFrequencies} = []
-        options.Detrend (1,1) string {mustBeTextOption(options.Detrend, ...
-            ["none" "mean" "linear"], "timeSeriesPreparation:powerSpectrum:badOption")} = "linear"
-        options.Window (1,1) string {mustBeTextOption(options.Window, ["hann" "hamming" ...
-            "blackman" "blackmanharris" "nuttall" "flattop" "kaiser" "tukey" ...
-            "gauss" "bartlett" "rect" "rectangular" "none"], ...
-            "timeSeriesPreparation:powerSpectrum:badOption")} = "hann"
-        options.WindowParameter {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-        options.SegmentLength {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.SegmentLength, 8)} = []
-        options.WelchAverages {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.WelchAverages, 1)} = []
-        options.Overlap (1,1) double {mustBeGreaterThanOrEqual(options.Overlap, 0), ...
-            mustBeLessThan(options.Overlap, 1)} = 0.5
-        options.LombMethod (1,1) string {mustBeTextOption(options.LombMethod, ...
-            ["gls" "classic"], "timeSeriesPreparation:powerSpectrum:badOption")} = "gls"
-        options.Oversample (1,1) double {mustBeGreaterThanOrEqual(options.Oversample, 1)} = 4
-        options.MaxFreq {mustBeScalarOrEmpty, mustBeNumeric, mustBePositive} = []
-        options.NyquistMode (1,1) string {mustBeTextOption(options.NyquistMode, ...
-            ["median" "min" "mean"], "timeSeriesPreparation:powerSpectrum:badOption")} = "median"
-        options.UniformGridTolerance (1,1) double {mustBePositive} = 1e-6
-        options.FAP {mustBeNumeric, mustBeGreaterThan(options.FAP, 0), ...
-            mustBeLessThan(options.FAP, 1)} = []
-        options.FAPMethod (1,1) string {mustBeTextOption(options.FAPMethod, ...
-            ["analytic" "bootstrap"], "timeSeriesPreparation:powerSpectrum:badOption")} = "analytic"
-        options.NBoot (1,1) double {mustBeGreaterThanOrEqual(options.NBoot, 10)} = 1000
-        options.NPeaks (1,1) double {mustBeNonnegative} = 0
-        options.MinPeakDistance {mustBeScalarOrEmpty, mustBeNumeric, mustBeNonnegative} = []
-        options.WindowParam {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-        options.NAvg {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.NAvg, 1)} = []
-        options.UniformTol double {mustBeScalarOrEmpty, mustBePositive} = []
-        options.NBootstrap double {mustBeScalarOrEmpty, ...
-            mustBeGreaterThanOrEqual(options.NBootstrap, 10)} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "powerSpectrum", string.empty, varargin);
     opts = options;
     conflictId = "timeSeriesPreparation:powerSpectrum:aliasConflict";
     opts.WindowParameter = resolveRenamedOption(opts.WindowParameter, [], ...
@@ -636,13 +603,6 @@ q   = (1-w).*v(lo) + w.*v(hi);
 end
 
 % ========================================================================
-function mustBeFrequencies(f)
-% Empty, or a vector of positive frequencies (v1.3.1's rule).
-    if ~isempty(f) && ~(isvector(f) && all(f > 0))
-        error("timeSeriesPreparation:powerSpectrum:badOption", ...
-            "Frequencies must be a vector of positive values.");
-    end
-end
 
 function mustBeTextOption(value, allowed, identifier)
 % Short name for the shared validator internal.mustBeTextOption.

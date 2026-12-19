@@ -1,4 +1,4 @@
-function model = tsFitAR(x, p, options)
+function model = tsFitAR(x, p, varargin)
 %TSFITAR  Fit an AR(p) model: tsFitArima(x, p, 0, 0, ...).
 %
 %   SYNTAX
@@ -57,18 +57,21 @@ function model = tsFitAR(x, p, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsFitMA, timeSeriesPreparation.tsmodels.tsFitARMA.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
         p (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
         % Forwarded to tsFitArima only when given, so that its own
         % defaults and validation apply otherwise, as in v1.3.1.
-        options.Constant
-        options.Method
-        options.Display
-        options.MaxIter
     end
-    nv = namedargs2cell(options);
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitAR", string.empty, varargin);
+    given = rmfield(options, ["meta", intersect(options.meta.assumed, ...
+        ["Constant" "Method" "Display" "MaxIter"])]);   % the optional names only where given
+    nv = namedargs2cell(given);
     model = timeSeriesPreparation.tsmodels.tsFitArima(x, p, 0, 0, nv{:});
 end

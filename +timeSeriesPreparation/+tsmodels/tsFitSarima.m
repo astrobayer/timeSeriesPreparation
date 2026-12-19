@@ -1,4 +1,4 @@
-function model = tsFitSarima(x, order, seasonal, s, options)
+function model = tsFitSarima(x, order, seasonal, s, varargin)
 %TSFITSARIMA  Fit a seasonal ARIMA(p,d,q)(P,D,Q)_s model by CSS or exact ML.
 %
 %   SYNTAX
@@ -157,24 +157,20 @@ function model = tsFitSarima(x, order, seasonal, s, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsAutoSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
         order
         seasonal
         s
-        options.Method {mustBeSarimaMethod} = 'css'
-        options.Constant (1,1) {mustBeNumericOrLogical} = true
-        options.Display {mustBeTextScalar} = 'off'
-        options.MaxIter (1,1) {mustBePositive} = 3000
-        options.NStart (1,1) {mustBeGreaterThanOrEqual(options.NStart, 1)} = 3
-        options.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
-            mustBeNonnegative} = []
         % Deprecated alias of NCondition (2.3.0, removed in 3.0.0).
-        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
-            mustBeNonnegative} = []
     end
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitSarima", string.empty, varargin);
     options.NCondition = local_resolveAlias(options.NCondition, options.Condition);
 
     x = x(:);
@@ -476,10 +472,3 @@ function str = local_sarimaName(p,d,q,P,D,Q,s)
 end
 
 % ======================================================================
-function mustBeSarimaMethod(v)
-% Case-insensitive "css" or "exact", as v1.3.1's inputParser validator.
-    if ~any(strcmpi(char(v), {'css','exact'}))
-        error('timeSeriesPreparation:tsFitSarima:badOption', ...
-            'Method must be ''css'' or ''exact'' (case-insensitive); got ''%s''.', char(v));
-    end
-end

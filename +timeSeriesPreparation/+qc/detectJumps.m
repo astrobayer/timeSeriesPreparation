@@ -1,4 +1,4 @@
-function [events, info] = detectJumps(r, options)
+function [events, info] = detectJumps(r, varargin)
 %DETECTJUMPS  Change points in level or slope of whitened residuals by PELT with a BIC penalty; priors are assigned.
 %
 %   SYNTAX
@@ -129,25 +129,24 @@ function [events, info] = detectJumps(r, options)
 %   See also timeSeriesPreparation.qc.residuals, timeSeriesPreparation.qc.eventTable, timeSeriesPreparation.qc.screen, timeSeriesPreparation.gpsnsToUtc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     r double
-    options.Epoch = []
-    options.Model (1,1) string {mustBeMember(options.Model, ["level","slope"])} = "level"
-    options.Penalty double = []
-    options.MinSegment double = []
-    options.MaxSegment (1,1) double = Inf
-    options.Priors = []
-    options.PriorWindow_s (1,1) double = 60
 end
+arguments (Repeating)
+    varargin
+end
+[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+    "detectJumps", ["Epoch" "Priors"], varargin);
+data = dataArguments(dataPairs{:});
 madToSigma = 1.4826;                                % MAD -> sigma for Gaussian noise (Hampel 1974)
 [K, M] = size(r);
 if ~ismatrix(r) || ~(M == 1 || M == 3)
     error("timeSeriesPreparation:detectJumps:inputShape", ...
         "r must be Kx1 or Kx3 -> got %s (samples down the columns)", mat2str(size(r)));
 end
-t = options.Epoch;
+t = data.Epoch;
 timeSeriesPreparation.internal.validateEpoch(t, K, ...
     "timeSeriesPreparation:detectJumps:inputEpoch", ...
     "timeSeriesPreparation:detectJumps:inputShape");
@@ -173,7 +172,7 @@ if options.PriorWindow_s <= 0
     error("timeSeriesPreparation:detectJumps:inputRange", ...
         "PriorWindow_s must be > 0 -> got %g", options.PriorWindow_s);
 end
-priors = timeSeriesPreparation.internal.validatePriors(options.Priors, ...
+priors = timeSeriesPreparation.internal.validatePriors(data.Priors, ...
     timeSeriesPreparation.qc.eventTable(), "timeSeriesPreparation:detectJumps:inputPriors");
 axisNames = "all"; if M == 3, axisNames = ["x","y","z"]; end
 changePoints = cell(1, M); segments = cell(1, M);
@@ -323,5 +322,13 @@ for q = 1:nseg
     else
         seg(q, :) = [a b mean(xs)];
     end
+end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Epoch = []
+    data.Priors = []
 end
 end

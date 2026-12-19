@@ -1,4 +1,4 @@
-function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
+function [yhat, se, lo, hi] = tsForecast(model, h, varargin)
 %TSFORECAST  h-step forecasts and prediction intervals of an (S)ARIMA model.
 %
 %   SYNTAX
@@ -120,16 +120,18 @@ function [yhat, se, lo, hi] = tsForecast(model, h, alpha, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsIntegrate, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
         h (1,1) {mustBeNumeric, mustBeInteger, mustBePositive}
-        alpha {mustBeScalarOrEmpty, mustBeNumeric, mustBeOpenUnitInterval} = 0.05
-        options.Bootstrap (1,1) {mustBeNumericOrLogical} = false
-        options.NBoot (1,1) {mustBeGreaterThanOrEqual(options.NBoot, 100)} = 2000
-        options.Seed {mustBeScalarOrEmpty} = []
     end
+    arguments (Repeating)
+        varargin
+    end
+    [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsForecast", string.empty, varargin, 1);
+    alpha = leadingArguments(leading{:});
     if isempty(alpha), alpha = 0.05; end
 
     doBoot = logical(options.Bootstrap);
@@ -485,4 +487,11 @@ function mustBeOpenUnitInterval(alpha)
         error('timeSeriesPreparation:tsForecast:badAlpha', ...
             'alpha must lie in (0, 1) (coverage 1 - alpha); got %g.', alpha);
     end
+end
+
+function alpha = leadingArguments(alpha)
+% The optional positional arguments, as the arguments block declared them.
+arguments
+    alpha {mustBeScalarOrEmpty, mustBeNumeric, mustBeOpenUnitInterval} = 0.05
+end
 end

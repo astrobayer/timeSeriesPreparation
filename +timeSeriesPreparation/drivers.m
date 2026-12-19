@@ -1,4 +1,4 @@
-function drv = drivers(arc, series, options)
+function drv = drivers(arc, series, varargin)
 %DRIVERS  Supplied driver series on the epochs of an arc, names and units checked.
 %
 %   SYNTAX
@@ -85,16 +85,17 @@ function drv = drivers(arc, series, options)
 %   See also timeSeriesPreparation.correlate, timeSeriesPreparation.align, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         series (1,:) struct
-        options.Method (1,1) string {mustBeMember(options.Method, ...
-            ["pchip" "makima" "spline" "linear"])} = "pchip"
-        options.MaxGap double {mustBeScalarOrEmpty, mustBePositive} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "drivers", string.empty, varargin);
     if isempty(series) || ~all(isfield(series, ["name" "t" "value" "unit"]))
         error("timeSeriesPreparation:drivers:badSeries", ...
             "series needs at least one element with the fields name, t, value and unit.");

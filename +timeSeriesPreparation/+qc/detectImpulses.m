@@ -1,4 +1,4 @@
-function [events, info] = detectImpulses(r, options)
+function [events, info] = detectImpulses(r, varargin)
 %DETECTIMPULSES  Matched-filter detection of pulses of a known shape in whitened residuals; thruster priors are assigned first.
 %
 %   SYNTAX
@@ -106,23 +106,24 @@ function [events, info] = detectImpulses(r, options)
 %   See also timeSeriesPreparation.qc.residuals, timeSeriesPreparation.qc.eventTable, timeSeriesPreparation.qc.screen, timeSeriesPreparation.crnKernel, timeSeriesPreparation.gpsnsToUtc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     r double
-    options.Epoch = []
-    options.Response double = []
-    options.Priors = []
-    options.Threshold (1,1) double = 5
-    options.PriorWindow_s (1,1) double = 5
 end
+arguments (Repeating)
+    varargin
+end
+[options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+    "detectImpulses", ["Epoch" "Priors"], varargin);
+data = dataArguments(dataPairs{:});
 madToSigma = 1.4826;                                % MAD -> sigma for Gaussian noise (Hampel 1974)
 [K, M] = size(r);
 if ~ismatrix(r) || ~(M == 1 || M == 3)
     error("timeSeriesPreparation:detectImpulses:inputShape", ...
         "r must be Kx1 or Kx3 -> got %s (samples down the columns)", mat2str(size(r)));
 end
-t = options.Epoch;
+t = data.Epoch;
 timeSeriesPreparation.internal.validateEpoch(t, K, ...
     "timeSeriesPreparation:detectImpulses:inputEpoch", ...
     "timeSeriesPreparation:detectImpulses:inputShape");
@@ -137,7 +138,7 @@ if options.Threshold <= 0 || options.PriorWindow_s <= 0
         "Threshold and PriorWindow_s must be > 0 -> got %g, %g", ...
         options.Threshold, options.PriorWindow_s);
 end
-priors = timeSeriesPreparation.internal.validatePriors(options.Priors, ...
+priors = timeSeriesPreparation.internal.validatePriors(data.Priors, ...
     timeSeriesPreparation.qc.eventTable(), "timeSeriesPreparation:detectImpulses:inputPriors");
 L = numel(h);
 hCentred = h - mean(h);
@@ -199,4 +200,12 @@ info.noiseSigma = noiseSigma;
 info.provenance = timeSeriesPreparation.internal.provenance("qc.detectImpulses", 'Options', ...
     struct('Threshold', options.Threshold, 'PriorWindow_s', options.PriorWindow_s, 'L', L, ...
     'priors', height(priors)));
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Epoch = []
+    data.Priors = []
+end
 end

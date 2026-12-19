@@ -31,7 +31,7 @@ classdef TestLayering < matlab.unittest.TestCase
 %                   the healthy tree is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function repositoryPackageIsLayered(testCase)
@@ -105,8 +105,11 @@ function layers = layerMap()
          "bootstrap" "crossval" "drivers" "correlate" "regressDrivers" ...
          "partialCorrelation" "binnedMap" "report" "noise" "exportNetcdf" "readNetcdf", ...
          "Arc" "Config" "crnKernel" "noiseReference", ...
-         "spectral" "tsmodels" "internal" "gpsnsToUtc" "utcToGpsns"], ...
-        [3, 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2, 1 1 1 1, 0 0 0 0 0]);
+         "spectral" "tsmodels" "internal" "gpsnsToUtc" "utcToGpsns", ...
+         "optionSet" "private"], ...
+        [3, 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2, 1 1 1 1, 0 0 0 0 0, 0 0]);
+    % 4.0.0: the options front and its private engine and schemas are foundations
+    % (ci-admin's options standard); every layer enters through internal.optionsEntry
 end
 
 function findings = layerFindings(root)
@@ -123,6 +126,11 @@ function findings = layerFindings(root)
         end
         own = layers(unit);
         code = stripComments(fileread(full));
+        if replace(rel, "\", "/") == "private/optionsSchemas.m"
+            % The schema table DESCRIBES the options of every layer: its function names
+            % stand in strings and help text, never in a call (ci-admin's options standard).
+            code = regexprep(code, '"[^"\n]*"', '""');
+        end
 
         tok = regexp(code, "\<timeSeriesPreparation\.(\w+)", "tokens");
         refs = unique(string([tok{:}]));

@@ -1,4 +1,4 @@
-function out = report(res, options)
+function out = report(res, varargin)
 %REPORT  Figures and a self-contained HTML page of a run result; for a campaign, one page per day and an index.
 %
 %   SYNTAX
@@ -103,13 +103,16 @@ function out = report(res, options)
 %   See also timeSeriesPreparation.run, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.noiseReference.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         res (1,1) struct
-        options.Visible (1,1) string {mustBeMember(options.Visible, ["on" "off"])} = "on"
-        options.ExportTo (1,1) string = ""
     end
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "report", string.empty, varargin);
     if options.ExportTo ~= ""
         % The folder written is named by its absolute path (3.0.0).
         timeSeriesPreparation.internal.requireAbsolutePath(options.ExportTo, "ExportTo");

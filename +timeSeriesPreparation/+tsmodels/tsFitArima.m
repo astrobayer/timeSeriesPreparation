@@ -1,4 +1,4 @@
-function model = tsFitArima(x, p, d, q, options)
+function model = tsFitArima(x, p, d, q, varargin)
 %TSFITARIMA  Fit an ARIMA(p,d,q) model by exact ML, CSS or Yule-Walker.
 %
 %   SYNTAX
@@ -182,23 +182,20 @@ function model = tsFitArima(x, p, d, q, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitAR, timeSeriesPreparation.tsmodels.tsFitMA, timeSeriesPreparation.tsmodels.tsFitARMA, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsCheckResiduals.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x
         p (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
         d (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
         q (1,1) {mustBeNumeric, mustBeReal, mustBeNonnegative}
-        options.Constant (1,1) {mustBeNumericOrLogical} = true
-        options.Method {mustBeTextScalar} = 'exact'
-        options.Display {mustBeTextScalar} = 'off'
-        options.MaxIter (1,1) {mustBePositive} = 2000
-        options.NCondition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
-            mustBeNonnegative} = []
         % Deprecated alias of NCondition (2.3.0, removed in 3.0.0).
-        options.Condition {mustBeScalarOrEmpty, mustBeNumeric, mustBeInteger, ...
-            mustBeNonnegative} = []
     end
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsFitArima", string.empty, varargin);
     options.NCondition = local_resolveAlias(options.NCondition, options.Condition);
     method   = lower(char(options.Method));
     hasConst = logical(options.Constant);

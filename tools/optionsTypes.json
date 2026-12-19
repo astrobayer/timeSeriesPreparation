@@ -1,0 +1,38 @@
+{
+ "crnApply": {
+  "OutputEpochs": "data"
+ },
+ "detectImpulses": {
+  "Epoch": "data"
+ },
+ "detectJumps": {
+  "Epoch": "data"
+ },
+ "detectTemplates": {
+  "Bank": "data",
+  "Epoch": "data"
+ },
+ "fill": {
+  "Model": "data"
+ },
+ "mask": {
+  "Eclipse": "data",
+  "QualFlags": "data",
+  "User": "data"
+ },
+ "psd2arma": {
+  "Order": [
+   "string",
+   "double"
+  ]
+ },
+ "run": {
+  "Design": "data",
+  "QualFlags": "data"
+ },
+ "tsAutoSarima": {
+  "Method": [
+   "string"
+  ]
+ }
+}

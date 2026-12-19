@@ -1,4 +1,4 @@
-function res = correlate(arc, drv, model, maxLag, options)
+function res = correlate(arc, drv, model, varargin)
 %CORRELATE  Lagged correlation of pre-whitened residuals and drivers, with effective sample size and CIs.
 %
 %   SYNTAX
@@ -148,26 +148,19 @@ function res = correlate(arc, drv, model, maxLag, options)
 %   See also timeSeriesPreparation.drivers, timeSeriesPreparation.noise, timeSeriesPreparation.bootstrap, timeSeriesPreparation.partialCorrelation, timeSeriesPreparation.regressDrivers, timeSeriesPreparation.tsmodels.tsAcf.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
         drv (1,1) struct
         model (1,1) struct
-        maxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
-        options.MaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
-        options.AcfMaxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
-        options.BootLags double {mustBeInteger} = 0
-        options.NBoot (1,1) double {mustBeInteger, ...
-            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
-        options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
-        options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
-        options.Stage (1,1) string = "correlate"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
-            mustBeLessThan(options.Level, 1)} = 0.6827
-        options.AcfLags double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "correlate", string.empty, varargin, 1);
+    maxLag = leadingArguments(leading{:});
     maxLag = resolveMaxLag(maxLag, options.MaxLag);
     % Deprecated alias (2.3.0, removed in 3.0.0): AcfLags -> AcfMaxLag.
     if ~isempty(options.AcfLags)
@@ -382,4 +375,11 @@ function rho = acfOf(x, L)
         return
     end
     rho = timeSeriesPreparation.tsmodels.tsAcf(x, L);
+end
+
+function maxLag = leadingArguments(maxLag)
+% The optional positional arguments, as the arguments block declared them.
+arguments
+    maxLag double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
+end
 end

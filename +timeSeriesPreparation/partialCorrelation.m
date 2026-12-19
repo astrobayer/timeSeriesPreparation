@@ -1,4 +1,4 @@
-function res = partialCorrelation(X, options)
+function res = partialCorrelation(X, varargin)
 %PARTIALCORRELATION  Partial correlation of each pair of columns given all others, with block-bootstrap sigmas.
 %
 %   SYNTAX
@@ -83,20 +83,16 @@ function res = partialCorrelation(X, options)
 %   See also timeSeriesPreparation.regressDrivers, timeSeriesPreparation.correlate, timeSeriesPreparation.bootstrap.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         X (:,:) double
-        options.Names (1,:) string = strings(1, 0)
-        options.NBoot (1,1) double {mustBeInteger, ...
-            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
-        options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
-        options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
-        options.Stage (1,1) string = "partialCorrelation"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
-            mustBeLessThan(options.Level, 1)} = 0.6827
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "partialCorrelation", string.empty, varargin);
     V = size(X, 2);
     names = options.Names;
     if isempty(names)

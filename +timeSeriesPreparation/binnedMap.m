@@ -1,4 +1,4 @@
-function map = binnedMap(value, a, b, edgesA, edgesB, options)
+function map = binnedMap(value, a, b, varargin)
 %BINNEDMAP  Mean, standard deviation and count of a value in bins of two coordinates.
 %
 %   SYNTAX
@@ -79,18 +79,19 @@ function map = binnedMap(value, a, b, edgesA, edgesB, options)
 %   See also timeSeriesPreparation.drivers, timeSeriesPreparation.regressDrivers, discretize, accumarray.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         value double
         a double
         b double
-        edgesA double = []
-        edgesB double = []
-        options.EdgesA double = []
-        options.EdgesB double = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+        "binnedMap", string.empty, varargin, 2);
+    [edgesA, edgesB] = leadingArguments(leading{:});
     edgesA = resolveEdges(edgesA, options.EdgesA, "a");
     edgesB = resolveEdges(edgesB, options.EdgesB, "b");
     if ~isvector(value) || ~isequal(numel(a), numel(value)) ...
@@ -148,4 +149,12 @@ function checkEdges(e)
         error("timeSeriesPreparation:binnedMap:badEdges", ...
             "Edges must be a finite, strictly increasing vector of at least two entries.");
     end
+end
+
+function [edgesA, edgesB] = leadingArguments(edgesA, edgesB)
+% The optional positional arguments, as the arguments block declared them.
+arguments
+    edgesA double = []
+    edgesB double = []
+end
 end

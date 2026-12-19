@@ -1,4 +1,4 @@
-function out = align(obs, ref, options)
+function out = align(obs, ref, varargin)
 %ALIGN  Move a reference series onto the epochs of an observation, units checked.
 %
 %   SYNTAX
@@ -101,16 +101,17 @@ function out = align(obs, ref, options)
 %   See also timeSeriesPreparation.checkAlignment, timeSeriesPreparation.Arc, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         obs (1,1) timeSeriesPreparation.Arc
         ref (1,1) timeSeriesPreparation.Arc
-        options.Method (1,1) string {mustBeMember(options.Method, ...
-            ["pchip" "makima" "spline" "linear"])} = "pchip"
-        options.MaxGap double {mustBeScalarOrEmpty, mustBePositive} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "align", string.empty, varargin);
     checkUnits(obs, ref);
     % Filled rows are predictions, not data: no support (L-005).
     valid = all(isfinite(ref.obs), 2) & ref.weights > 0 & ~ref.filled;

@@ -1,4 +1,4 @@
-function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, options)
+function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, varargin)
 %SYNTHTIMESERIES  Generate stationary noise from a PSD or an ARMA model.
 %
 %   SYNTAX
@@ -131,7 +131,7 @@ function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, options)
 %   See also timeSeriesPreparation.spectral.synthFromPsd, timeSeriesPreparation.spectral.synthFromArma, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.powerSpectrum, timeSeriesPreparation.spectral.sfreqz.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         modelType
@@ -139,15 +139,12 @@ function [x, t, info] = synthTimeSeries(modelType, fOrB, sOrA, Fs, N, options)
         sOrA
         Fs (1,1) {mustBeNumeric, mustBePositive, mustBeFinite}
         N (1,1) {mustBeNumeric, mustBePositive, mustBeInteger}
-        options.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-        options.InputType (1,1) string {mustBeTextOption(options.InputType, ["psd" "asd"], ...
-            "timeSeriesPreparation:synthTimeSeries:badOption")} = "psd"
-        options.Mean (1,1) {mustBeNumeric, mustBeFinite} = 0
-        options.Seed {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-        options.NColumns (1,1) {mustBeNumeric, mustBeGreaterThanOrEqual(options.NColumns, 1)} = 1
     end
-
-    % ---- model type + positional parsing -------------------------------
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "synthTimeSeries", string.empty, varargin);
     modelType = lower(char(modelType));
     if ~any(strcmp(modelType, {'psd','arma'}))
         error('timeSeriesPreparation:synthTimeSeries:mode', ...

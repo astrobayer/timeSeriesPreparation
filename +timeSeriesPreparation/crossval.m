@@ -1,4 +1,4 @@
-function [loss, info] = crossval(x, lossFcn, options)
+function [loss, info] = crossval(x, lossFcn, varargin)
 %CROSSVAL  Blocked cross-validation with a buffer, for serially correlated rows.
 %
 %   SYNTAX
@@ -98,18 +98,17 @@ function [loss, info] = crossval(x, lossFcn, options)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.internal.blockLength.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x (:,:) double
         lossFcn (1,1) function_handle
-        options.Folds (1,1) double {mustBeInteger, ...
-            mustBeGreaterThanOrEqual(options.Folds, 2)} = 5
-        options.Buffer double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
-        options.Gap double {mustBeScalarOrEmpty, mustBeInteger, mustBeNonnegative} = []
     end
-
-    % Deprecated alias (2.3.0, removed in 3.0.0): Gap -> Buffer.
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "crossval", string.empty, varargin);
     if ~isempty(options.Gap)
         if ~isempty(options.Buffer) && ~isequal(options.Gap, options.Buffer)
             error("timeSeriesPreparation:crossval:aliasConflict", ...

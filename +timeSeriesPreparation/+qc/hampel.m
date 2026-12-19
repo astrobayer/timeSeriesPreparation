@@ -1,4 +1,4 @@
-function [mask, info] = hampel(x, options)
+function [mask, info] = hampel(x, varargin)
 %HAMPEL  Robust point-outlier detector: moving median and scaled MAD, per column.
 %
 %   SYNTAX
@@ -80,14 +80,15 @@ function [mask, info] = hampel(x, options)
 %   See also timeSeriesPreparation.qc.screen, timeSeriesPreparation.qc.detectImpulses, movmedian, movsum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     x double
-    options.Window (1,1) double = 61
-    options.Threshold (1,1) double {mustBePositive} = 4
-    options.MinSigma (1,1) double {mustBeNonnegative} = 0
 end
+arguments (Repeating)
+    varargin
+end
+options = timeSeriesPreparation.internal.optionsEntry("hampel", string.empty, varargin);
 if ~ismatrix(x) || ~isreal(x)
     error("timeSeriesPreparation:hampel:inputShape", ...
         "x must be a real KxM matrix -> got %s", mat2str(size(x)));

@@ -1,4 +1,4 @@
-function [R, lags, info] = arma2acv(b, a, maxLag, options)
+function [R, lags, info] = arma2acv(b, a, maxLag, varargin)
 %ARMA2ACV  Exact auto-covariance / -correlation of a discrete-time ARMA process.
 %
 %   SYNTAX
@@ -127,22 +127,18 @@ function [R, lags, info] = arma2acv(b, a, maxLag, options)
 %   See also timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.spec2acv, timeSeriesPreparation.spectral.psd2arma, timeSeriesPreparation.spectral.synthTimeSeries, timeSeriesPreparation.internal.dlyap.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         b {mustBeNumeric}
         a {mustBeNumeric}
         maxLag (1,1) {mustBeNumeric, mustBeInteger, mustBeNonnegative}
-        options.NoiseVariance (1,1) {mustBeNumeric, mustBePositive} = 1
-        options.Output (1,1) string {mustBeTextOption(options.Output, ["acv" "acf"], ...
-            "timeSeriesPreparation:arma2acv:badOption")} = "acv"
-        options.Method (1,1) string {mustBeTextOption(options.Method, ["lyapunov" "psi"], ...
-            "timeSeriesPreparation:arma2acv:badOption")} = "lyapunov"
-        options.PsiTerms {mustBeScalarOrEmpty, mustBeNumeric, ...
-            mustBeGreaterThanOrEqual(options.PsiTerms, 2)} = []
-        options.Fs {mustBeScalarOrEmpty, mustBeNumeric, mustBePositive} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "arma2acv", string.empty, varargin);
     b = b(:).';  a = a(:).';
     opts = options;
 

@@ -1,4 +1,4 @@
-function [b, a, results] = psd2arma(f, S, Fs, options)
+function [b, a, results] = psd2arma(f, S, Fs, varargin)
 %PSD2ARMA  Fit a discrete-time ARMA (IIR) process to a target PSD or ASD.
 %
 %   SYNTAX
@@ -168,32 +168,18 @@ function [b, a, results] = psd2arma(f, S, Fs, options)
 %   See also timeSeriesPreparation.spectral.plotPsd2armaFit, timeSeriesPreparation.spectral.arma2psd, timeSeriesPreparation.spectral.sinvfreqz, timeSeriesPreparation.spectral.sstmcb.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 arguments
     f (:,1) double {mustBeFinite}
     S (:,1) double {mustBeFinite, mustBeNonnegative}
     Fs (1,1) double {mustBePositive, mustBeFinite}
-    options.InputType (1,1) string {mustBeTextOption(options.InputType, ["psd","asd"], ...
-        "timeSeriesPreparation:psd2arma:badOption")} = "psd"
-    options.Sided (1,1) string {mustBeTextOption(options.Sided, ["one","two"], ...
-        "timeSeriesPreparation:psd2arma:badOption")} = "one"
-    options.Order {mustBeOrder} = "auto"
-    options.MaxOrder (1,1) double {mustBePositive, mustBeInteger} = 30
-    options.OrderCriterion (1,1) string {mustBeTextOption(options.OrderCriterion, ...
-        ["tol","aic"], "timeSeriesPreparation:psd2arma:badOption")} = "tol"
-    options.Tol (1,1) double {mustBePositive} = 0.5
-    options.NFrequencies (1,1) double {mustBePositive, mustBeInteger} = 2048
-    options.InterpMethod (1,1) string = "pchip"
-    options.NoiseVariance (1,1) double {mustBePositive} = 1
-    options.EnforceStability (1,1) logical = true
-    options.EnforceMinPhaseZeros (1,1) logical = true
-    options.Method (1,1) string {mustBeTextOption(options.Method, ["invfreqz","stmcb"], ...
-        "timeSeriesPreparation:psd2arma:badOption")} = "invfreqz"
-    options.MaxIter (1,1) double {mustBePositive, mustBeInteger} = 30
-    options.NFFT double {mustBeScalarOrEmpty, mustBePositive, mustBeInteger} = []
 end
-
+arguments (Repeating)
+    varargin
+end
+options = timeSeriesPreparation.internal.optionsEntry( ...
+    "psd2arma", string.empty, varargin);
 opts = options;
 opts.NFrequencies = resolveRenamedOption(opts.NFrequencies, 2048, opts.NFFT, ...
     "NFrequencies", "NFFT", "timeSeriesPreparation:psd2arma:aliasConflict");
@@ -479,20 +465,6 @@ end
 r(outside) = 1 ./ conj(r(outside));
 pk = poly(r);          % monic polynomial with reflected roots
 p = pk * p0(1);         % restore original leading coefficient
-end
-
-function mustBeOrder(order)
-% "auto" (any letter case), or [na nb]: two non-negative integers.
-    if (isstring(order) && isscalar(order)) || (ischar(order) && isrow(order))
-        ok = strcmpi(order, "auto");
-    else
-        ok = isnumeric(order) && numel(order) == 2 && all(isfinite(order)) ...
-            && all(order >= 0) && all(order == round(order));
-    end
-    if ~ok
-        error("timeSeriesPreparation:psd2arma:badOrder", ...
-            "Order must be ""auto"" or [na nb], two non-negative integers.");
-    end
 end
 
 function mustBeTextOption(value, allowed, identifier)

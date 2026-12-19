@@ -143,7 +143,7 @@ classdef Arc
 %   See also timeSeriesPreparation.Config, gracefoReading.readL1b, gracefoReading.readL1bMulti.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         SchemaVersion = "2"
@@ -168,15 +168,13 @@ classdef Arc
     end
 
     methods
-        function arc = Arc(t, obs, aux, options)
-            arguments
-                t = int64.empty(0, 1)
-                obs = zeros(0, 0)
-                aux (1,1) struct = struct()
-                options.Columns (1,:) string = strings(1, 0)
-                options.Frame (1,1) string = ""
-                options.AllowMixedRelease (1,1) logical = false
+        function arc = Arc(varargin)
+            arguments (Repeating)
+                varargin
             end
+            [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+                "Arc", string.empty, varargin, 3);
+            [t, obs, aux] = leadingArguments_Arc(leading{:});
             if nargin == 0
                 return                                  % empty arc, for arrays
             end
@@ -251,14 +249,23 @@ classdef Arc
                 "allowMixedRelease", options.AllowMixedRelease));
         end
 
-        function out = derive(arc, t, obs, stage, detail, options)
+        function out = derive(arc, t, obs, stage, varargin)
             arguments
                 arc (1,1) timeSeriesPreparation.Arc
                 t
                 obs
                 stage (1,1) string
-                detail (1,1) struct = struct()
-                options.Units (1,:) string = arc.units
+            end
+            arguments (Repeating)
+                varargin
+            end
+            % The options standard: Units defaults to empty in the schema and to the
+            % arc's units here, because a default may not read a data argument.
+            [options, ~, leading] = timeSeriesPreparation.internal.optionsEntry( ...
+                "Arc_derive", string.empty, varargin, 1);
+            detail = deriveLeading(leading{:});
+            if isempty(options.Units)
+                options.Units = arc.units;
             end
             checkTime(t);
             if ~isa(obs, "double") || ~isreal(obs) || size(obs, 1) ~= numel(t) ...
@@ -371,11 +378,15 @@ classdef Arc
             end
         end
 
-        function requireOneRelease(arcs, options)
+        function requireOneRelease(arcs, varargin)
             arguments
                 arcs (1,:) timeSeriesPreparation.Arc
-                options.AllowMixedRelease (1,1) logical = false
             end
+            arguments (Repeating)
+                varargin
+            end
+            options = timeSeriesPreparation.internal.optionsEntry( ...
+                "Arc_requireOneRelease", string.empty, varargin);
             rel = unique([arcs.release]);
             if numel(rel) > 1 && ~options.AllowMixedRelease
                 error("timeSeriesPreparation:Arc:mixedRelease", ...
@@ -481,4 +492,20 @@ function tf = duplicated(s)
     [~, ~, j] = unique(s);
     counts = accumarray(j(:), 1);
     tf = reshape(counts(j) > 1, size(s));
+end
+
+function [t, obs, aux] = leadingArguments_Arc(t, obs, aux)
+% The optional positional arguments, as the arguments block declared them.
+arguments
+    t = int64.empty(0, 1)
+    obs = zeros(0, 0)
+    aux (1,1) struct = struct()
+end
+end
+
+function detail = deriveLeading(detail)
+% The optional positional argument of Arc.derive, as its arguments block declared it.
+arguments
+    detail (1,1) struct = struct()
+end
 end

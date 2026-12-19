@@ -1,4 +1,4 @@
-function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
+function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, varargin)
 %TSAUTOSARIMA  Grid search over seasonal ARIMA orders minimising AIC or BIC.
 %
 %   SYNTAX
@@ -101,23 +101,21 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
 %   See also timeSeriesPreparation.tsmodels.tsFitSarima, timeSeriesPreparation.tsmodels.tsAutoArima, timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.tsmodels.tsModelDisp.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}
         maxOrder {mustBeNumeric}
         maxSeasonal {mustBeNumeric}
         s (1,1) {mustBeNumeric, mustBeInteger, mustBeGreaterThanOrEqual(s, 2)}
-        options.Criterion {mustBeTextScalar} = 'aic'
         % Forwarded to tsFitSarima only when given, so that its own
         % defaults apply otherwise.
-        options.Method
-        options.Constant
-        options.Display
-        options.MaxIter
-        options.NStart
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "tsAutoSarima", string.empty, varargin);
     if isempty(maxOrder),    maxOrder    = [2 1 2]; end
     if isempty(maxSeasonal), maxSeasonal = [1 1 1]; end
     validateattributes(maxOrder,    {'numeric'}, {'numel',3,'nonnegative','integer'}, ...
@@ -126,7 +124,10 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
         mfilename, 'maxSeasonal');
 
     crit = lower(char(options.Criterion));
-    keep = namedargs2cell(rmfield(options, 'Criterion'));
+    % Only what the caller stated travels (the fitter applies its own defaults), and
+    % neither Criterion nor the stamp is an option of the fitter.
+    assumed = options.meta.assumed(~contains(options.meta.assumed, "."));
+    keep = namedargs2cell(rmfield(options, unique(["Criterion", "meta", assumed])));
     if ~any(strcmp(crit, {'aic','bic'}))
         error('timeSeriesPreparation:tsAutoSarima:criterion', ...
             'Criterion must be ''aic'' or ''bic'' (case-insensitive); got ''%s''.', crit);
@@ -138,7 +139,7 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, options)
     % With CSS every candidate is conditioned so that its residuals cover
     % the same samples x(cTot+1:end), whatever its orders and its
     % differencing; the likelihoods then compare (N-008).
-    isCss = ~isfield(options, 'Method') || strcmpi(string(options.Method), "css");
+    isCss = ~~isempty(options.Method) || strcmpi(string(options.Method), "css");
     cTot = maxd + s*maxD + max(maxp + s*maxP, maxq + s*maxQ);
 
     orders = local_orderGrid(maxOrder, maxSeasonal);   % rows [p d q P D Q]

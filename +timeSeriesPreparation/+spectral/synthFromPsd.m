@@ -1,4 +1,4 @@
-function [x, t, info] = synthFromPsd(f, S, Fs, N, options)
+function [x, t, info] = synthFromPsd(f, S, Fs, N, varargin)
 %SYNTHFROMPSD  Generate stationary Gaussian noise with a given one-sided PSD.
 %
 %   SYNTAX
@@ -57,19 +57,19 @@ function [x, t, info] = synthFromPsd(f, S, Fs, N, options)
 %   See also timeSeriesPreparation.spectral.synthTimeSeries, timeSeriesPreparation.spectral.synthFromArma, timeSeriesPreparation.spectral.arma2psd.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         f
         S
         Fs (1,1) {mustBeNumeric, mustBePositive, mustBeFinite}
         N (1,1) {mustBeNumeric, mustBePositive, mustBeInteger}
-        options.InputType (1,1) string = "psd"
-        options.Mean (1,1) {mustBeNumeric, mustBeFinite} = 0
-        options.Seed {mustBeScalarOrEmpty, mustBeNumeric, mustBeFinite} = []
-        options.NColumns (1,1) {mustBeNumeric, mustBeGreaterThanOrEqual(options.NColumns, 1)} = 1
     end
-
-    args = namedargs2cell(options);
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "synthFromPsd", string.empty, varargin);
+    args = namedargs2cell(rmfield(options, "meta"));
     [x, t, info] = timeSeriesPreparation.spectral.synthTimeSeries("psd", f, S, Fs, N, args{:});
 end

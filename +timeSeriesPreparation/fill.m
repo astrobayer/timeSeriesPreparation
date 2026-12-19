@@ -1,4 +1,4 @@
-function [arc, info] = fill(arc, options)
+function [arc, info] = fill(arc, varargin)
 %FILL  Report the gaps of an arc, or fill the short ones by covariance collocation.
 %
 %   SYNTAX
@@ -158,19 +158,17 @@ function [arc, info] = fill(arc, options)
 %   See also timeSeriesPreparation.noise, timeSeriesPreparation.spectral.arma2acv, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
-        options.Method (1,1) string {mustBeMember(options.Method, ...
-            ["none" "collocation" "reference"])} = "none"
-        options.Model = []
-        options.MaxGapDuration double {mustBeScalarOrEmpty, mustBePositive} = []
-        options.Window double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
-        options.MaxGap double {mustBeScalarOrEmpty, mustBePositive} = []
     end
-
-    % Deprecated alias (2.3.0, removed in 3.0.0): MaxGap -> MaxGapDuration.
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "fill", "Model", varargin);
+    data = dataArguments(dataPairs{:});
     if ~isempty(options.MaxGap)
         if ~isempty(options.MaxGapDuration) && ~isequal(options.MaxGap, options.MaxGapDuration)
             error("timeSeriesPreparation:fill:aliasConflict", ...
@@ -214,7 +212,7 @@ function [arc, info] = fill(arc, options)
             "Method ""collocation"" needs MaxGapDuration in seconds; it has no default " + ...
             "(CONCEPT Q3).");
     end
-    model = checkModel(options.Model, dt, M);
+    model = checkModel(data.Model, dt, M);
     L = size(model.acv, 1) - 1;
     % relTol absorbs the floating error of MaxGapDuration/dt, so a duration
     % of a whole number of samples (0.3 s at 0.1 s) counts as that number.
@@ -336,4 +334,11 @@ function C = toeplitzAt(acv, r, c)
 % Covariance between samples r and c, acv(|r - c| + 1), shaped numel(r) x numel(c).
     lag = abs(r(:) - c(:)');
     C = reshape(acv(lag + 1), size(lag));
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Model = []
+end
 end

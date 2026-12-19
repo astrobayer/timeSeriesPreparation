@@ -1,4 +1,4 @@
-function h = plotAllanVariance(tau, adev, info, options)
+function h = plotAllanVariance(tau, adev, info, varargin)
 %PLOTALLANVARIANCE  Draw Allan deviation on log-log axes with its shaded confidence band.
 %
 %   SYNTAX
@@ -64,19 +64,19 @@ function h = plotAllanVariance(tau, adev, info, options)
 %   See also timeSeriesPreparation.spectral.allanVariance, timeSeriesPreparation.spectral.plotPowerSpectrum.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         tau (:,1) double
         adev double
         info (1,1) struct
-        options.Level double {mustBeScalarOrEmpty, ...
-            mustBeGreaterThan(options.Level, 0), mustBeLessThan(options.Level, 1)} = []
-        options.Axes = []
-        options.CiLevel double {mustBeScalarOrEmpty, ...
-            mustBeGreaterThan(options.CiLevel, 0), mustBeLessThan(options.CiLevel, 1)} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "plotAllanVariance", "Axes", varargin);
+    data = dataArguments(dataPairs{:});
     level = resolveRenamedOption(options.Level, [], options.CiLevel, "Level", "CiLevel", ...
         "timeSeriesPreparation:plotAllanVariance:aliasConflict");
     if isempty(level)
@@ -95,11 +95,11 @@ function h = plotAllanVariance(tau, adev, info, options)
             "adev, info.adevLow and info.adevHigh must be %d x P (numel(tau) rows).", nTau);
     end
 
-    if isempty(options.Axes)
+    if isempty(data.Axes)
         h.figure = figure;
         h.axes = axes("Parent", h.figure);
     else
-        h.axes = options.Axes;
+        h.axes = data.Axes;
         h.figure = ancestor(h.axes, "figure");
     end
     ax = h.axes;
@@ -129,4 +129,11 @@ function value = resolveRenamedOption(newValue, newDefault, oldValue, newName, o
 % Short name for the shared alias rule internal.resolveRenamedOption.
     value = timeSeriesPreparation.internal.resolveRenamedOption(newValue, newDefault, ...
         oldValue, newName, oldName, identifier);
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Axes = []
+end
 end

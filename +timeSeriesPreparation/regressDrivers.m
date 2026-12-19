@@ -1,4 +1,4 @@
-function res = regressDrivers(P, Z, options)
+function res = regressDrivers(P, Z, varargin)
 %REGRESSDRIVERS  Regression of per-revolution parameters on drivers, with a VIF gate and block-bootstrap sigmas.
 %
 %   SYNTAX
@@ -111,25 +111,17 @@ function res = regressDrivers(P, Z, options)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.observability, timeSeriesPreparation.partialCorrelation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         P (:,:) double
         Z (:,:) double
-        options.ParameterNames (1,:) string = strings(1, 0)
-        options.DriverNames (1,:) string = strings(1, 0)
-        options.MaxVif (1,1) double {mustBeGreaterThanOrEqual(options.MaxVif, 1)} = 10
-        options.NBoot (1,1) double {mustBeInteger, ...
-            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
-        options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
-        options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
-        options.Stage (1,1) string = "regressDrivers"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
-            mustBeLessThan(options.Level, 1)} = 0.6827
-        options.Names (1,:) string = strings(1, 0)
     end
-
-    % Deprecated alias (2.3.0, removed in 3.0.0): Names -> ParameterNames.
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "regressDrivers", string.empty, varargin);
     if ~isempty(options.Names)
         if ~isempty(options.ParameterNames) && ~isequal(options.Names, options.ParameterNames)
             error("timeSeriesPreparation:regressDrivers:aliasConflict", ...

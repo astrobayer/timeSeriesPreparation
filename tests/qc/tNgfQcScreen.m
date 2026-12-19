@@ -19,7 +19,7 @@ classdef tNgfQcScreen < NgfTestCase
 %     metamorphic, speed - four tests each, one per unit.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         root
@@ -104,7 +104,7 @@ classdef tNgfQcScreen < NgfTestCase
             tc.verifyErrorId(@() f(y, m, 'Scale', eye(2)), 'timeSeriesPreparation:residuals:inputShape');
             tc.verifyErrorId(@() f(y, m, 'Whitening', "highpass"), 'timeSeriesPreparation:residuals:inputWindow');
             tc.verifyErrorId(@() f(y, m, 'Whitening', "highpass", 'Window', 10), 'timeSeriesPreparation:residuals:inputWindow');
-            tc.verifyError(@() f(y, m, 'Whitening', "wavelet"), 'MATLAB:validators:mustBeMember');
+            tc.verifyError(@() f(y, m, 'Whitening', "wavelet"), 'timeSeriesPreparation:options:notAllowed');
         end
         function detectImpulsesContract(tc)
             [x, t] = tc.synthetic(1);
@@ -137,7 +137,7 @@ classdef tNgfQcScreen < NgfTestCase
             tc.verifyErrorId(@() j(x, 'Epoch', t, 'Model', "slope", 'MinSegment', 2), 'timeSeriesPreparation:detectJumps:inputRange');
             tc.verifyErrorId(@() j(x, 'Epoch', t, 'Priors', table(1)), 'timeSeriesPreparation:detectJumps:inputPriors');
             tc.verifyErrorId(@() j(x(1:3), 'Epoch', t(1:3)), 'timeSeriesPreparation:detectJumps:dataEmpty');
-            tc.verifyError(@() j(x, 'Epoch', t, 'Model', "quadratic"), 'MATLAB:validators:mustBeMember');
+            tc.verifyError(@() j(x, 'Epoch', t, 'Model', "quadratic"), 'timeSeriesPreparation:options:notAllowed');
         end
         function screenContract(tc)
             [x, t] = tc.synthetic(1);

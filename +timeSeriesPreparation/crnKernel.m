@@ -1,4 +1,4 @@
-function kernel = crnKernel(preset, options)
+function kernel = crnKernel(preset, varargin)
 %CRNKERNEL  The CRN-class digital filter of the GRACE L1B ATBD, as printed.
 %
 %   SYNTAX
@@ -108,17 +108,16 @@ function kernel = crnKernel(preset, options)
 %   See also timeSeriesPreparation.crnApply.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         preset (1,1) string
-        options.Fs (1,1) double {mustBePositive, mustBeFinite}
-        options.Nc (1,1) double {mustBePositive, mustBeFinite}
-        options.Tf (1,1) double {mustBePositive, mustBeFinite}
-        options.B (1,1) double {mustBePositive, mustBeFinite}
-        options.F0 (1,1) double {mustBeNonnegative, mustBeFinite}
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "crnKernel", string.empty, varargin);
     switch upper(preset)
         case "ACC"
             p = struct("Fs", 10, "Nc", 7, "Tf", 140.7, "B", 0.035, "F0", 0.37e-3);
@@ -133,7 +132,10 @@ function kernel = crnKernel(preset, options)
             error("timeSeriesPreparation:crnKernel:unknownPreset", ...
                 "Unknown preset ""%s""; use ""ACC"", ""KBR"" or ""LRI"".", preset);
     end
-    overridden = string(fieldnames(options))';
+    % the parameters the call stated override the preset: since 4.0.0 the options
+    % arrive complete (every name, empty where not given) and stamped (meta)
+    overridden = setdiff(string(fieldnames(options))', "meta", "stable");
+    overridden = overridden(arrayfun(@(f) ~isempty(options.(f)), overridden));
     for f = overridden
         p.(f) = options.(f);
     end

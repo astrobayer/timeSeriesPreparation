@@ -1,4 +1,4 @@
-function [arc, info] = mask(arc, options)
+function [arc, info] = mask(arc, varargin)
 %MASK  Named removal layers from flags, event lists, thrusters, eclipse, SNR and the caller.
 %
 %   SYNTAX
@@ -162,24 +162,17 @@ function [arc, info] = mask(arc, options)
 %   See also timeSeriesPreparation.Arc, timeSeriesPreparation.Config, timeSeriesPreparation.utcToGpsns, timeSeriesPreparation.qc.screen, gracefoReading.decodeQualFlags, gracefoReading.readEventList.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
-        options.QualFlags = []
-        options.RemoveBits double = NaN
-        options.SnrFraction (1,1) double = -1
-        options.Thrusters = []
-        options.ThrMargin (1,1) double = NaN
-        options.Eclipse = []
-        options.EclipseMargin (1,1) double = NaN
-        options.Events = []
-        options.Soe = []
-        options.CrnEdge logical {mustBeScalarOrEmpty} = logical.empty
-        options.CrnPreset string {mustBeScalarOrEmpty} = strings(0, 0)
-        options.User = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "mask", ["QualFlags" "Thrusters" "Eclipse" "Events" "Soe" "User"], varargin);
+    data = dataArguments(dataPairs{:});
     preset = timeSeriesPreparation.Config(arc);
     cfg = preset.mask;
     crnPreset = options.CrnPreset;
@@ -201,9 +194,9 @@ function [arc, info] = mask(arc, options)
         "windows", emptyWindows(), "settings", []);
 
     % qualflg
-    if ~isempty(options.QualFlags)
+    if ~isempty(data.QualFlags)
         timeSeriesPreparation.internal.requirePackage("gracefoReading", "mask");
-        [bits, report] = gracefoReading.decodeQualFlags(options.QualFlags);
+        [bits, report] = gracefoReading.decodeQualFlags(data.QualFlags);
         if size(bits, 1) ~= N
             error("timeSeriesPreparation:mask:sizeMismatch", ...
                 "QualFlags holds %d records, the arc %d epochs; " + ...
@@ -257,8 +250,8 @@ function [arc, info] = mask(arc, options)
     end
 
     % thrusters
-    if ~isempty(options.Thrusters)
-        thr = options.Thrusters;
+    if ~isempty(data.Thrusters)
+        thr = data.Thrusters;
         if ~isa(thr, "timeSeriesPreparation.Arc")
             error("timeSeriesPreparation:mask:badThrusters", "Thrusters must be a THR1B Arc.");
         end
@@ -280,8 +273,8 @@ function [arc, info] = mask(arc, options)
     end
 
     % eclipse transitions
-    if ~isempty(options.Eclipse)
-        e = options.Eclipse;
+    if ~isempty(data.Eclipse)
+        e = data.Eclipse;
         if ~isstruct(e) || ~all(isfield(e, ["t" "value"])) || ~isa(e.t, "int64") ...
                 || ~iscolumn(e.t) || any(diff(e.t) <= 0) || ~isequal(size(e.value), size(e.t)) ...
                 || any(e.value < 0 | e.value > 1)
@@ -304,8 +297,8 @@ function [arc, info] = mask(arc, options)
 
     % official event lists
     windows = emptyWindows();
-    if ~isempty(options.Events)
-        ev = options.Events;
+    if ~isempty(data.Events)
+        ev = data.Events;
         needed = ["tStart" "tEnd" "source" "text"];
         if ~istable(ev) || ~all(ismember(needed, ev.Properties.VariableNames)) ...
                 || ~isa(ev.tStart, "int64") || ~isa(ev.tEnd, "int64") || any(ev.tEnd < ev.tStart)
@@ -316,8 +309,8 @@ function [arc, info] = mask(arc, options)
         windows = [windows; table(ev.tStart, ev.tEnd, string(ev.source), string(ev.text), ...
             'VariableNames', ["tStart" "tEnd" "source" "text"])];
     end
-    if ~isempty(options.Soe)
-        windows = [windows; soeWindows(options.Soe, arc.satellite)];
+    if ~isempty(data.Soe)
+        windows = [windows; soeWindows(data.Soe, arc.satellite)];
     end
     if height(windows) > 0
         [arc, layerNames, removed, sources] = add(arc, layerNames, removed, sources, ...
@@ -344,8 +337,8 @@ function [arc, info] = mask(arc, options)
     end
 
     % user
-    if ~isempty(options.User)
-        u = options.User;
+    if ~isempty(data.User)
+        u = data.User;
         if ~islogical(u) || ~isequal(size(u), [N 1])
             error("timeSeriesPreparation:mask:sizeMismatch", ...
                 "User must be an %d x 1 logical; got %s %s.", N, class(u), mat2str(size(u)));
@@ -446,4 +439,16 @@ function w = soeWindows(soe, satellite)
         + int64(round((rows.time(:, 2) - 43200) * 1e9));
     w = table(t0, t0 + ns(dur), repmat("TN-01 MANV", n, 1), string(rows.text), ...
         'VariableNames', ["tStart" "tEnd" "source" "text"]);
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.QualFlags = []
+    data.Thrusters = []
+    data.Eclipse = []
+    data.Events = []
+    data.Soe = []
+    data.User = []
+end
 end

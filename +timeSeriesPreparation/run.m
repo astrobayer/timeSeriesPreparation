@@ -1,4 +1,4 @@
-function res = run(arc, options)
+function res = run(arc, varargin)
 %RUN  The instrument stages on one arc or a campaign, each run when its input is given.
 %
 %   SYNTAX
@@ -271,29 +271,22 @@ function res = run(arc, options)
 %   See also timeSeriesPreparation.report, timeSeriesPreparation.Config, timeSeriesPreparation.gpsnsToUtc, timeSeriesPreparation.internal.stageCache, timeSeriesPreparation.internal.fileSha256, timeSeriesPreparation.mask, timeSeriesPreparation.align, timeSeriesPreparation.qc.screen, timeSeriesPreparation.noise, timeSeriesPreparation.fill, timeSeriesPreparation.correlate.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc timeSeriesPreparation.Arc
-        options.Config timeSeriesPreparation.Config {mustBeScalarOrEmpty} = ...
-            timeSeriesPreparation.Config.empty
-        options.Reference = timeSeriesPreparation.Arc.empty
-        options.QualFlags = []
-        options.Thrusters = []
-        options.Eclipse = []
-        options.Events = []
-        options.Soe = []
-        options.User = []
-        options.Response double = []
-        options.Bias double = []
-        options.Scale double = []
-        options.Design = []
-        options.Names string = strings(1, 0)
-        options.Statistic {mustBeScalarOrEmpty} = []
-        options.Loss {mustBeScalarOrEmpty} = []
-        options.Drivers struct = struct([])
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
+        "run", ...
+        ["Config", "Reference", "QualFlags", "Thrusters", "Eclipse", "Events", ...
+         "Soe", "User", "Design", "Statistic", "Loss", "Drivers"], varargin);
+    data = dataArguments(dataPairs{:});
+    for dataName = string(fieldnames(data))'
+        options.(dataName) = data.(dataName);
+    end
     if isempty(arc)
         error("timeSeriesPreparation:run:inputCount", ...
             "run needs at least one arc; got an empty Arc array.");
@@ -1011,4 +1004,22 @@ function m = hampelFloor(q)
     if isfield(q, "hampelMinSigma") && ~isempty(q.hampelMinSigma)
         m = q.hampelMinSigma;
     end
+end
+
+function data = dataArguments(data)
+% The data this function takes by name: what is no option (options standard, section 2).
+arguments
+    data.Config timeSeriesPreparation.Config {mustBeScalarOrEmpty} = timeSeriesPreparation.Config.empty
+    data.Reference = timeSeriesPreparation.Arc.empty
+    data.QualFlags = []
+    data.Thrusters = []
+    data.Eclipse = []
+    data.Events = []
+    data.Soe = []
+    data.User = []
+    data.Design = []
+    data.Statistic {mustBeScalarOrEmpty} = []
+    data.Loss {mustBeScalarOrEmpty} = []
+    data.Drivers struct = struct([])
+end
 end

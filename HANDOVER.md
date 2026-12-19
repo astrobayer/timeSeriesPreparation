@@ -1,12 +1,66 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.64 · 2026-12-14 · the archives and their two suites removed, release 3.0.2**
+**Revision 0.65 · 2026-12-18 · every option through the common options engine, release 4.0.0**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Every option through the common options engine, release 4.0.0 — 2026-12-18; scope frozen 2026-12-18
+
+The owner, 2026-12-18, across the organisation: "I wanted one single scheme for all. It
+starts to become a confusing mix", "I want it applied to all repos", "Let's go for the
+three waves". The scheme is ci-admin `docs/OPTIONS_STANDARD.md` (draft PR ci-admin #67);
+timeSeriesPreparation is in wave 1. MAJOR 4.0.0: an option's error identifier changes and
+option names are exact.
+
+- **The carried files**, copied word for word from ci-admin `options/` and pinned there:
+  `+timeSeriesPreparation/private/optionsEngine.m` (engine 1.3.2),
+  `+timeSeriesPreparation/+internal/optionsEntry.m` (1.1.0), `tests/tOptionsEngine.m`,
+  `tests/tOptionsConformance.m`. `.github/matlab-audit.json` skips them (profile
+  `carried`) and holds the schema file and `tests/optionsFront.m` to a help block with
+  the footer (profile `optionsSchemas`).
+- **The front** `timeSeriesPreparation.optionSet(target, ...)`; the schemas in
+  `+timeSeriesPreparation/private/optionsSchemas.m`, one per target.
+- **47 functions and methods** take their options through the engine: 46 converted by
+  ci-admin's `convertToEngine.py` from their arguments blocks (names, defaults, classes,
+  sizes and validators those of 3.0.2), and `Arc.derive` by hand, because its `Units`
+  defaulted to the arc's units, which a schema cannot read: the schema's default is empty
+  and the method fills it. Data given by name (an `Arc`, a `Config` as `Preproc`, epochs,
+  masks, a fitted model, a design matrix, a handle) stay in a local arguments block
+  `dataArguments`; optional positional arguments are taken as the arguments block took
+  them. A name its block declared without a class is typed by ci-admin's rule (standard,
+  section 2, as amended 2026-12-18): from the validators, the help, the default, and by
+  hand in `tools/optionsTypes.json` (12 decisions), so `Seed`, `Mean`, `NoiseVariance`,
+  `Method`, `Criterion`, `MaxIter` and the like are options and in the stamp. The
+  conversion found one defect of its own making and fixed it: in `tsAutoSarima`,
+  `isfield(options, 'Method')` after the entry was always false, so CSS was chosen
+  whatever `Method` said; `Method` is now an option, empty by default, and the test reads
+  `isempty(options.Method)`. The first branch run on the PC (2026-12-18, at `2755252`) found three more of the
+  conversion's own making, fixed: the local validators the retyping moved into the schema
+  (`mustBeTextOption`, `mustBeOrder`, `mustBeCriterion`, ...) lived in the functions' files,
+  out of the schema's reach (moved into the schema file; ci-admin's generator now does
+  this); `run` hands its options on whole, so its data go back into them (the 46 functions
+  regenerated from `main` by the current generator, which does that wherever a struct is
+  handed on; the first conversion predated it); `crnKernel` laid
+  every field of the now complete options over the preset, empties and `meta` included
+  (only the stated ones now). The help examples of the private files are left out of the
+  docs (`.github/matlab-docs.json`).
+- **What changes for a caller:** option names are exact; a wrong option is
+  `timeSeriesPreparation:options:<kind>` instead of MATLAB's validator identifiers;
+  several problems of one call are one error. Identifiers a function raises itself are
+  unchanged.
+- **Open, not in this release: `Config`.** It is not a plain holder of options: ten
+  sections, presets chosen from the arc's mission and product, taken by `run` as
+  `Preproc`. Under the standard it maps onto one target with ten sections of
+  sub-options and one preset per product; that is a design decision for the owner and
+  stays as it is here.
+- **Counts**, predicted before the run: fast tier = main's fast tier, measured first in
+  the same session, + 47 (`tOptionsEngine` 41, `tOptionsConformance` 6). Main measured on the owner's host the same evening (gracefoReading and lsqvce mains beside it): 831 tests, 820 passed, 11 failed - the eleven need data that host's gracefoReading clone does not hold where the tests look (`tests/realdata` before gracefoReading 4.1.1) and a NonGravForces sample; the branch is judged against them: predicted **878, 867 passed, the same 11 failed**. The tier count grew with the carried suites since (engine 1.3.2 and 1.3.3 one point each; the layering test counted once more): **880**. Runs on the same host: the seventh (`5fd0538`) 879, 867 passed, 12 failed - the 11 and `TestLayering`, which compared the schema's path with back slashes (fixed, `3f45073`); CI on A8 at `5fd0538` 878 / 879, `TestLayering` alone. **Eighth run (`62ffe0e`, matthiaspc, scratch clone): 880, 869 passed, the same 11 failed (TestArcContract 7, TestConfig, TestMask, TestQcPort, tNgfQcScreen: data the host's clones do not hold), GREEN against main.** Since then only `tests/tOptionsConformance.m` 1.2.0 (a root classdef file is a unit; this toolbox has none).
 
 ---
 

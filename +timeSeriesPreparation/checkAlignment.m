@@ -1,4 +1,4 @@
-function report = checkAlignment(obs, ref, options)
+function report = checkAlignment(obs, ref, varargin)
 %CHECKALIGNMENT  Report a time lag between observation and reference; never shift.
 %
 %   SYNTAX
@@ -144,19 +144,17 @@ function report = checkAlignment(obs, ref, options)
 %   See also timeSeriesPreparation.align, timeSeriesPreparation.internal.resampleOnto.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         obs (1,1) timeSeriesPreparation.Arc
         ref (1,1) timeSeriesPreparation.Arc
-        options.MaxLag (1,1) double {mustBePositive, mustBeFinite} = 60
-        options.Threshold (1,1) double {mustBeNonnegative, mustBeFinite} = 1
-        options.Step (1,1) double {mustBePositive, mustBeFinite} = 1
-        options.Method (1,1) string {mustBeMember(options.Method, ...
-            ["pchip" "makima" "spline" "linear"])} = "pchip"
-        options.MaxGap double {mustBeScalarOrEmpty, mustBePositive} = []
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "checkAlignment", string.empty, varargin);
     M = numel(obs.names);
     if numel(ref.names) ~= M
         error("timeSeriesPreparation:checkAlignment:columnMismatch", ...

@@ -37,7 +37,7 @@ classdef TestFill < matlab.unittest.TestCase
 %                      capped by the model.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-09-24 08:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-09-24 08:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function ar1OneSampleClosedForm(testCase)
@@ -244,7 +244,7 @@ classdef TestFill < matlab.unittest.TestCase
             testCase.verifyError(@() f("Method", "collocation", "Model", bad, "MaxGap", 5), ...
                 "timeSeriesPreparation:fill:notPositiveDefinite");
             testCase.verifyError(@() f("Method", "collocation", "Model", model, "MaxGap", -1), ...
-                "MATLAB:validators:mustBePositive");
+                "timeSeriesPreparation:options:badRange");   % 4.0.0: the engine's identifier
             irregular = timeSeriesPreparation.Arc(int64([0 1 3])' * int64(1e9), [1; NaN; 2], auxOf(1));
             testCase.verifyError(@() timeSeriesPreparation.fill(irregular), ...
                 "timeSeriesPreparation:fill:irregularGrid");

@@ -1,4 +1,4 @@
-function [stat, info] = bootstrap(x, statFcn, options)
+function [stat, info] = bootstrap(x, statFcn, varargin)
 %BOOTSTRAP  Moving-block bootstrap of a statistic, one RNG substream per replicate.
 %
 %   SYNTAX
@@ -103,20 +103,17 @@ function [stat, info] = bootstrap(x, statFcn, options)
 %   See also timeSeriesPreparation.crossval, timeSeriesPreparation.internal.blockLength, timeSeriesPreparation.internal.stageSeed.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x (:,:) double
         statFcn (1,1) function_handle
-        options.NBoot (1,1) double {mustBeInteger, ...
-            mustBeGreaterThanOrEqual(options.NBoot, 2)} = 1000
-        options.BlockLength double {mustBeScalarOrEmpty, mustBeInteger, mustBePositive} = []
-        options.Seed (1,1) double {mustBeInteger, mustBeNonnegative} = 0
-        options.Stage (1,1) string = "bootstrap"
-        options.Level (1,1) double {mustBeGreaterThan(options.Level, 0), ...
-            mustBeLessThan(options.Level, 1)} = 0.6827
     end
-
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry( ...
+        "bootstrap", string.empty, varargin);
     N = size(x, 1);
     stat = callStat(statFcn, x, []);
     K = numel(stat);

@@ -15,6 +15,33 @@
   "catalogue": "docs/errorIdentifiers.md",
   "profiles": [
     {
+      "name": "carried",
+      "reason": "The carried files of the options standard (ci-admin docs/OPTIONS_STANDARD.md): copied word for word from ci-admin options/ and pinned there, so they follow the organisation's text, not this toolbox's template; tOptionsConformance checks that they are the pinned ones.",
+      "match": [
+        "+timeSeriesPreparation/private/optionsEngine.m",
+        "+timeSeriesPreparation/+internal/optionsEntry.m",
+        "tests/tOptionsEngine.m",
+        "tests/tOptionsConformance.m"
+      ],
+      "skip": true
+    },
+    {
+      "name": "optionsSchemas",
+      "reason": "The private schema file of the options standard and the tests' descriptor of the front: tables, not functions a user calls; a help block with the provenance footer.",
+      "match": [
+        "+timeSeriesPreparation/private/optionsSchemas.m",
+        "tests/optionsFront.m"
+      ],
+      "sections": [
+        "DESCRIPTION"
+      ],
+      "optionsSection": null,
+      "entries": "off",
+      "footer": "provenance",
+      "identifiers": false,
+      "seeAlso": false
+    },
+    {
       "name": "contents",
       "match": [
         "**/Contents.m"

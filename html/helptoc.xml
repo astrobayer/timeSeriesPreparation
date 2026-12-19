@@ -48,6 +48,7 @@
         <tocitem target="timeSeriesPreparation.noise.html">timeSeriesPreparation.noise</tocitem>
         <tocitem target="timeSeriesPreparation.noiseReference.html">timeSeriesPreparation.noiseReference</tocitem>
         <tocitem target="timeSeriesPreparation.observability.html">timeSeriesPreparation.observability</tocitem>
+        <tocitem target="timeSeriesPreparation.optionSet.html">timeSeriesPreparation.optionSet</tocitem>
         <tocitem target="timeSeriesPreparation.partialCorrelation.html">timeSeriesPreparation.partialCorrelation</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectImpulses.html">timeSeriesPreparation.qc.detectImpulses</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectJumps.html">timeSeriesPreparation.qc.detectJumps</tocitem>

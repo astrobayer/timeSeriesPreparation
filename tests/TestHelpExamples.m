@@ -10,7 +10,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
 %     generator's configuration.
 %
 %   COVERAGE
-%     'contract' - every documented EXAMPLE of timeSeriesPreparation v3.0.2 runs.
+%     'contract' - every documented EXAMPLE of timeSeriesPreparation v4.0.0 runs.
 
     methods (Test, TestTags = {'contract'})
         function timeSeriesPreparation_internal_blockLength_example1(testCase)
@@ -455,6 +455,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.observability: Bias and scale on a quiet arc: the estimates correlate near -1.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_observability_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.observability did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_optionSet_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.optionSet
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_optionSet_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.optionSet did not run cleanly.");
         end
 
         function timeSeriesPreparation_partialCorrelation_example1(testCase)
@@ -992,6 +998,12 @@ function example_timeSeriesPreparation_observability_1()  %#ok<DEFNU>
     t = int64(0:999)' * int64(1e9);
     model = 1e-7 + 1e-9 * sin((0:999)' / 100);
     report = timeSeriesPreparation.observability(timeSeriesPreparation.Arc(t, model, aux), [ones(1000, 1), model], RegressorNames = ["bias" "scale"]);
+end
+
+function example_timeSeriesPreparation_optionSet_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.optionSet, verbatim from its help block.
+    targets = timeSeriesPreparation.optionSet();
+    T = timeSeriesPreparation.optionSet(targets(1), "-doc");
 end
 
 function example_timeSeriesPreparation_partialCorrelation_1()  %#ok<DEFNU>

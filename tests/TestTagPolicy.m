@@ -31,7 +31,7 @@ classdef TestTagPolicy < matlab.unittest.TestCase
 %                   silent; an untagged test in an exempt folder stays silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-11-29 13:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         Allowed = ["contract" "reference" "precision" "speed" ...
@@ -46,6 +46,9 @@ classdef TestTagPolicy < matlab.unittest.TestCase
         function repositoryTestsFollowPolicy(testCase)
             folder = fileparts(mfilename("fullpath"));
             suite = matlab.unittest.TestSuite.fromFolder(folder, "IncludingSubfolders", true);
+            % 4.0.0: the two classes of the options standard are carried word for word
+            % from ci-admin and carry no tag; every runner runs them whole (R7)
+            suite = suite(~startsWith(string({suite.Name}), ["tOptionsEngine/" "tOptionsConformance/"]));
             testCase.verifyNotEmpty(suite);
             testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, ...
                 string(folder) + filesep + testCase.Exempt, testCase.Scope), ...

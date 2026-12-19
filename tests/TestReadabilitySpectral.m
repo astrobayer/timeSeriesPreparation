@@ -36,7 +36,7 @@ classdef TestReadabilitySpectral < matlab.unittest.TestCase
 %                   always true, an unstable model is refused.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v3.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
 
@@ -178,18 +178,21 @@ classdef TestReadabilitySpectral < matlab.unittest.TestCase
             [b2, a2] = timeSeriesPreparation.spectral.psd2arma(fl, Sl, 500, Order = [4 4], ...
                 Method = "stmcb", Sided = "one");
             tc.verifyEqual([b1 a1], [b2 a2]);
+            % 4.0.0: a text option outside its set is the options engine's badValue
+            % (its validator moved into the schema; ci-admin's options standard, R6)
             tc.verifyError(@() timeSeriesPreparation.spectral.spec2acv(f, S, Output = "acx"), ...
-                "timeSeriesPreparation:spec2acv:badOption");
+                "timeSeriesPreparation:options:badValue");
             tc.verifyError(@() timeSeriesPreparation.spectral.psd2arma(fl, Sl, 500, ...
-                Sided = "three"), "timeSeriesPreparation:psd2arma:badOption");
+                Sided = "three"), "timeSeriesPreparation:options:badValue");
         end
 
         function psd2armaOrderValidated(tc)
             f = logspace(-2, 2, 200)'; S = 1 ./ (1 + (f/5).^2).^2;
             p = @(order) timeSeriesPreparation.spectral.psd2arma(f, S, 500, Order = order);
-            tc.verifyError(@() p("foo"), "timeSeriesPreparation:psd2arma:badOrder");
-            tc.verifyError(@() p(8), "timeSeriesPreparation:psd2arma:badOrder");
-            tc.verifyError(@() p([4 -1]), "timeSeriesPreparation:psd2arma:badOrder");
+            % 4.0.0: the schema runs the order rule, the engine raises badValue
+            tc.verifyError(@() p("foo"), "timeSeriesPreparation:options:badValue");
+            tc.verifyError(@() p(8), "timeSeriesPreparation:options:badValue");
+            tc.verifyError(@() p([4 -1]), "timeSeriesPreparation:options:badValue");
             [~, ~, res] = timeSeriesPreparation.spectral.psd2arma(f, S, 500, Order = [4 4]);
             tc.verifyEqual(sort(string(fieldnames(res.OrderInfo)))', ...
                 sort(["na" "nb" "searched" "rmsErrDb" "aic"]));
