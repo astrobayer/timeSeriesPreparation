@@ -25,9 +25,10 @@ this release:
   not this release's.
 - PATCH: tests and CI only, no result changes, the test count is unchanged (880).
 
-Verification: the static gates in the container; matthiaspc, scratch clone with
-`deps/gracefoReading` at v6.0.1 (pending, recorded below when run); CI on A8: the pull
-request's run.
+Verification: the static gates in the container; matthiaspc, scratch clone at
+`c4d4f89` with `deps/gracefoReading` at v6.0.1 (the tag CI now checks out) and `deps/lsqvce`
+at `main`, `pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete** (159 s; the 11 of
+4.0.1's obligation among them); CI on A8: the pull request's run.
 
 ---
 
