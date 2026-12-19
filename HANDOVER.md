@@ -17,8 +17,13 @@ pairs, or only a stamped options struct, is answered from a memo of the struct t
 returned for the same input (not for a derived default, a former name or a failed call). The
 two carried files (`+timeSeriesPreparation/+internal/optionsEntry.m`,
 `tests/tOptionsConformance.m`) are copied word for word and pinned. PATCH: no result
-changes, the test count is unchanged. Verification: the static gates in the container; CI on
-A8 and a run on matthiaspc owed.
+changes, the test count is unchanged. Verification: the static gates in the container;
+matthiaspc, scratch clone at `f9ad561` with `deps/gracefoReading` at v2.2.0 (the tag CI checks
+out) and `deps/lsqvce` at `main`, `pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete**.
+Found on the way, not this release's: with gracefoReading at `main` (6.0.x) 11 of the 880 fail -
+`TestMask`, `tNgfQcScreen` and four more read `<gracefoReading>/tests/realdata/...`, which the
+common layout moved to `tests/data/realdata` (gracefoReading 4.1.1); the v2.2.0 pin hides it.
+An obligation for the next release, not fixed here. CI on A8: the pull request's run.
 
 ---
 
