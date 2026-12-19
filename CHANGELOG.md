@@ -3,6 +3,15 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.0.2 — 2026-12-19
+
+- The fast tests read gracefoReading's committed excerpts from `tests/data/realdata`, where
+  gracefoReading 4.1.1 moved them (was `tests/realdata`), through the one helper
+  `tests/gracefoReadingFixture.m` (TestArcContract, TestConfig, TestMask, TestQcPort,
+  tNgfQcScreen). The files are byte-identical in both places.
+- **CI:** gracefoReading sibling v2.2.0 -> v6.0.1. The old pin still had `tests/realdata` and
+  so hid the move; against a current gracefoReading these 11 tests failed.
+
 ## 4.0.1 — 2026-12-19
 
 - The common entry helper `optionsEntry` 1.3.0 (ci-admin #69): a call that gives only small

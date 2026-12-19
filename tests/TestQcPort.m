@@ -21,7 +21,7 @@ classdef TestQcPort < matlab.unittest.TestCase
 %     help and tag spelling (X-05b); git history keeps both states. The
 %     oracles in tests/oracles/pyxcheck and the ACT1B sample in
 %     tests/data/samples are byte copies. The THR1B priors come from
-%     gracefoReading's tests/realdata, which must be byte-identical to
+%     gracefoReading's tests/data/realdata, which must be byte-identical to
 %     NonGravForces' copy. Carriage returns are dropped before hashing,
 %     because a Windows checkout may add them; the originals have none. A
 %     changed byte is fault-injected: it must break the equality.
@@ -33,7 +33,7 @@ classdef TestQcPort < matlab.unittest.TestCase
 %                   equality.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Constant)
         % Frozen unit (relative to the repository), SHA-256 of the original.
@@ -86,11 +86,7 @@ classdef TestQcPort < matlab.unittest.TestCase
         end
 
         function thrPriorsEqualNonGravForcesSample(testCase)
-            testCase.assumeNotEmpty(meta.package.fromName('gracefoReading'), ...
-                "gracefoReading is not on the path.");
-            root = fileparts(fileparts(which("gracefoReading.readL1b")));
-            f = fullfile(root, "tests", "realdata", "THR1B_2020-01-01_C_04.txt");
-            testCase.assertTrue(isfile(f), "gracefoReading resolves, but its tests/realdata lacks the THR1B day.");
+            f = gracefoReadingFixture(testCase, "THR1B_2020-01-01_C_04.txt");
             testCase.verifyEqual(sha256(readBytes(f)), testCase.ThrSha);
         end
     end

@@ -47,7 +47,7 @@ function [source, confidence, matched] = assignPriors(tEvent, confidence, priors
 %   See also timeSeriesPreparation.qc.eventTable.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 n = numel(tEvent);
 source = repmat("unassigned", n, 1);

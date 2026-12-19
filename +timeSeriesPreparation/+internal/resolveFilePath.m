@@ -48,7 +48,7 @@ function f = resolveFilePath(p, what)
 %   See also timeSeriesPreparation.internal.requireAbsolutePath, timeSeriesPreparation.readNetcdf.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         p (1,1) string

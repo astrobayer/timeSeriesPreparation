@@ -28,7 +28,7 @@ classdef TestConfig < matlab.unittest.TestCase
 %                      settable; toStruct carries all of them.
 %     reference      - the ACH1B preset (X-19) and the RL04 header facts it
 %                      rests on, read from the real ACH1B extract (gracefoReading
-%                      tests/realdata, GRACE-D 2020-01-01) against the real ACT1B
+%                      tests/data/realdata, GRACE-D 2020-01-01) against the real ACT1B
 %                      of tests/data/samples: product, the nine columns, their
 %                      units, the eight qualflg meanings word for word ACT1B's,
 %                      residuals "from non-CRN-filtered value"; then Config of
@@ -40,7 +40,7 @@ classdef TestConfig < matlab.unittest.TestCase
 %                      stores settings and computes nothing.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-10-20 12:40 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function nineSectionsAllDefined(testCase)
@@ -189,10 +189,8 @@ classdef TestConfig < matlab.unittest.TestCase
             testCase.assumeNotEmpty(meta.package.fromName('gracefoReading'), ...
                 "gracefoReading is not on the path; the ACH1B header cannot be read.");
             here = fileparts(mfilename("fullpath"));
-            ach = fullfile(fileparts(fileparts(which("gracefoReading.readL1b"))), ...
-                "tests", "realdata", "ACH1B_2020-01-01_D_04.txt");
+            ach = gracefoReadingFixture(testCase, "ACH1B_2020-01-01_D_04.txt");
             act = fullfile(here, "data", "samples", "ACT1B_2020-01-01_C_04.txt");
-            testCase.assertTrue(isfile(ach), "gracefoReading's tests/realdata lacks the ACH1B extract.");
             [tH, oH, aH] = gracefoReading.readL1b(ach, "TimeFormat", "gpsns");
             [tT, oT, aT] = gracefoReading.readL1b(act, "TimeFormat", "gpsns");
             testCase.verifyEqual(string(aH.product), "ACH1B");

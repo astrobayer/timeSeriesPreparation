@@ -43,7 +43,7 @@ function validateEpoch(t, K, idEpoch, idShape)
 %   See also timeSeriesPreparation.qc.detectImpulses, timeSeriesPreparation.qc.detectJumps, timeSeriesPreparation.qc.detectTemplates.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
 if isempty(t) || ~isdatetime(t)
     error(idEpoch, "'Epoch' (K x 1 datetime, UTC) is required -> pass the sample " + ...

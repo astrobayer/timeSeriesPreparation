@@ -43,7 +43,7 @@ function registry = optionsSchemas()
 %   Generated 2026-12-18 22:52 UTC by Claude Opus 5.5 (Anthropic); convertToEngine.py.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
 registry = struct();
     registry.Arc_derive = @iTarget_Arc_derive;
     registry.detectImpulses = @iTarget_detectImpulses;

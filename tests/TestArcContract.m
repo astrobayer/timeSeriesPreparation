@@ -5,7 +5,7 @@ classdef TestArcContract < matlab.unittest.TestCase
 %     Arc is built from gracefoReading's triple by field names (CONCEPT 5),
 %     so a renamed or retyped aux field in the reader would break it
 %     silently. This class reads real L1B files shipped in gracefoReading's
-%     own tests/realdata (present wherever gracefoReading is checked out) and
+%     own tests/data/realdata (present wherever gracefoReading is checked out) and
 %     pins, for readL1b and readL1bMulti, every aux field Arc reads, then
 %     builds an Arc from each. Downstream-contract rule of CONCEPT 9: the
 %     consumer pins what it reads. Every test assumes gracefoReading is on
@@ -30,7 +30,7 @@ classdef TestArcContract < matlab.unittest.TestCase
 %                  readL1b.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-09-27 22:10 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-09-27 22:10 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Access = private)
         Fixtures
@@ -40,12 +40,9 @@ classdef TestArcContract < matlab.unittest.TestCase
         function locateFixtures(testCase)
             testCase.assumeNotEmpty(meta.package.fromName('gracefoReading'), ...
                 "gracefoReading is not on the path; the aux contract cannot be read.");
-            root = fileparts(fileparts(which("gracefoReading.readL1b")));
-            testCase.Fixtures = string(fullfile(root, "tests", "realdata"));
-            for f = ["MAS1B_2020-01-01_C_04.txt" "ACC1B_2008-01-01_A_02.dat"]
-                testCase.assertTrue(isfile(fullfile(testCase.Fixtures, f)), ...
-                    "gracefoReading resolves, but its tests/realdata lacks " + f + ".");
-            end
+            % The folder of gracefoReadingFixture's files; the helper asserts both.
+            testCase.Fixtures = fileparts(gracefoReadingFixture(testCase, "MAS1B_2020-01-01_C_04.txt"));
+            gracefoReadingFixture(testCase, "ACC1B_2008-01-01_A_02.dat");
         end
     end
 

@@ -19,7 +19,7 @@ classdef tNgfQcScreen < NgfTestCase
 %     metamorphic, speed - four tests each, one per unit.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-09-24 22:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties
         root
@@ -30,6 +30,8 @@ classdef tNgfQcScreen < NgfTestCase
     methods (TestClassSetup)
         function setup(tc)
             tc.root = fileparts(fileparts(mfilename('fullpath')));
+            % tests/ holds gracefoReadingFixture; the runner puts only tests/qc on the path.
+            tc.applyFixture(matlab.unittest.fixtures.PathFixture(tc.root));
             tc.series = readtable(fullfile(tc.root, 'oracles', 'pyxcheck', 'pelt_series.csv'));
             tc.oracle = readtable(fullfile(tc.root, 'oracles', 'pyxcheck', 'pelt_oracle.csv'), 'TextType', 'string');
             tc.crn = sin(pi * (0:29)' / 30).^2;
@@ -43,11 +45,9 @@ classdef tNgfQcScreen < NgfTestCase
             % As NonGravForces.io.readTHR1B: one impulse row per record with any on-time,
             % tStart the record epoch in UTC, tEnd tStart + the longest on-time, amplitude
             % and sigma NaN (not estimated), source THR1B, confidence 1. The fixture is
-            % gracefoReading's tests/realdata copy (byte-identical to NonGravForces').
+            % gracefoReading's tests/data/realdata copy (byte-identical to NonGravForces').
             % UTC = GPS - 18 s, the leap-second offset since 2017-01-01 (IERS Bulletin C).
-            tc.assumeNotEmpty(meta.package.fromName('gracefoReading'), 'gracefoReading is not on the path');
-            root = fileparts(fileparts(which("gracefoReading.readL1b")));
-            [t, obs, aux] = gracefoReading.readL1b(fullfile(root, "tests", "realdata", "THR1B_2020-01-01_C_04.txt"), "TimeFormat", "datetime");
+            [t, obs, aux] = gracefoReading.readL1b(gracefoReadingFixture(tc, "THR1B_2020-01-01_C_04.txt"), "TimeFormat", "datetime");
             names = string(aux.obsNames(:)');
             onTime_s = double(obs(:, startsWith(names, "on_time_"))) / 1000;
             fired = any(onTime_s > 0, 2);

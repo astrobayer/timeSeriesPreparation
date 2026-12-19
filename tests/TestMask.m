@@ -37,7 +37,7 @@ classdef TestMask < matlab.unittest.TestCase
 %     precision, speed, vectorisation - exempt: comparisons of integers.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.1 | 2026-09-24 18:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.0.2 | 2026-09-24 18:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function noSourceNoLayer(testCase)
@@ -74,8 +74,7 @@ classdef TestMask < matlab.unittest.TestCase
     methods (Test, TestTags = {'reference'})
         function soeManoeuvreWindow(testCase)
             requireReader(testCase);
-            root = fileparts(fileparts(which("gracefoReading.readL1b")));
-            soe = gracefoReading.readEventList(fullfile(root, "tests", "realdata", "TN-01_SOE.txt"), ...
+            soe = gracefoReading.readEventList(gracefoReadingFixture(testCase, "TN-01_SOE.txt"), ...
                 TimeFormat = "mjd");
             s0 = 580414784.600034;
             t = int64((floor(s0) - 200):(floor(s0) + 400))' * int64(1e9);
