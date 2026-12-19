@@ -93,7 +93,7 @@ function h = plotPowerSpectrum(spec, varargin)
         varargin
     end
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "plotPowerSpectrum", ["Axes"], varargin);
+        "plotPowerSpectrum", "Axes", varargin);
     data = dataArguments(dataPairs{:});
     for dataName = string(fieldnames(data))'
         options.(dataName) = data.(dataName);

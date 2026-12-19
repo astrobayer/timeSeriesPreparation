@@ -75,7 +75,7 @@ function h = plotAllanVariance(tau, adev, info, varargin)
         varargin
     end
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "plotAllanVariance", ["Axes"], varargin);
+        "plotAllanVariance", "Axes", varargin);
     data = dataArguments(dataPairs{:});
     level = resolveRenamedOption(options.Level, [], options.CiLevel, "Level", "CiLevel", ...
         "timeSeriesPreparation:plotAllanVariance:aliasConflict");

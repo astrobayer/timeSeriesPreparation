@@ -101,7 +101,7 @@ function out = crnApply(arc, kernel, varargin)
         varargin
     end
     [options, dataPairs] = timeSeriesPreparation.internal.optionsEntry( ...
-        "crnApply", ["OutputEpochs"], varargin);
+        "crnApply", "OutputEpochs", varargin);
     data = dataArguments(dataPairs{:});
     if isempty(data.OutputEpochs), data.OutputEpochs = arc.t; end
     mustBeA(data.OutputEpochs, "int64");
