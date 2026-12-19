@@ -21,8 +21,10 @@ this release:
   reads the layout of gracefoReading 4.1.1 or later only; an older one is not searched.
   The five files these tests read (THR1B, TN-01 SOE, MAS1B, ACC1B, ACH1B) are byte-identical
   at gracefoReading v2.2.0 and v6.0.1 (SHA-256 compared; TestQcPort still checks THR1B's).
-- CI checks out gracefoReading v6.0.1 (was v2.2.0) for both jobs. lsqvce stays at v7.0.1:
-  not this release's.
+- CI checks out gracefoReading v6.0.1 (was v2.2.0) and lsqvce v10.0.1 (was v7.0.1; the
+  owner, 2026-12-19: "Move the pin") for both jobs, each the latest release. lsqvce is
+  test-only (TestLsqvceAgreement, TestLayering); the tolerances of TestLsqvceAgreement are
+  unchanged.
 - PATCH: tests and CI only, no result changes, the test count is unchanged (880).
 
 Verification: the static gates in the container; matthiaspc, scratch clone at

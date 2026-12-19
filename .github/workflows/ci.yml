@@ -117,7 +117,7 @@ jobs:
       timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'fast') && 8 || 60 }}
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v6.0.1", "path": "deps/gracefoReading"},
-         {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"},
+         {"repository": "astrobayer/lsqvce", "ref": "v10.0.1", "path": "deps/lsqvce"},
          {"repository": "astrobayer/ci-actions", "ref": "v2.1.2", "path": "deps/ci-actions"}]
       command: |
         tier = "${{ inputs.tier || 'fast' }}";
@@ -155,7 +155,7 @@ jobs:
       timeout-minutes: 15
       siblings: >-
         [{"repository": "astrobayer/gracefoReading", "ref": "v6.0.1", "path": "deps/gracefoReading"},
-         {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
+         {"repository": "astrobayer/lsqvce", "ref": "v10.0.1", "path": "deps/lsqvce"}]
       artifacts: artifacts/
       shards: |
         [{"name": "fast", "command": "runTest_timeSeriesPreparation('fast', 'Exit', true);"}]

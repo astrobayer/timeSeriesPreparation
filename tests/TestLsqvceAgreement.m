@@ -5,7 +5,7 @@ classdef TestLsqvceAgreement < matlab.unittest.TestCase
 %     CONCEPT 11, Q12 (decided 2026-09-18): sigtools and lsqvce both keep
 %     their ARMA autocovariance, PSD -> ACV, whiteness and AR-fitting code,
 %     and this test holds them together mechanically. lsqvce is a
-%     test-only dependency (v7.0.1 in CI, deps/lsqvce); without it every
+%     test-only dependency (v10.0.1 in CI since 4.0.2, deps/lsqvce); without it every
 %     test here is incomplete, never passed. Each tolerance names the term
 %     it bounds and was measured in NumPy on transcriptions of both sides
 %     (2026-09-23):

@@ -10,7 +10,8 @@ is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10
   `tests/gracefoReadingFixture.m` (TestArcContract, TestConfig, TestMask, TestQcPort,
   tNgfQcScreen). The files are byte-identical in both places.
 - **CI:** gracefoReading sibling v2.2.0 -> v6.0.1. The old pin still had `tests/realdata` and
-  so hid the move; against a current gracefoReading these 11 tests failed.
+  so hid the move; against a current gracefoReading these 11 tests failed. lsqvce sibling
+  v7.0.1 -> v10.0.1, the latest release (the owner, 2026-12-19: "Move the pin").
 
 ## 4.0.1 — 2026-12-19
 
