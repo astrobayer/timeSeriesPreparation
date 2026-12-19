@@ -30,7 +30,10 @@ this release:
 Verification: the static gates in the container; matthiaspc, scratch clone at
 `c4d4f89` with `deps/gracefoReading` at v6.0.1 (the tag CI now checks out) and `deps/lsqvce`
 at `main`, `pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete** (159 s; the 11 of
-4.0.1's obligation among them); CI on A8: the pull request's run.
+4.0.1's obligation among them). After the lsqvce pin moved: scratch clone at `225cda3` with
+`deps/gracefoReading` at v6.0.1 and `deps/lsqvce` at v10.0.1 (both tags CI checks out),
+`pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete** (159 s). CI on A8: the pull
+request's run.
 
 ---
 
