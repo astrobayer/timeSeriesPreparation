@@ -1,12 +1,29 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.65 · 2026-12-18 · every option through the common options engine, release 4.0.0**
+**Revision 0.66 · 2026-12-19 · the common entry helper optionsEntry 1.3.0, release 4.0.1**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## The common entry helper optionsEntry 1.3.0, release 4.0.1 — 2026-12-19
+
+ci-admin #69 (the owner, 2026-12-19: "Yes go ahead"): a call that gives only small name-value
+pairs, or only a stamped options struct, is answered from a memo of the struct the engine
+returned for the same input (not for a derived default, a former name or a failed call). The
+two carried files (`+timeSeriesPreparation/+internal/optionsEntry.m`,
+`tests/tOptionsConformance.m`) are copied word for word and pinned. PATCH: no result
+changes, the test count is unchanged. Verification: the static gates in the container;
+matthiaspc, scratch clone at `f9ad561` with `deps/gracefoReading` at v2.2.0 (the tag CI checks
+out) and `deps/lsqvce` at `main`, `pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete**.
+Found on the way, not this release's: with gracefoReading at `main` (6.0.x) 11 of the 880 fail -
+`TestMask`, `tNgfQcScreen` and four more read `<gracefoReading>/tests/realdata/...`, which the
+common layout moved to `tests/data/realdata` (gracefoReading 4.1.1); the v2.2.0 pin hides it.
+An obligation for the next release, not fixed here. CI on A8: the pull request's run.
 
 ---
 
