@@ -39,7 +39,7 @@ classdef tNgfQc < NgfTestCase
             tc.verifyErrorId(@() timeSeriesPreparation.qc.hampel(randn(3,3,3)), 'timeSeriesPreparation:hampel:inputShape');
             tc.verifyErrorId(@() timeSeriesPreparation.qc.hampel(x, 'Window', 10), 'timeSeriesPreparation:hampel:inputWindow');
             tc.verifyErrorId(@() timeSeriesPreparation.qc.hampel(x, 'Window', 1), 'timeSeriesPreparation:hampel:inputWindow');
-            tc.verifyError(@() timeSeriesPreparation.qc.hampel(x, 'Threshold', -1), 'MATLAB:validators:mustBePositive');
+            tc.verifyError(@() timeSeriesPreparation.qc.hampel(x, 'Threshold', -1), 'timeSeriesPreparation:options:badRange');
             tc.verifyEqual(info.provenance.unit, "qc.hampel");
         end
         function eventTableContract(tc)

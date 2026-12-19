@@ -104,7 +104,10 @@ function [best, candidates] = tsAutoArima(x, varargin)
     if isempty(d),     d = 0;     end
 
     crit = lower(options.Criterion);
-    keep = namedargs2cell(rmfield(options, 'Criterion'));
+    % Only what the caller stated travels (the fitter applies its own defaults), and
+    % neither Criterion nor the stamp is an option of the fitter.
+    assumed = options.meta.assumed(~contains(options.meta.assumed, "."));
+    keep = namedargs2cell(rmfield(options, unique(["Criterion", "meta", assumed])));
     % CSS conditions every order on the same first max(maxAR, maxMA)
     % samples, so that the likelihoods share one sample and compare
     % (N-008).

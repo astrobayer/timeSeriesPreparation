@@ -126,6 +126,11 @@ function findings = layerFindings(root)
         end
         own = layers(unit);
         code = stripComments(fileread(full));
+        if rel == fullfile("private", "optionsSchemas.m")
+            % The schema table DESCRIBES the options of every layer: its function names
+            % stand in strings and help text, never in a call (ci-admin's options standard).
+            code = regexprep(code, '"[^"\n]*"', '""');
+        end
 
         tok = regexp(code, "\<timeSeriesPreparation\.(\w+)", "tokens");
         refs = unique(string([tok{:}]));

@@ -124,7 +124,10 @@ function [best, tbl] = tsAutoSarima(x, maxOrder, maxSeasonal, s, varargin)
         mfilename, 'maxSeasonal');
 
     crit = lower(char(options.Criterion));
-    keep = namedargs2cell(rmfield(options, 'Criterion'));
+    % Only what the caller stated travels (the fitter applies its own defaults), and
+    % neither Criterion nor the stamp is an option of the fitter.
+    assumed = options.meta.assumed(~contains(options.meta.assumed, "."));
+    keep = namedargs2cell(rmfield(options, unique(["Criterion", "meta", assumed])));
     if ~any(strcmp(crit, {'aic','bic'}))
         error('timeSeriesPreparation:tsAutoSarima:criterion', ...
             'Criterion must be ''aic'' or ''bic'' (case-insensitive); got ''%s''.', crit);
