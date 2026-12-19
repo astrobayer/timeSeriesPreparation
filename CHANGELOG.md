@@ -3,6 +3,12 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.0.1 — 2026-12-19
+
+- The common entry helper `optionsEntry` 1.3.0 (ci-admin #69): a call that gives only small
+  name-value pairs, or only a stamped options struct, is answered from a memo of what the
+  engine returned for the same input. No result changes.
+
 ## 4.0.0 — 2026-12-18
 
 MAJOR: every name-value option goes through the common options engine of the astrobayer

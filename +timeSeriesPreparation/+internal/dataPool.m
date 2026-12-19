@@ -44,7 +44,7 @@ function [pool, source] = dataPool(options)
 %     docs/DATA_POOL.md sections 1 and 6.
 %   See also setup_timeSeriesPreparation, runTest_timeSeriesPreparation, timeSeriesPreparation.internal.requireAbsolutePath.
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.0.1 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         options.DataPool (1,1) string = ""
