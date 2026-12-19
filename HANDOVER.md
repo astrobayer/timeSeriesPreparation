@@ -1,12 +1,39 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.66 · 2026-12-19 · the common entry helper optionsEntry 1.3.0, release 4.0.1**
+**Revision 0.67 · 2026-12-19 · gracefoReading's excerpts from tests/data/realdata, release 4.0.2**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## gracefoReading's excerpts from tests/data/realdata, release 4.0.2 — 2026-12-19; scope frozen 2026-12-19
+
+The owner, 2026-12-19 ("Yes go ahead"), on the obligation of 4.0.1 below. What is true after
+this release:
+- The fast tests take gracefoReading's committed real-data excerpts from
+  `<gracefoReading>/tests/data/realdata/<name>` through ONE helper,
+  `tests/gracefoReadingFixture.m` (TestArcContract, TestConfig, TestMask, TestQcPort,
+  tNgfQcScreen; `tNgfQcScreen` puts `tests/` on its path with a `PathFixture`). The helper
+  reads the layout of gracefoReading 4.1.1 or later only; an older one is not searched.
+  The five files these tests read (THR1B, TN-01 SOE, MAS1B, ACC1B, ACH1B) are byte-identical
+  at gracefoReading v2.2.0 and v6.0.1 (SHA-256 compared; TestQcPort still checks THR1B's).
+- CI checks out gracefoReading v6.0.1 (was v2.2.0) and lsqvce v10.0.1 (was v7.0.1; the
+  owner, 2026-12-19: "Move the pin") for both jobs, each the latest release. lsqvce is
+  test-only (TestLsqvceAgreement, TestLayering); the tolerances of TestLsqvceAgreement are
+  unchanged.
+- PATCH: tests and CI only, no result changes, the test count is unchanged (880).
+
+Verification: the static gates in the container; matthiaspc, scratch clone at
+`c4d4f89` with `deps/gracefoReading` at v6.0.1 (the tag CI now checks out) and `deps/lsqvce`
+at `main`, `pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete** (159 s; the 11 of
+4.0.1's obligation among them). After the lsqvce pin moved: scratch clone at `225cda3` with
+`deps/gracefoReading` at v6.0.1 and `deps/lsqvce` at v10.0.1 (both tags CI checks out),
+`pathdef.m` unchanged: **880 passed + 0 failed + 0 incomplete** (159 s). CI on A8: the pull
+request's run.
 
 ---
 
@@ -23,7 +50,7 @@ out) and `deps/lsqvce` at `main`, `pathdef.m` unchanged: **880 passed + 0 failed
 Found on the way, not this release's: with gracefoReading at `main` (6.0.x) 11 of the 880 fail -
 `TestMask`, `tNgfQcScreen` and four more read `<gracefoReading>/tests/realdata/...`, which the
 common layout moved to `tests/data/realdata` (gracefoReading 4.1.1); the v2.2.0 pin hides it.
-An obligation for the next release, not fixed here. CI on A8: the pull request's run.
+An obligation for the next release, not fixed here (discharged by 4.0.2 above). CI on A8: the pull request's run.
 
 ---
 

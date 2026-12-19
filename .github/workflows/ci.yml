@@ -35,8 +35,11 @@
 #   files are absent, never silently passed. Since 2.1.0 the pool holds the
 #   Level-1A/1B days as the archives were downloaded (docs/DATA_POOL.md
 #   sections 2 and 3); the realdata tests read them through
-#   gracefoReading.poolFiles, hence gracefoReading v2.2.0 below (the
-#   minimum that has it; TestPoolDayFile checks it on every pull request).
+#   gracefoReading.poolFiles (2.2.0 or later; TestPoolDayFile checks it on
+#   every pull request). The fast tests read gracefoReading's committed
+#   excerpts from tests/data/realdata (gracefoReading 4.1.1 or later;
+#   tests/gracefoReadingFixture.m), hence gracefoReading v6.0.1 below,
+#   the latest release (4.0.2; v2.2.0 before it hid the move).
 #
 # PINS
 #   ci-actions by immutable tag (its README: a moving tag would change this
@@ -113,8 +116,8 @@ jobs:
       # needs more: set by the tier.
       timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'fast') && 8 || 60 }}
       siblings: >-
-        [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
-         {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"},
+        [{"repository": "astrobayer/gracefoReading", "ref": "v6.0.1", "path": "deps/gracefoReading"},
+         {"repository": "astrobayer/lsqvce", "ref": "v10.0.1", "path": "deps/lsqvce"},
          {"repository": "astrobayer/ci-actions", "ref": "v2.1.2", "path": "deps/ci-actions"}]
       command: |
         tier = "${{ inputs.tier || 'fast' }}";
@@ -151,8 +154,8 @@ jobs:
     with:
       timeout-minutes: 15
       siblings: >-
-        [{"repository": "astrobayer/gracefoReading", "ref": "v2.2.0", "path": "deps/gracefoReading"},
-         {"repository": "astrobayer/lsqvce", "ref": "v7.0.1", "path": "deps/lsqvce"}]
+        [{"repository": "astrobayer/gracefoReading", "ref": "v6.0.1", "path": "deps/gracefoReading"},
+         {"repository": "astrobayer/lsqvce", "ref": "v10.0.1", "path": "deps/lsqvce"}]
       artifacts: artifacts/
       shards: |
         [{"name": "fast", "command": "runTest_timeSeriesPreparation('fast', 'Exit', true);"}]
