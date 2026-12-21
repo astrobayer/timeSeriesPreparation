@@ -1,12 +1,31 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.68 · 2026-12-21 · records-only commits skip MATLAB (ci-actions v3.1.0), no release**
+**Revision 0.69 · 2026-12-21 · messaging through the carried logbook, release 4.1.0**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Messaging through the carried logbook, release 4.1.0 — 2026-12-21; scope frozen 2026-12-21
+
+The owner, 2026-12-21: "Adopt for all messaging in all repos the attached function for
+messaging. fileID and showOnScreen become Options in every function that prints messages on
+the screen." Answers the same day: a carried copy per repository (like the options engine),
+the format defect of the original fixed (the message is printed with `%s`), the licence line
+names the carrying repository's LICENSE, one pull request per repository, `ShowOnScreen` true
+by default (MINOR). The rule is R8 of ci-admin `docs/OPTIONS_STANDARD.md` (ci-admin #72).
+
+What is true after it: `+timeSeriesPreparation/+internal/logbook.m` and `tests/tLogbook.m` are
+carried and skipped by the audit (profile "carried"), `tests/tOptionsConformance.m` 1.3.0
+holds R8. `tsmodels.tsModelDisp(model, ...)` takes `FileID` and `ShowOnScreen` through a new
+target `tsModelDisp`; `setup_timeSeriesPreparation` and `runTest_timeSeriesPreparation` take
+them in their arguments blocks; the front's `-doc` table goes through logbook. Nothing changes
+for a caller who gives neither. Predicted: the fast tier + 10 (7 `tLogbook`, 3 conformance).
+Verification: matthiaspc and CI on A8, the pull request's run. **matthiaspc at `308b102` (scratch clones, `Save=false`, `pathdef.m` unchanged): 890, 889 passed, 1 failed** - `TestTagPolicy/repositoryTestsFollowPolicy`: the carried `tLogbook` carries no tag, and the policy exempted only the other two carried classes; it exempts `tLogbook` too now. The count, 890, is the prediction (880 + 10). **At `6a54639`: 890 / 890 passed** (matthiaspc, scratch clones, `pathdef.m` unchanged).
 
 ---
 

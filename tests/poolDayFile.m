@@ -42,7 +42,7 @@ function f = poolDayFile(testCase, product, day, pattern, need, options)
 %                   TestIntegrationRealData and TestTemplatesRealData.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-04 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-04 12:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         testCase (1,1) matlab.unittest.TestCase

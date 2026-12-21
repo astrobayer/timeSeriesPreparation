@@ -23,13 +23,20 @@ th { background: #f0f0f0; }
 <h1>timeSeriesPreparation.tsmodels.tsModelDisp</h1>
 <p>Pretty-print a fitted ARIMA or SARIMA model summary.</p>
 <h2>Syntax</h2>
-<pre><code>timeSeriesPreparation.tsmodels.tsModelDisp(model)</code></pre>
+<pre><code>timeSeriesPreparation.tsmodels.tsModelDisp(model)
+timeSeriesPreparation.tsmodels.tsModelDisp(model, FileID = fid, ShowOnScreen = false)</code></pre>
 <h2>Description</h2>
 <p>A readable summary of a fit for the command window: the model type and method (flagged when the optimiser did not converge), each coefficient (mu, AR, MA and, for SARIMA, SAR, SMA) with its standard error, sigma^2, the log-likelihood with n and k, the observed count when samples are missing, AIC and BIC, and a Ljung-Box test of the residuals at maxLag = min(20, max(1, floor(n/4))) lags with nParam = p + q (+ P + Q). That default uses model.n, the length of the differenced series; tsCheckResiduals&#x27; default uses the observed count instead, so the two can differ for a gapped series. Standard errors are shown only when the model carries a field stdErr; tsFitSarima fits do not compute them, so the column reads &#x27;-&#x27;. Base MATLAB only.</p>
 <h2>Inputs</h2>
 <table>
 <tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
 <tr><td><code>model</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fit from tsFitArima, tsFitAR, tsFitMA, tsFitARMA, tsFitSarima, tsAutoArima or tsAutoSarima.</td></tr>
+</table>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>FileID</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>- File identifier from fopen the summary also goes to; -1 (default) none (ci-admin R8, logbook).</td></tr>
+<tr><td><code>ShowOnScreen</code></td><td>1,1</td><td><code>logical</code></td><td>&mdash;</td><td>- Print the summary on screen (default true).</td></tr>
 </table>
 <h2>Outputs</h2>
 <p>(none)</p>
@@ -47,6 +54,6 @@ timeSeriesPreparation.tsmodels.tsModelDisp(timeSeriesPreparation.tsmodels.tsFitA
 <p>G. M. Ljung, G. E. P. Box (1978), Biometrika 65(2), 297-303. sigtools v1.3.1 HANDOFF (the archive, in docs/dev/inputs to 3.0.1).</p>
 <h2>See also</h2>
 <p><code>timeSeriesPreparation.tsmodels.tsFitArima</code>, <code>timeSeriesPreparation.tsmodels.tsLjungBox</code>, <code>timeSeriesPreparation.tsmodels.tsForecast</code></p>
-<p class="footer">timeSeriesPreparation v4.0.2 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsModelDisp.m by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v4.1.0 - generated from the help block of +timeSeriesPreparation/+tsmodels/tsModelDisp.m by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

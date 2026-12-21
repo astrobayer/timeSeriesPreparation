@@ -21,7 +21,9 @@
         "+timeSeriesPreparation/private/optionsEngine.m",
         "+timeSeriesPreparation/+internal/optionsEntry.m",
         "tests/tOptionsEngine.m",
-        "tests/tOptionsConformance.m"
+        "tests/tOptionsConformance.m",
+        "+timeSeriesPreparation/+internal/logbook.m",
+        "tests/tLogbook.m"
       ],
       "skip": true
     },

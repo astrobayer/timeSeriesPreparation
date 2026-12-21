@@ -43,7 +43,7 @@ function registry = optionsSchemas()
 %   Generated 2026-12-18 22:52 UTC by Claude Opus 5.5 (Anthropic); convertToEngine.py.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
 registry = struct();
     registry.Arc_derive = @iTarget_Arc_derive;
     registry.detectImpulses = @iTarget_detectImpulses;
@@ -92,6 +92,7 @@ registry = struct();
     registry.regressDrivers = @iTarget_regressDrivers;
     registry.report = @iTarget_report;
     registry.run = @iTarget_run;
+    registry.tsModelDisp = @iTarget_tsModelDisp;
 end
 
 % ------------------------------------------------------------------------------------
@@ -1436,3 +1437,18 @@ for k = 1:numel(checks)
 end
 end
 
+% ------------------------------------------------------------------------------------------------
+function S = iTarget_tsModelDisp()
+% The options of timeSeriesPreparation.tsmodels.tsModelDisp (ci-admin R8: it prints).
+S.name = "tsModelDisp";
+S.version = 1;
+S.fields = {
+    "FileID", -1, "double", [1 1], ...
+        "File identifier from fopen the messages also go to (-1: none)", ...
+        {"Integer", true}
+    "ShowOnScreen", true, "logical", [1 1], ...
+        "Print the messages on screen", ...
+        {}
+    };
+S.rules = cell(0, 3);
+end

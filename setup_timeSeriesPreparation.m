@@ -33,6 +33,10 @@ function info = setup_timeSeriesPreparation(options)
 %                                           after it is set; false for CI
 %                                           and tests.
 %     Verbose         (1,1) logical  [true] Print the report.
+%     FileID          (1,1) double   [-1]   File identifier from fopen the
+%                                           report also goes to; -1 none
+%                                           (ci-admin R8, logbook).
+%     ShowOnScreen    (1,1) logical  [true] Print the report on screen.
 %     DataPool        (1,1) string   [""]   Absolute path of an existing data
 %                                           folder to inspect; "" inspects
 %                                           none. Neither created nor saved.
@@ -83,17 +87,21 @@ function info = setup_timeSeriesPreparation(options)
 %     docs/CONCEPT.md section 3.1; docs/DATA_POOL.md sections 1, 5 and 6.
 %   See also runTest_timeSeriesPreparation, timeSeriesPreparation.internal.dataPool, timeSeriesPreparation.internal.poolReport.
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         options.Save (1,1) logical = true
         options.Verbose (1,1) logical = true
+        options.FileID (1,1) double {mustBeInteger} = -1
+        options.ShowOnScreen (1,1) logical = true
         options.DataPool (1,1) string = ""
         options.GracefoReading = []
         options.TestData = []
         options.Sources = []
         options.Downloader = []
     end
+    say = @(varargin) timeSeriesPreparation.internal.logbook(sprintf(varargin{:}), ...
+        options.FileID, options.ShowOnScreen);                 % R8
 
     for name = ["GracefoReading" "TestData" "Sources" "Downloader"]
         if ~isempty(options.(name))
@@ -130,20 +138,20 @@ function info = setup_timeSeriesPreparation(options)
     else
         how = "path set for this session only";
     end
-    fprintf("timeSeriesPreparation v%s at %s, %s\n", info.version, root, how);
+    say("timeSeriesPreparation v%s at %s, %s\n", info.version, root, how);
     if info.gracefoReading
-        fprintf("  gracefoReading (optional): %s\n", ...
+        say("  gracefoReading (optional): %s\n", ...
             fileparts(fileparts(which("gracefoReading.findGaps"))));
         if isempty(which("gracefoReading.poolFiles"))
-            fprintf("  gracefoReading has no poolFiles (before 2.2.0); " + ...
+            say("  gracefoReading has no poolFiles (before 2.2.0); " + ...
                 "the realdata tests cannot read the pool's archives\n");
         end
     else
-        fprintf("  gracefoReading (optional): not on the path; the L1B-specific functions " + ...
+        say("  gracefoReading (optional): not on the path; the L1B-specific functions " + ...
             "refuse without it\n    clone astrobayer/gracefoReading and run setup_gracefoReading there\n");
     end
-    fprintf("%s", poolText);
-    fprintf("Try:\n  runTest_timeSeriesPreparation()            %% the fast tests\n" + ...
+    say("%s", poolText);
+    say("Try:\n  runTest_timeSeriesPreparation()            %% the fast tests\n" + ...
         "  runTest_timeSeriesPreparation(""deep"", DataPool = ""<absolute folder>"")\n");
 end
 
