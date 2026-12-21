@@ -25,7 +25,7 @@ holds R8. `tsmodels.tsModelDisp(model, ...)` takes `FileID` and `ShowOnScreen` t
 target `tsModelDisp`; `setup_timeSeriesPreparation` and `runTest_timeSeriesPreparation` take
 them in their arguments blocks; the front's `-doc` table goes through logbook. Nothing changes
 for a caller who gives neither. Predicted: the fast tier + 10 (7 `tLogbook`, 3 conformance).
-Verification: matthiaspc and CI on A8, the pull request's run. **matthiaspc at `308b102` (scratch clones, `Save=false`, `pathdef.m` unchanged): 890, 889 passed, 1 failed** - `TestTagPolicy/repositoryTestsFollowPolicy`: the carried `tLogbook` carries no tag, and the policy exempted only the other two carried classes; it exempts `tLogbook` too now. The count, 890, is the prediction (880 + 10).
+Verification: matthiaspc and CI on A8, the pull request's run. **matthiaspc at `308b102` (scratch clones, `Save=false`, `pathdef.m` unchanged): 890, 889 passed, 1 failed** - `TestTagPolicy/repositoryTestsFollowPolicy`: the carried `tLogbook` carries no tag, and the policy exempted only the other two carried classes; it exempts `tLogbook` too now. The count, 890, is the prediction (880 + 10). **At `6a54639`: 890 / 890 passed** (matthiaspc, scratch clones, `pathdef.m` unchanged).
 
 ---
 
