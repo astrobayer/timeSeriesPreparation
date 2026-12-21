@@ -48,7 +48,8 @@ classdef TestTagPolicy < matlab.unittest.TestCase
             suite = matlab.unittest.TestSuite.fromFolder(folder, "IncludingSubfolders", true);
             % 4.0.0: the two classes of the options standard are carried word for word
             % from ci-admin and carry no tag; every runner runs them whole (R7)
-            suite = suite(~startsWith(string({suite.Name}), ["tOptionsEngine/" "tOptionsConformance/"]));
+            carried = ["tOptionsEngine/" "tOptionsConformance/" "tLogbook/"];   % 4.1.0: + tLogbook
+            suite = suite(~startsWith(string({suite.Name}), carried));
             testCase.verifyNotEmpty(suite);
             testCase.verifyEmpty(tagFindings(suite, testCase.Allowed, ...
                 string(folder) + filesep + testCase.Exempt, testCase.Scope), ...
