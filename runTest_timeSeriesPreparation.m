@@ -61,6 +61,10 @@ function results = runTest_timeSeriesPreparation(tier, options)
 %     Exit            (1,1) logical  [false] End MATLAB with status 0 or 1
 %                                            instead of returning or raising,
 %                                            for matlab -batch.
+%     FileID          (1,1) double   [-1]    File identifier from fopen the
+%                                            printed lines also go to; -1
+%                                            none (ci-admin R8, logbook).
+%     ShowOnScreen    (1,1) logical  [true]  Print the lines on screen.
 %   OUTPUTS
 %     results  (1,:) matlab.unittest.TestResult   -   One element per test,
 %                                                     returned when no test
@@ -103,7 +107,7 @@ function results = runTest_timeSeriesPreparation(tier, options)
 %     docs/DATA_POOL.md section 5.
 %   See also setup_timeSeriesPreparation, runtests, matlab.unittest.TestRunner.
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         tier (1,1) string {mustBeMember(tier, ["fast" "deep"])} = "fast"
@@ -113,14 +117,18 @@ function results = runTest_timeSeriesPreparation(tier, options)
         options.Coverage (1,1) logical = false
         options.SearchDatabase (1,1) logical = false
         options.Exit (1,1) logical = false
+        options.FileID (1,1) double {mustBeInteger} = -1
+        options.ShowOnScreen (1,1) logical = true
     end
+    say = @(varargin) timeSeriesPreparation.internal.logbook(sprintf(varargin{:}), ...
+        options.FileID, options.ShowOnScreen);                 % R8
 
     if options.Exit
         try
             results = runTier(tier, options);
             exit(0);
         catch err
-            fprintf(2, "%s\n", err.message);
+            say("%s\n", err.message);
             exit(1);
         end
     end
@@ -128,6 +136,8 @@ function results = runTest_timeSeriesPreparation(tier, options)
 end
 
 function results = runTier(tier, options)
+    say = @(varargin) timeSeriesPreparation.internal.logbook(sprintf(varargin{:}), ...
+        options.FileID, options.ShowOnScreen);                 % R8
     import matlab.unittest.TestRunner
     import matlab.unittest.TestSuite
     import matlab.unittest.plugins.XMLPlugin
@@ -160,10 +170,10 @@ function results = runTier(tier, options)
         folder = fullfile(root, "deps", dep);
         if isfolder(fullfile(folder, "+" + dep))
             addpath(folder);
-            fprintf("%s (deps/): %s\n", dep, folder);
+            say("%s (deps/): %s\n", dep, folder);
         end
     end
-    fprintf("MATLAB %s\n", version);
+    say("MATLAB %s\n", version);
 
     testsFolder = options.TestsFolder;
     if testsFolder == "", testsFolder = fullfile(root, "tests"); end
@@ -185,7 +195,7 @@ function results = runTier(tier, options)
         isDeepOnly = arrayfun(@(s) any(ismember(s.Tags, ["realdata" "speed" "extended"])), suite);
         suite = suite(~isDeepOnly);
     end
-    fprintf("tier: %s (%d tests), DATAPOOL: ""%s""\n", tier, numel(suite), getenv("DATAPOOL"));
+    say("tier: %s (%d tests), DATAPOOL: ""%s""\n", tier, numel(suite), getenv("DATAPOOL"));
     if isempty(suite)
         error("timeSeriesPreparation:runTest:empty", ...
             "No test found in %s for the %s tier.", testsFolder, tier);
@@ -200,11 +210,11 @@ function results = runTier(tier, options)
     end
     results = runner.run(suite);
 
-    printVerdict("all tests", results);
+    printVerdict("all tests", results, options);
     tags = unique([suite.Tags]);
     for k = 1:numel(tags)
         has = arrayfun(@(s) any(strcmp(s.Tags, tags{k})), suite);
-        printVerdict("tag " + tags{k}, results(has));
+        printVerdict("tag " + tags{k}, results(has), options);
     end
 
     if options.SearchDatabase
@@ -212,7 +222,7 @@ function results = runTier(tier, options)
         % MATLAB's run: this file imports no package, so the package's run
         % is reachable only as timeSeriesPreparation.run.
         run(script);
-        fprintf("search database built by %s\n", script);
+        say("search database built by %s\n", script);
     end
 
     nFailed = nnz([results.Failed]);
@@ -262,7 +272,9 @@ function putBack(name, had, value)
     end
 end
 
-function printVerdict(label, r)
-    fprintf("%-22s %d passed + %d failed + %d incomplete = %d\n", label, ...
+function printVerdict(label, r, options)
+    say = @(varargin) timeSeriesPreparation.internal.logbook(sprintf(varargin{:}), ...
+        options.FileID, options.ShowOnScreen);                 % R8
+    say("%-22s %d passed + %d failed + %d incomplete = %d\n", label, ...
         nnz([r.Passed]), nnz([r.Failed]), nnz([r.Incomplete]), numel(r));
 end

@@ -3,6 +3,14 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.1.0 — 2026-12-21
+
+- Messaging through the common logbook (ci-admin `docs/OPTIONS_STANDARD.md` R8): every message
+  goes through `timeSeriesPreparation.internal.logbook`, carried word for word with
+  `tests/tLogbook.m` and `tests/tOptionsConformance.m` 1.3.0. `tsmodels.tsModelDisp`,
+  `setup_timeSeriesPreparation` and `runTest_timeSeriesPreparation` take `FileID` (default -1,
+  none) and `ShowOnScreen` (default true). Nothing changes for a caller who gives neither.
+
 ## 4.0.2 — 2026-12-19
 
 - The fast tests read gracefoReading's committed excerpts from `tests/data/realdata`, where

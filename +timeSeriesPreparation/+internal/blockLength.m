@@ -77,7 +77,7 @@ function [b, info] = blockLength(x)
 %   See also timeSeriesPreparation.bootstrap, timeSeriesPreparation.crossval.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     [n, nCol] = size(x);                % Mc below is the help's lag M = 2 mhat
     kn = max(5, ceil(sqrt(log10(n))));

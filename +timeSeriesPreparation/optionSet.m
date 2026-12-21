@@ -63,7 +63,7 @@ function varargout = optionSet(target, varargin)
 %   See also timeSeriesPreparation.Config, timeSeriesPreparation.run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-18 23:10 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-18 23:10 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         target = ""
@@ -73,7 +73,7 @@ function varargout = optionSet(target, varargin)
     end
     out = optionsEngine(optionsSchemas(), "timeSeriesPreparation", target, varargin{:});
     if nargout == 0 && istable(out)
-        disp(out);
+        timeSeriesPreparation.internal.logbook(formattedDisplayText(out));   % R8
     else
         varargout{1} = out;
     end

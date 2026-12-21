@@ -1,8 +1,9 @@
-function tsModelDisp(model)
+function tsModelDisp(model, varargin)
 %TSMODELDISP  Pretty-print a fitted ARIMA or SARIMA model summary.
 %
 %   SYNTAX
 %     timeSeriesPreparation.tsmodels.tsModelDisp(model)
+%     timeSeriesPreparation.tsmodels.tsModelDisp(model, FileID = fid, ShowOnScreen = false)
 %
 %   DESCRIPTION
 %     A readable summary of a fit for the command window: the model type
@@ -22,9 +23,16 @@ function tsModelDisp(model)
 %                               tsFitARMA, tsFitSarima, tsAutoArima or
 %                               tsAutoSarima.
 %
+%   OPTIONS
+%     FileID        (1,1) double   -   File identifier from fopen the summary
+%                                      also goes to; -1 (default) none
+%                                      (ci-admin R8, logbook).
+%     ShowOnScreen  (1,1) logical  -   Print the summary on screen (default
+%                                      true).
+%
 %   OUTPUTS
 %     (none)
-%     Prints to the command window.
+%     Prints to the command window (and to FileID).
 %
 %   ACCURACY
 %     Not applicable, because it prints the model's numbers, rounded to the
@@ -52,60 +60,67 @@ function tsModelDisp(model)
 %   See also timeSeriesPreparation.tsmodels.tsFitArima, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsForecast.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.0.2 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.1.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         model (1,1) struct
     end
+    arguments (Repeating)
+        varargin
+    end
+    options = timeSeriesPreparation.internal.optionsEntry("tsModelDisp", string.empty, ...
+        varargin);
+    say = @(varargin) timeSeriesPreparation.internal.logbook(sprintf(varargin{:}), ...
+        options.FileID, options.ShowOnScreen);                 % R8
 
     if isfield(model,'stdErr'), se = model.stdErr; else, se = []; end
     getSE = @(i) local_se(se, i);
     isSeasonal = isfield(model,'season') && isfield(model,'P');
 
-    fprintf('\n%s   (method: %s', model.type, model.method);
+    say('\n%s   (method: %s', model.type, model.method);
     if isfield(model,'converged') && ~model.converged
-        fprintf(', NOT converged');
+        say(', NOT converged');
     end
-    fprintf(')\n%s\n', repmat('-',1,48));
-    fprintf('  %-9s %12s %12s\n', 'param', 'estimate', 'std.err');
+    say(')\n%s\n', repmat('-',1,48));
+    say('  %-9s %12s %12s\n', 'param', 'estimate', 'std.err');
 
     idx = 1;
     if model.const
-        fprintf('  %-9s %12.6g %12s\n', 'mu', model.mu, local_fmt(getSE(idx)));
+        say('  %-9s %12.6g %12s\n', 'mu', model.mu, local_fmt(getSE(idx)));
         idx = idx + 1;
     end
     for i = 1:model.p
-        fprintf('  AR(%-5d) %12.6g %12s\n', i, model.ar(i), local_fmt(getSE(idx)));
+        say('  AR(%-5d) %12.6g %12s\n', i, model.ar(i), local_fmt(getSE(idx)));
         idx = idx + 1;
     end
     for j = 1:model.q
-        fprintf('  MA(%-5d) %12.6g %12s\n', j, model.ma(j), local_fmt(getSE(idx)));
+        say('  MA(%-5d) %12.6g %12s\n', j, model.ma(j), local_fmt(getSE(idx)));
         idx = idx + 1;
     end
     if isSeasonal
         for i = 1:model.P
-            fprintf('  SAR(%-4d) %12.6g %12s\n', i, model.sar(i), local_fmt(getSE(idx)));
+            say('  SAR(%-4d) %12.6g %12s\n', i, model.sar(i), local_fmt(getSE(idx)));
             idx = idx + 1;
         end
         for j = 1:model.Q
-            fprintf('  SMA(%-4d) %12.6g %12s\n', j, model.sma(j), local_fmt(getSE(idx)));
+            say('  SMA(%-4d) %12.6g %12s\n', j, model.sma(j), local_fmt(getSE(idx)));
             idx = idx + 1;
         end
     end
-    fprintf('  %-9s %12.6g\n', 'sigma^2', model.sigma2);
-    fprintf('%s\n', repmat('-',1,48));
-    fprintf('  logL = %.4f   n = %d   k = %d\n', model.logL, model.n, model.k);
+    say('  %-9s %12.6g\n', 'sigma^2', model.sigma2);
+    say('%s\n', repmat('-',1,48));
+    say('  logL = %.4f   n = %d   k = %d\n', model.logL, model.n, model.k);
     if isfield(model,'nObs') && model.nObs < model.n
-        fprintf('  observed = %d / %d  (%d missing)\n', ...
+        say('  observed = %d / %d  (%d missing)\n', ...
                 model.nObs, model.n, model.n - model.nObs);
     end
-    fprintf('  AIC  = %.4f   BIC = %.4f\n', model.aic, model.bic);
+    say('  AIC  = %.4f   BIC = %.4f\n', model.aic, model.bic);
 
     maxLag = min(20, max(1, floor(model.n/4)));
     nParam = model.p + model.q;
     if isSeasonal, nParam = nParam + model.P + model.Q; end
     [lbQ, lbP] = timeSeriesPreparation.tsmodels.tsLjungBox(model.resid, maxLag, nParam);
-    fprintf('  Ljung-Box(%d): Q = %.3f, p = %.4f\n\n', maxLag, lbQ, lbP);
+    say('  Ljung-Box(%d): Q = %.3f, p = %.4f\n\n', maxLag, lbQ, lbP);
 end
 
 function v = local_se(se, i)
