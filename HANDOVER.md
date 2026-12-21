@@ -1,12 +1,18 @@
 # HANDOVER — timeSeriesPreparation
 
-**Revision 0.67 · 2026-12-19 · gracefoReading's excerpts from tests/data/realdata, release 4.0.2**
+**Revision 0.68 · 2026-12-21 · records-only commits skip MATLAB (ci-actions v3.1.0), no release**
 
 This file is the single point of truth for this repository's **status,
 obligations and repository-level decisions**. It points at, and never
 restates:
 - `docs/CONCEPT.md` — the design, with the design decisions in its section 11;
 - `docs/GUIDE.md` — the order of work and every procedure.
+
+---
+
+## Records-only commits skip MATLAB (ci-actions v3.1.0) — 2026-12-21, no release
+
+CI only, no version change: the pull-request job `local` runs on ci-actions v3.1.0 with `records-only: HANDOVER.md, CHANGELOG.md` and `actions: read` (the owner, 2026-12-19: "Do 1 to 5", item 2; the runner group admits v3.1.0 since 2026-12-21). A commit that changes only these files since MATLAB last ran green on the pull request runs the static script and skips MATLAB; the job still reports. No MATLAB test reads them. Piloted in gracefoReading #11: its HANDOVER-only commit ran in 45 s, both MATLAB steps skipped.
 
 ---
 
