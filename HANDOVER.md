@@ -21,7 +21,7 @@ What is true after it: four L2 functions, `repeatability` and `crossCorrelation`
 in the engine, `predictedShare` and `splitBands` without options; `tests/TestResidualDiagnosis.m`
 (11 tests) and four documented examples; `docs/RESIDUAL_DIAGNOSIS.md`. MINOR: nothing existing changes.
 `crossCorrelation` is the raw correlation of two series, `correlate` stays the inference with
-pre-whitening. Predicted: the fast tier + 15 (11 + 4 examples). Verification: see the pull request.
+pre-whitening. Predicted: the fast tier + 15 (11 + 4 examples). Verification: matthiaspc, scratch clone at `37d81aa`, `Save=false`: fast 905 / 905, as predicted; CI: the pull request.
 
 ---
 
