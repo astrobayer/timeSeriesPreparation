@@ -45,7 +45,7 @@ Residuals of a monthly gravity field solution (26 days, positions weighted as wh
 | Correlation C with D at lag 0: cross-track, radial, along-track | 0.93, 0.56, 0.50 | shared errors, acting at one time |
 | Repeats at the same place, cross-track | 38 %, 35 % | not noise |
 | Repeats at the same place, radial | 16 %, 18 % | not noise |
-| Constant offset and shift of the terrestrial origin, predicted share, cross-track | 36 %, 32 % | a third is a shift of some 2 mm |
+| Constant offset and shift of the terrestrial origin, predicted share, cross-track | 36 %, 32 % | a third is a shift of some 3 mm, the same for both |
 
 The KBR range-rate residuals of the same solution, by band:
 
