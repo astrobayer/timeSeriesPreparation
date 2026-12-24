@@ -108,7 +108,7 @@ function kernel = crnKernel(preset, varargin)
 %   See also timeSeriesPreparation.crnApply.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         preset (1,1) string

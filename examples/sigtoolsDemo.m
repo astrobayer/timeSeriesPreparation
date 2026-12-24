@@ -21,7 +21,7 @@ function sigtoolsDemo(which)
 %   See also: setup_timeSeriesPreparation, Contents.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-09-23 12:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     demos = {
         'demo_plotPowerSpectrum',          'Five spectral-estimation scenarios (Welch / Lomb-Scargle).'

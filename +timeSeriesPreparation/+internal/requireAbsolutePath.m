@@ -46,7 +46,7 @@ function requireAbsolutePath(p, what)
 %   See also timeSeriesPreparation.internal.resolveFilePath, timeSeriesPreparation.internal.dataPool.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-11 21:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         p (1,1) string

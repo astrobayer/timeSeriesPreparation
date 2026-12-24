@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.crossCorrelation</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.crossCorrelation</h1>
+<p>Correlation of two series over their common epochs, for a list of lags.</p>
+<h2>Syntax</h2>
+<pre><code>out = timeSeriesPreparation.crossCorrelation(tA, a, tB, b, lags)
+out = timeSeriesPreparation.crossCorrelation(tA, a, tB, b, lags, Tolerance = 1e-3, MinPairs = 10)</code></pre>
+<h2>Description</h2>
+<p>For every lag L the samples a(t) and b(t + L) are paired and their Pearson correlation taken. Epochs are matched to Tolerance, nothing is interpolated, and a NaN drops its pair. A positive lag at the maximum means that b follows a by that time. Use: do two instruments, or the two satellites of a pair, share an error? Independent noise has the expectation 0. A maximum at lag 0 says the error acts at one time (reference frame, GNSS orbits and clocks), one at the time of flight between the satellites that it acts at one place (gravity field). This is the raw correlation. For the significance of a driver&#x27;s correlation with a coloured residual use correlate, which whitens both and states confidence intervals.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>tA</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>s Epochs of a, strictly increasing.</td></tr>
+<tr><td><code>a</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- First series; NaN = missing.</td></tr>
+<tr><td><code>tB</code></td><td>M,1</td><td><code>double</code></td><td>&mdash;</td><td>s Epochs of b, strictly increasing.</td></tr>
+<tr><td><code>b</code></td><td>M,1</td><td><code>double</code></td><td>&mdash;</td><td>- Second series; NaN = missing.</td></tr>
+<tr><td><code>lags</code></td><td>1,L</td><td><code>double</code></td><td>&mdash;</td><td>s The lags.</td></tr>
+</table>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>Tolerance</code></td><td>1,1</td><td><code>double</code></td><td>1e-3</td><td>Largest distance of two epochs taken as one, in s.</td></tr>
+<tr><td><code>MinPairs</code></td><td>1,1</td><td><code>double</code></td><td>10</td><td>Pairs a lag needs; below, NaN.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>out</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: lags (1,L) s; r (1,L), the correlation; n (1,L), the pairs; rMax and lagMax, the largest r and its lag (NaN when no lag has enough pairs).</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>corrcoef of the pairs. No confidence interval: coloured series have far fewer independent samples than n.</p>
+<h2>Errors</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:crossCorrelation:sizeMismatch</code></td><td>Input</td><td>a series and its epochs differ in length.</td></tr>
+<tr><td><code>timeSeriesPreparation:crossCorrelation:notIncreasing</code></td><td>Input</td><td>epochs are not strictly increasing.</td></tr>
+</table>
+<h2>Example</h2>
+<p>A series and its copy 60 s later.</p>
+<pre><code>t = (0:30:86370)&#x27;;
+x = filter(1, [1 -0.9], randn(RandStream(&quot;twister&quot;, &quot;Seed&quot;, 6), numel(t), 1));
+out = timeSeriesPreparation.crossCorrelation(t, x, t + 60, x, -120:30:120);</code></pre>
+<h2>Limitations</h2>
+<p>No interpolation: series on grids that do not coincide within Tolerance give no pairs. n overstates the evidence for coloured series.</p>
+<h2>References</h2>
+<p>docs/CONCEPT.md section 7.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.correlate</code>, <code>timeSeriesPreparation.checkAlignment</code>, <code>timeSeriesPreparation.repeatability</code></p>
+<p class="footer">timeSeriesPreparation v4.2.0 - generated from the help block of +timeSeriesPreparation/crossCorrelation.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>

@@ -160,7 +160,8 @@ These are checked mechanically: calls go downward only.
 ```
 L3  timeSeriesPreparation.run                         single point of access, instrument level
 L2  mask, qc, align, crnApply, noise, fill, observability, bootstrap, crossval, drivers, correlate,
-    regressDrivers, partialCorrelation, binnedMap, report, exportNetcdf, readNetcdf
+    regressDrivers, partialCorrelation, binnedMap, repeatability, predictedShare,
+    crossCorrelation, splitBands, report, exportNetcdf, readNetcdf
 L1  Arc, Config, crnKernel, noiseReference
 L0  +spectral  (sigtools/spectral: 10 functions)      +tsmodels (sigtools/tsmodels: 15 functions)
     gpsnsToUtc, utcToGpsns (time conversions, 2.3.0)   +internal (helpers)

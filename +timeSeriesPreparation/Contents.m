@@ -1,5 +1,5 @@
 % timeSeriesPreparation - physics-free preparation of GRACE and GRACE-FO time series
-% Version 4.1.0  2026-12-21
+% Version 4.2.0  2026-12-24
 %
 %   Design: docs/CONCEPT.md. Order of work: docs/GUIDE.md.
 %   Setup: setup_timeSeriesPreparation. Tests: runTest_timeSeriesPreparation(tier),
@@ -53,6 +53,14 @@
 %                       all others, with block-bootstrap sigmas.
 %     binnedMap       - Mean, standard deviation and count of a value in bins
 %                       of two coordinates.
+%     repeatability   - Share of a residual's variance that repeats: the
+%                       split-half test for deterministic signal.
+%     predictedShare  - Share of a residual that a linear model predicts for
+%                       data it has not seen.
+%     crossCorrelation - Correlation of two series over their common epochs,
+%                       for a list of lags.
+%     splitBands      - A regular series split into frequency bands that add
+%                       up to it, and their RMS.
 %     qc              - Residual quality control: outliers, impulses, jumps,
 %                       event table (NonGravForces.qc 0.12.0, numbers
 %                       unchanged), template bank and its matched filter

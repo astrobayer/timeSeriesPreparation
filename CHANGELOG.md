@@ -3,6 +3,14 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.2.0 — 2026-12-24
+
+- Residual diagnosis: is it noise or an unmodelled signal? `repeatability` (split-half share of the
+  variance that returns at the same place, with a null distribution), `predictedShare` (a linear
+  model's share for data it has not seen), `crossCorrelation` (raw, over common epochs, for a list
+  of lags) and `splitBands` (a series cut into bands that add up to it). The method, the formulas
+  and an example with GRACE-FO data: `docs/RESIDUAL_DIAGNOSIS.md`. Nothing else changes.
+
 ## 4.1.0 — 2026-12-21
 
 - Messaging through the common logbook (ci-admin `docs/OPTIONS_STANDARD.md` R8): every message

@@ -27,7 +27,7 @@ function f = gracefoReadingFixture(testCase, name)
 %     TestQcPort and tNgfQcScreen, which exercise it whenever they run.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-19 16:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-19 16:30 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Opus 5.5 (Anthropic)
 
     arguments
         testCase (1,1) matlab.unittest.TestCase

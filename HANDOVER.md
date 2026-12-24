@@ -10,6 +10,21 @@ restates:
 
 ---
 
+## Residual diagnosis, release 4.2.0 — 2026-12-24; scope frozen 2026-12-24
+
+The owner, 2026-12-24, on the residual tables of the monthly gravity field solution: "These are
+powerful tools. Can you provide those in the documentation and as functions being part of any useful
+repo?" They are general to residuals and hold no physics, hence this repository; the orbit's
+coordinates and the mission's data stay with the caller (routeB).
+
+What is true after it: four L2 functions, `repeatability` and `crossCorrelation` with option targets
+in the engine, `predictedShare` and `splitBands` without options; `tests/TestResidualDiagnosis.m`
+(11 tests) and four documented examples; `docs/RESIDUAL_DIAGNOSIS.md`. MINOR: nothing existing changes.
+`crossCorrelation` is the raw correlation of two series, `correlate` stays the inference with
+pre-whitening. Predicted: the fast tier + 15 (11 + 4 examples). Verification: see the pull request.
+
+---
+
 ## Messaging through the carried logbook, release 4.1.0 — 2026-12-21; scope frozen 2026-12-21
 
 The owner, 2026-12-21: "Adopt for all messaging in all repos the attached function for

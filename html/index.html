@@ -34,6 +34,7 @@ th { background: #f0f0f0; }
 <tr><td><a href="timeSeriesPreparation.correlate.html"><code>timeSeriesPreparation.correlate</code></a></td><td>Lagged correlation of pre-whitened residuals and drivers, with effective sample size and CIs.</td></tr>
 <tr><td><a href="timeSeriesPreparation.crnApply.html"><code>timeSeriesPreparation.crnApply</code></a></td><td>Apply a CRN kernel to an arc, evaluated only at the output epochs.</td></tr>
 <tr><td><a href="timeSeriesPreparation.crnKernel.html"><code>timeSeriesPreparation.crnKernel</code></a></td><td>The CRN-class digital filter of the GRACE L1B ATBD, as printed.</td></tr>
+<tr><td><a href="timeSeriesPreparation.crossCorrelation.html"><code>timeSeriesPreparation.crossCorrelation</code></a></td><td>Correlation of two series over their common epochs, for a list of lags.</td></tr>
 <tr><td><a href="timeSeriesPreparation.crossval.html"><code>timeSeriesPreparation.crossval</code></a></td><td>Blocked cross-validation with a buffer, for serially correlated rows.</td></tr>
 <tr><td><a href="timeSeriesPreparation.drivers.html"><code>timeSeriesPreparation.drivers</code></a></td><td>Supplied driver series on the epochs of an arc, names and units checked.</td></tr>
 <tr><td><a href="timeSeriesPreparation.exportNetcdf.html"><code>timeSeriesPreparation.exportNetcdf</code></a></td><td>One arc, its residual and QC events as a CF-1.12/ACDD-1.3 NetCDF-4 file with PROV-O provenance.</td></tr>
@@ -75,6 +76,7 @@ th { background: #f0f0f0; }
 <tr><td><a href="timeSeriesPreparation.observability.html"><code>timeSeriesPreparation.observability</code></a></td><td>Identifiability metrics of a design before the fit, and the minimum-data gate.</td></tr>
 <tr><td><a href="timeSeriesPreparation.optionSet.html"><code>timeSeriesPreparation.optionSet</code></a></td><td>Complete, check and stamp the options of a function.</td></tr>
 <tr><td><a href="timeSeriesPreparation.partialCorrelation.html"><code>timeSeriesPreparation.partialCorrelation</code></a></td><td>Partial correlation of each pair of columns given all others, with block-bootstrap sigmas.</td></tr>
+<tr><td><a href="timeSeriesPreparation.predictedShare.html"><code>timeSeriesPreparation.predictedShare</code></a></td><td>Share of a residual that a linear model predicts for data it has not seen.</td></tr>
 <tr><td><a href="timeSeriesPreparation.qc.detectImpulses.html"><code>timeSeriesPreparation.qc.detectImpulses</code></a></td><td>Matched-filter detection of pulses of a known shape in whitened residuals; thruster priors are assigned first.</td></tr>
 <tr><td><a href="timeSeriesPreparation.qc.detectJumps.html"><code>timeSeriesPreparation.qc.detectJumps</code></a></td><td>Change points in level or slope of whitened residuals by PELT with a BIC penalty; priors are assigned.</td></tr>
 <tr><td><a href="timeSeriesPreparation.qc.detectTemplates.html"><code>timeSeriesPreparation.qc.detectTemplates</code></a></td><td>Events of the template bank in a 3-axis residual, one mask per class.</td></tr>
@@ -85,6 +87,7 @@ th { background: #f0f0f0; }
 <tr><td><a href="timeSeriesPreparation.qc.templateBank.html"><code>timeSeriesPreparation.qc.templateBank</code></a></td><td>Empirical spike templates of the ACT1B residual, per class and satellite.</td></tr>
 <tr><td><a href="timeSeriesPreparation.readNetcdf.html"><code>timeSeriesPreparation.readNetcdf</code></a></td><td>A file of exportNetcdf back as a struct: time, observations, weights, layers, residual, events, attributes.</td></tr>
 <tr><td><a href="timeSeriesPreparation.regressDrivers.html"><code>timeSeriesPreparation.regressDrivers</code></a></td><td>Regression of per-revolution parameters on drivers, with a VIF gate and block-bootstrap sigmas.</td></tr>
+<tr><td><a href="timeSeriesPreparation.repeatability.html"><code>timeSeriesPreparation.repeatability</code></a></td><td>Share of a residual&#x27;s variance that repeats: the split-half test for deterministic signal.</td></tr>
 <tr><td><a href="timeSeriesPreparation.report.html"><code>timeSeriesPreparation.report</code></a></td><td>Figures and a self-contained HTML page of a run result; for a campaign, one page per day and an index.</td></tr>
 <tr><td><a href="timeSeriesPreparation.run.html"><code>timeSeriesPreparation.run</code></a></td><td>The instrument stages on one arc or a campaign, each run when its input is given.</td></tr>
 <tr><td><a href="timeSeriesPreparation.spectral.allanVariance.html"><code>timeSeriesPreparation.spectral.allanVariance</code></a></td><td>Overlapping Allan variance and deviation, with confidence bounds and slopes.</td></tr>
@@ -102,6 +105,7 @@ th { background: #f0f0f0; }
 <tr><td><a href="timeSeriesPreparation.spectral.synthFromArma.html"><code>timeSeriesPreparation.spectral.synthFromArma</code></a></td><td>Generate a stationary ARMA series, without warmup.</td></tr>
 <tr><td><a href="timeSeriesPreparation.spectral.synthFromPsd.html"><code>timeSeriesPreparation.spectral.synthFromPsd</code></a></td><td>Generate stationary Gaussian noise with a given one-sided PSD.</td></tr>
 <tr><td><a href="timeSeriesPreparation.spectral.synthTimeSeries.html"><code>timeSeriesPreparation.spectral.synthTimeSeries</code></a></td><td>Generate stationary noise from a PSD or an ARMA model.</td></tr>
+<tr><td><a href="timeSeriesPreparation.splitBands.html"><code>timeSeriesPreparation.splitBands</code></a></td><td>A regular series split into frequency bands that add up to it, and their RMS.</td></tr>
 <tr><td><a href="timeSeriesPreparation.tsmodels.plotResiduals.html"><code>timeSeriesPreparation.tsmodels.plotResiduals</code></a></td><td>Draw the four-panel residual check from tsCheckResiduals.</td></tr>
 <tr><td><a href="timeSeriesPreparation.tsmodels.tsAcf.html"><code>timeSeriesPreparation.tsmodels.tsAcf</code></a></td><td>Sample autocorrelation function (gap-aware).</td></tr>
 <tr><td><a href="timeSeriesPreparation.tsmodels.tsAutoArima.html"><code>timeSeriesPreparation.tsmodels.tsAutoArima</code></a></td><td>Grid search over ARIMA(p,d,q) orders minimising AIC or BIC.</td></tr>
@@ -122,6 +126,6 @@ th { background: #f0f0f0; }
 </table>
 <h2>Reference</h2>
 <p><a href="errorIdentifiers.html">Error identifiers</a></p>
-<p class="footer">timeSeriesPreparation v4.1.0 - generated by ci-actions/matlab-docs. Do not edit.</p>
+<p class="footer">timeSeriesPreparation v4.2.0 - generated by ci-actions/matlab-docs. Do not edit.</p>
 </body>
 </html>

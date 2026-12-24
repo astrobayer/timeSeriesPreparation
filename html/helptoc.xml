@@ -10,6 +10,7 @@
         <tocitem target="timeSeriesPreparation.correlate.html">timeSeriesPreparation.correlate</tocitem>
         <tocitem target="timeSeriesPreparation.crnApply.html">timeSeriesPreparation.crnApply</tocitem>
         <tocitem target="timeSeriesPreparation.crnKernel.html">timeSeriesPreparation.crnKernel</tocitem>
+        <tocitem target="timeSeriesPreparation.crossCorrelation.html">timeSeriesPreparation.crossCorrelation</tocitem>
         <tocitem target="timeSeriesPreparation.crossval.html">timeSeriesPreparation.crossval</tocitem>
         <tocitem target="timeSeriesPreparation.drivers.html">timeSeriesPreparation.drivers</tocitem>
         <tocitem target="timeSeriesPreparation.exportNetcdf.html">timeSeriesPreparation.exportNetcdf</tocitem>
@@ -51,6 +52,7 @@
         <tocitem target="timeSeriesPreparation.observability.html">timeSeriesPreparation.observability</tocitem>
         <tocitem target="timeSeriesPreparation.optionSet.html">timeSeriesPreparation.optionSet</tocitem>
         <tocitem target="timeSeriesPreparation.partialCorrelation.html">timeSeriesPreparation.partialCorrelation</tocitem>
+        <tocitem target="timeSeriesPreparation.predictedShare.html">timeSeriesPreparation.predictedShare</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectImpulses.html">timeSeriesPreparation.qc.detectImpulses</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectJumps.html">timeSeriesPreparation.qc.detectJumps</tocitem>
         <tocitem target="timeSeriesPreparation.qc.detectTemplates.html">timeSeriesPreparation.qc.detectTemplates</tocitem>
@@ -61,6 +63,7 @@
         <tocitem target="timeSeriesPreparation.qc.templateBank.html">timeSeriesPreparation.qc.templateBank</tocitem>
         <tocitem target="timeSeriesPreparation.readNetcdf.html">timeSeriesPreparation.readNetcdf</tocitem>
         <tocitem target="timeSeriesPreparation.regressDrivers.html">timeSeriesPreparation.regressDrivers</tocitem>
+        <tocitem target="timeSeriesPreparation.repeatability.html">timeSeriesPreparation.repeatability</tocitem>
         <tocitem target="timeSeriesPreparation.report.html">timeSeriesPreparation.report</tocitem>
         <tocitem target="timeSeriesPreparation.run.html">timeSeriesPreparation.run</tocitem>
         <tocitem target="timeSeriesPreparation.spectral.allanVariance.html">timeSeriesPreparation.spectral.allanVariance</tocitem>
@@ -78,6 +81,7 @@
         <tocitem target="timeSeriesPreparation.spectral.synthFromArma.html">timeSeriesPreparation.spectral.synthFromArma</tocitem>
         <tocitem target="timeSeriesPreparation.spectral.synthFromPsd.html">timeSeriesPreparation.spectral.synthFromPsd</tocitem>
         <tocitem target="timeSeriesPreparation.spectral.synthTimeSeries.html">timeSeriesPreparation.spectral.synthTimeSeries</tocitem>
+        <tocitem target="timeSeriesPreparation.splitBands.html">timeSeriesPreparation.splitBands</tocitem>
         <tocitem target="timeSeriesPreparation.tsmodels.plotResiduals.html">timeSeriesPreparation.tsmodels.plotResiduals</tocitem>
         <tocitem target="timeSeriesPreparation.tsmodels.tsAcf.html">timeSeriesPreparation.tsmodels.tsAcf</tocitem>
         <tocitem target="timeSeriesPreparation.tsmodels.tsAutoArima.html">timeSeriesPreparation.tsmodels.tsAutoArima</tocitem>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.splitBands</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.splitBands</h1>
+<p>A regular series split into frequency bands that add up to it, and their RMS.</p>
+<h2>Syntax</h2>
+<pre><code>[series, bandRms, bands] = timeSeriesPreparation.splitBands(value, step, edges)</code></pre>
+<h2>Description</h2>
+<p>The discrete Fourier transform of the series, its mean removed, is cut at the edges and each part transformed back: value - mean(value) = sum_b series(:, b), with band b holding the frequencies edges(b) &lt;= f &lt; edges(b + 1); the last band includes its upper edge. The bands are orthogonal, so the squares of bandRms add up to the variance (normalised by N) when the edges cover 0 to the Nyquist frequency. The parts are series again and can be given to repeatability or crossCorrelation: which band holds the noise, and which one a signal.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>value</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- The series on a regular grid, without NaN (fill gaps first, e.g. with 0 for a few).</td></tr>
+<tr><td><code>step</code></td><td>1,1</td><td><code>double</code></td><td>&mdash;</td><td>s The time step.</td></tr>
+<tr><td><code>edges</code></td><td>1,B+1</td><td><code>double</code></td><td>&mdash;</td><td>Hz Band edges, increasing, from &gt;= 0; an edge beyond the Nyquist frequency is allowed.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>series</code></td><td>N,B</td><td><code>double</code></td><td>&mdash;</td><td>- The band-limited series, unit of value.</td></tr>
+<tr><td><code>bandRms</code></td><td>1,B</td><td><code>double</code></td><td>&mdash;</td><td>- Their RMS, unit of value.</td></tr>
+<tr><td><code>bands</code></td><td>B,2</td><td><code>double</code></td><td>&mdash;</td><td>Hz The bands&#x27; edges.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>The FFT&#x27;s rounding: the sum of the bands returns the series to some eps log2(N). The cut is sharp in frequency, so a jump or a gap filled with zeros rings in every band; a line between two DFT frequencies leaks over an edge near it like 1/distance (no taper).</p>
+<h2>Errors</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:splitBands:notFinite</code></td><td>Input</td><td>value holds NaN or Inf.</td></tr>
+<tr><td><code>timeSeriesPreparation:splitBands:badEdges</code></td><td>Input</td><td>fewer than two edges, negative, not finite or not strictly increasing.</td></tr>
+</table>
+<h2>Example</h2>
+<p>KBR range-rate residuals, 5 s: below 1.5 mHz, to 17 mHz, above.</p>
+<pre><code>v = 1e-7 * randn(RandStream(&quot;twister&quot;, &quot;Seed&quot;, 2), 17280, 1);
+[s, r] = timeSeriesPreparation.splitBands(v, 5, [0 1.5 17 100] * 1e-3);</code></pre>
+<h2>Limitations</h2>
+<p>One gapless series; no taper, so it is no spectral estimate: for a density use spectral.powerSpectrum.</p>
+<h2>References</h2>
+<p>docs/CONCEPT.md section 7.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.repeatability</code>, <code>timeSeriesPreparation.crossCorrelation</code>, <code>timeSeriesPreparation.fill</code></p>
+<p class="footer">timeSeriesPreparation v4.2.0 - generated from the help block of +timeSeriesPreparation/splitBands.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>
