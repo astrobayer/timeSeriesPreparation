@@ -129,7 +129,7 @@ classdef TestResidualDiagnosis < matlab.unittest.TestCase
             [t, x] = colouredSeries(200, 7);
             y = x;
             y(1:50) = NaN;
-            out = timeSeriesPreparation.crossCorrelation(t, x, t, y, [0 5900 1e9]);
+            out = timeSeriesPreparation.crossCorrelation(t, x, t, y, [0 5910 1e9]);
             testCase.verifyEqual(out.n, [150 3 0]);
             testCase.verifyTrue(all(isnan(out.r(2:3))));
             none = timeSeriesPreparation.crossCorrelation(t, x, t, y, 1e9);
