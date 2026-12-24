@@ -9,7 +9,8 @@ rangingPreparation (LRI/KBR):
 - quality control, alignment and gap handling;
 - noise models (including sigtools v1.3.1);
 - bootstrap and cross-validation;
-- correlation analysis.
+- correlation analysis;
+- residual diagnosis: noise or unmodelled signal ([`docs/RESIDUAL_DIAGNOSIS.md`](docs/RESIDUAL_DIAGNOSIS.md)).
 
 **Status: release 3.0.2** (the two archived inputs and the two suites that read one of them are removed; 3.0.1: the common repository layout; 3.0.0: one setup and one
 test entry point, as in every astrobayer toolbox; absolute paths, nothing looked up).

@@ -68,7 +68,7 @@ function [rho, lags, conf, nPairs] = tsAcf(x, maxLag)
 %   See also timeSeriesPreparation.tsmodels.tsPacf, timeSeriesPreparation.tsmodels.tsLjungBox, timeSeriesPreparation.tsmodels.tsFitArima.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         x {mustBeNumeric, mustBeReal}

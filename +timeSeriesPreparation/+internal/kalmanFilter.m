@@ -52,7 +52,7 @@ function [a, P] = kalmanFilter(T, RR, y, obs)
 %   See also timeSeriesPreparation.tsmodels.tsForecast, timeSeriesPreparation.internal.dlyap.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     P = timeSeriesPreparation.internal.dlyap(T, RR, 1e-14, 60);   % in units of s2
     a = zeros(size(T, 1), 1);

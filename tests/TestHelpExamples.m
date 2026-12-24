@@ -10,7 +10,7 @@ classdef TestHelpExamples < matlab.unittest.TestCase
 %     generator's configuration.
 %
 %   COVERAGE
-%     'contract' - every documented EXAMPLE of timeSeriesPreparation v4.1.0 runs.
+%     'contract' - every documented EXAMPLE of timeSeriesPreparation v4.2.0 runs.
 
     methods (Test, TestTags = {'contract'})
         function timeSeriesPreparation_internal_blockLength_example1(testCase)
@@ -403,6 +403,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.crnKernel did not run cleanly.");
         end
 
+        function timeSeriesPreparation_crossCorrelation_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.crossCorrelation: A series and its copy 60 s later.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_crossCorrelation_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.crossCorrelation did not run cleanly.");
+        end
+
         function timeSeriesPreparation_crossval_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.crossval: Loss of the training mean as a predictor of the test rows.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_crossval_1(), ...
@@ -469,6 +475,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.partialCorrelation did not run cleanly.");
         end
 
+        function timeSeriesPreparation_predictedShare_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.predictedShare: A bias of 1 in noise of 2: about a fifth of the power.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_predictedShare_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.predictedShare did not run cleanly.");
+        end
+
         function timeSeriesPreparation_readNetcdf_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.readNetcdf: Export a five-sample arc and read its time and observations back.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_readNetcdf_1(), ...
@@ -481,6 +493,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
                 "EXAMPLE 1 of timeSeriesPreparation.regressDrivers did not run cleanly.");
         end
 
+        function timeSeriesPreparation_repeatability_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.repeatability: A 1/rev signal of 1 mm in 5 mm of noise, 20 days.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_repeatability_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.repeatability did not run cleanly.");
+        end
+
         function timeSeriesPreparation_report_example1(testCase)
             % EXAMPLE 1 of timeSeriesPreparation.report: Report a ten-minute three-axis run without showing the figures.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_report_1(), ...
@@ -491,6 +509,12 @@ classdef TestHelpExamples < matlab.unittest.TestCase
             % EXAMPLE 1 of timeSeriesPreparation.run: A 1 Hz ACT1B-like arc against its signal: mask, align, QC, gaps.
             testCase.verifyWarningFree(@() example_timeSeriesPreparation_run_1(), ...
                 "EXAMPLE 1 of timeSeriesPreparation.run did not run cleanly.");
+        end
+
+        function timeSeriesPreparation_splitBands_example1(testCase)
+            % EXAMPLE 1 of timeSeriesPreparation.splitBands: KBR range-rate residuals, 5 s: below 1.5 mHz, to 17 mHz, above.
+            testCase.verifyWarningFree(@() example_timeSeriesPreparation_splitBands_1(), ...
+                "EXAMPLE 1 of timeSeriesPreparation.splitBands did not run cleanly.");
         end
 
         function timeSeriesPreparation_utcToGpsns_example1(testCase)
@@ -925,6 +949,13 @@ function example_timeSeriesPreparation_crnKernel_1()  %#ok<DEFNU>
     fprintf("Nf = %d, DC gain - 1 = %.3g\n", k.Nf, k.dcGain - 1);
 end
 
+function example_timeSeriesPreparation_crossCorrelation_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.crossCorrelation, verbatim from its help block.
+    t = (0:30:86370)';
+    x = filter(1, [1 -0.9], randn(RandStream("twister", "Seed", 6), numel(t), 1));
+    out = timeSeriesPreparation.crossCorrelation(t, x, t + 60, x, -120:30:120);
+end
+
 function example_timeSeriesPreparation_crossval_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.crossval, verbatim from its help block.
     x = filter(1, [1 -0.5], randn(RandStream("twister", "Seed", 4), 1000, 1));
@@ -1015,6 +1046,14 @@ function example_timeSeriesPreparation_partialCorrelation_1()  %#ok<DEFNU>
     res = timeSeriesPreparation.partialCorrelation([residual beta eclipse], Names = ["residual" "betaPrime" "eclipse"], NBoot = 200);
 end
 
+function example_timeSeriesPreparation_predictedShare_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.predictedShare, verbatim from its help block.
+    rs = RandStream("twister", "Seed", 8);
+    day = repelem((1:10)', 500);
+    y = 1 + 2 * randn(rs, 5000, 1);
+    share = timeSeriesPreparation.predictedShare(y, ones(5000, 1), day);
+end
+
 function example_timeSeriesPreparation_readNetcdf_1()  %#ok<DEFNU>
 % EXAMPLE 1 of timeSeriesPreparation.readNetcdf, verbatim from its help block.
     t = int64(7306 * 86400 - 43200 + 18) * int64(1e9) + int64(0:4)' * int64(1e9);
@@ -1031,6 +1070,15 @@ function example_timeSeriesPreparation_regressDrivers_1()  %#ok<DEFNU>
     Z = [randn(rs, 300, 1), rand(rs, 300, 1)];
     P = 2 + Z * [0.3; -0.5] + 0.1 * randn(rs, 300, 1);
     res = timeSeriesPreparation.regressDrivers(P, Z, DriverNames = ["betaPrime" "eclipse"], NBoot = 200);
+end
+
+function example_timeSeriesPreparation_repeatability_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.repeatability, verbatim from its help block.
+    rs = RandStream("twister", "Seed", 3);
+    day = repelem((1:20)', 2880);
+    u = mod((0:numel(day) - 1)' * 1.9, 360);
+    v = 1e-3 * sind(u) + 5e-3 * randn(rs, numel(u), 1);
+    out = timeSeriesPreparation.repeatability(v, u, {0:10:360}, day);
 end
 
 function example_timeSeriesPreparation_report_1()  %#ok<DEFNU>
@@ -1055,6 +1103,12 @@ function example_timeSeriesPreparation_run_1()  %#ok<DEFNU>
     ref = timeSeriesPreparation.Arc(t, s, aux);
     res = timeSeriesPreparation.run(arc, Reference = ref);
     res.diagnostics.stages
+end
+
+function example_timeSeriesPreparation_splitBands_1()  %#ok<DEFNU>
+% EXAMPLE 1 of timeSeriesPreparation.splitBands, verbatim from its help block.
+    v = 1e-7 * randn(RandStream("twister", "Seed", 2), 17280, 1);
+    [s, r] = timeSeriesPreparation.splitBands(v, 5, [0 1.5 17 100] * 1e-3);
 end
 
 function example_timeSeriesPreparation_utcToGpsns_1()  %#ok<DEFNU>

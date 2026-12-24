@@ -6,7 +6,8 @@ classdef TestLayering < matlab.unittest.TestCase
 %       L3  run
 %       L2  mask qc align crnApply noise fill observability bootstrap
 %           crossval drivers correlate regressDrivers partialCorrelation
-%           binnedMap report exportNetcdf readNetcdf, and checkAlignment
+%           binnedMap report exportNetcdf readNetcdf
+%           repeatability predictedShare crossCorrelation splitBands, and checkAlignment
 %           (stage 3 of CONCEPT 6.1 with align)
 %       L1  Arc Config crnKernel noiseReference
 %       L0  +spectral +tsmodels (sigtools), +internal helpers, and the
@@ -31,7 +32,7 @@ classdef TestLayering < matlab.unittest.TestCase
 %                   the healthy tree is silent.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'contract'})
         function repositoryPackageIsLayered(testCase)
@@ -104,10 +105,11 @@ function layers = layerMap()
          "mask" "qc" "align" "checkAlignment" "crnApply" "fill" "observability" ...
          "bootstrap" "crossval" "drivers" "correlate" "regressDrivers" ...
          "partialCorrelation" "binnedMap" "report" "noise" "exportNetcdf" "readNetcdf", ...
+         "repeatability" "predictedShare" "crossCorrelation" "splitBands", ...
          "Arc" "Config" "crnKernel" "noiseReference", ...
          "spectral" "tsmodels" "internal" "gpsnsToUtc" "utcToGpsns", ...
          "optionSet" "private"], ...
-        [3, 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2, 1 1 1 1, 0 0 0 0 0, 0 0]);
+        [3, 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2, 2 2 2 2, 1 1 1 1, 0 0 0 0 0, 0 0]);
     % 4.0.0: the options front and its private engine and schemas are foundations
     % (ci-admin's options standard); every layer enters through internal.optionsEntry
 end

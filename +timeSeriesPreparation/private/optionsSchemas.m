@@ -43,7 +43,7 @@ function registry = optionsSchemas()
 %   Generated 2026-12-18 22:52 UTC by Claude Opus 5.5 (Anthropic); convertToEngine.py.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.2.0 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
 registry = struct();
     registry.Arc_derive = @iTarget_Arc_derive;
     registry.detectImpulses = @iTarget_detectImpulses;
@@ -80,6 +80,7 @@ registry = struct();
     registry.correlate = @iTarget_correlate;
     registry.crnApply = @iTarget_crnApply;
     registry.crnKernel = @iTarget_crnKernel;
+    registry.crossCorrelation = @iTarget_crossCorrelation;
     registry.crossval = @iTarget_crossval;
     registry.drivers = @iTarget_drivers;
     registry.exportNetcdf = @iTarget_exportNetcdf;
@@ -90,6 +91,7 @@ registry = struct();
     registry.observability = @iTarget_observability;
     registry.partialCorrelation = @iTarget_partialCorrelation;
     registry.regressDrivers = @iTarget_regressDrivers;
+    registry.repeatability = @iTarget_repeatability;
     registry.report = @iTarget_report;
     registry.run = @iTarget_run;
     registry.tsModelDisp = @iTarget_tsModelDisp;
@@ -1051,6 +1053,22 @@ S.rules = cell(0, 3);
 end
 
 % ------------------------------------------------------------------------------------
+function S = iTarget_crossCorrelation()
+% The options of timeSeriesPreparation.crossCorrelation.
+S.name = "crossCorrelation";
+S.version = 1;
+S.fields = {
+    "Tolerance", 1e-3, "double", [1 1], ...
+        "Largest distance of two epochs taken as one, in s", ...
+        {"Min", 0}
+    "MinPairs", 10, "double", [1 1], ...
+        "Pairs a lag needs", ...
+        {"Integer", true, "Min", 3}
+    };
+S.rules = cell(0, 3);
+end
+
+% ------------------------------------------------------------------------------------
 function S = iTarget_crossval()
 % The options of timeSeriesPreparation.crossval,
 % generated from its arguments block by convertToEngine.py.
@@ -1291,6 +1309,25 @@ S.fields = {
     "Names", strings(1, 0), "string", [1 NaN], ...
         "see the help of timeSeriesPreparation.regressDrivers", ...
         {}
+    };
+S.rules = cell(0, 3);
+end
+
+% ------------------------------------------------------------------------------------
+function S = iTarget_repeatability()
+% The options of timeSeriesPreparation.repeatability.
+S.name = "repeatability";
+S.version = 1;
+S.fields = {
+    "MinCount", 5, "double", [1 1], ...
+        "Samples a bin needs in each half", ...
+        {"Integer", true, "Min", 1}
+    "NNull", 200, "double", [1 1], ...
+        "Random sign flips of the null distribution, 0 for none", ...
+        {"Integer", true, "Min", 0}
+    "Seed", 0, "double", [1 1], ...
+        "Seed of the flips", ...
+        {"Integer", true, "Min", 0}
     };
 S.rules = cell(0, 3);
 end

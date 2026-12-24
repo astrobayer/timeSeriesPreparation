@@ -25,7 +25,7 @@ classdef TestSigtoolsLegacyList < matlab.unittest.TestCase
 %                  are the names of TestSigtoolsLegacy's Case parameter.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.1.0 | 2026-12-14 20:10 (CET, UTC+01:00) | Matthias Weigelt with the help of Anthropic Claude Fable 5.2
+%   timeSeriesPreparation v4.2.0 | 2026-12-14 20:10 (CET, UTC+01:00) | Matthias Weigelt with the help of Anthropic Claude Fable 5.2
 
     methods (Test, TestTags = {'contract'})
         function runnerNamesTheCasesOfTheList(testCase)

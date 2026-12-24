@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>timeSeriesPreparation.repeatability</title>
+<style>
+body { font-family: Helvetica, Arial, sans-serif; margin: 2em auto;
+       max-width: 52em; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 1.6em; border-bottom: 1px solid #ccc; padding-bottom: .3em; }
+h2 { font-size: 1.1em; margin-top: 1.8em; text-transform: uppercase;
+     letter-spacing: .06em; color: #444; }
+pre { background: #f5f5f5; padding: .7em 1em; overflow-x: auto; }
+code { font-family: Consolas, Menlo, monospace; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: .35em .6em; vertical-align: top;
+         text-align: left; font-size: .95em; }
+th { background: #f0f0f0; }
+.footer { margin-top: 3em; border-top: 1px solid #ccc; padding-top: .6em;
+          color: #666; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>timeSeriesPreparation.repeatability</h1>
+<p>Share of a residual&#x27;s variance that repeats: the split-half test for deterministic signal.</p>
+<h2>Syntax</h2>
+<pre><code>out = timeSeriesPreparation.repeatability(value, coordinates, edges, group)
+out = timeSeriesPreparation.repeatability(value, coordinates, edges, group, MinCount = 5, NNull = 200, Seed = 0)</code></pre>
+<h2>Description</h2>
+<p>Noise has no reason to return at the same place; a deterministic signal does. The samples are binned over coordinates in which a suspected signal would be fixed (argument of latitude; latitude, longitude and ascending/descending; beta&#x27; ...), once from the odd and once from the even groups (days, revolutions), and the two maps are compared: share       = sum_b n_b m1_b m2_b / sum_b n_b / mean(value^2) correlation = the Pearson correlation of m1 and m2 over the bins over the bins with MinCount samples in both halves, m1_b and m2_b the bin means of the halves, n_b the samples of both. The errors of the two halves are independent if the groups are, so noise of any colour within a group has the expectation share = 0, and a signal fixed in the coordinates enters with its bin-averaged variance. share can be slightly negative for noise. The null distribution: the sign of every group is flipped at random, which destroys what repeats from group to group and keeps the correlation within a group. pValue is the fraction of NNull such flips (and the data themselves) that reach the share found.</p>
+<h2>Inputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>value</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- The residual; NaN = missing.</td></tr>
+<tr><td><code>coordinates</code></td><td>N,K</td><td><code>double</code></td><td>&mdash;</td><td>- One coordinate per column; a NaN leaves the sample out.</td></tr>
+<tr><td><code>edges</code></td><td>1,K</td><td><code>cell</code></td><td>&mdash;</td><td>- Bin edges per coordinate, strictly increasing vectors (discretize&#x27;s rule; samples outside are left out).</td></tr>
+<tr><td><code>group</code></td><td>N,1</td><td><code>double</code></td><td>&mdash;</td><td>- Number of the group (e.g. the day); the groups in ascending order are dealt to the two halves in turn.</td></tr>
+</table>
+<h2>Options</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>MinCount</code></td><td>1,1</td><td><code>double</code></td><td>5</td><td>Samples a bin needs in each half.</td></tr>
+<tr><td><code>NNull</code></td><td>1,1</td><td><code>double</code></td><td>200</td><td>Random flips of the null distribution; 0 = none, pValue NaN.</td></tr>
+<tr><td><code>Seed</code></td><td>1,1</td><td><code>double</code></td><td>0</td><td>Seed of the flips.</td></tr>
+</table>
+<h2>Outputs</h2>
+<table>
+<tr><th>name</th><th>size</th><th>type</th><th>default</th><th>description</th></tr>
+<tr><td><code>out</code></td><td>1,1</td><td><code>struct</code></td><td>&mdash;</td><td>- Fields: share, correlation, pValue, nullSd (standard deviation of the null shares), rms (of value), repeatingRms (sqrt(max(share, 0)) rms, unit of value); mean, count (the map of all groups, one dimension per coordinate, mean NaN where empty); nBins, the bins compared; nGroups.</td></tr>
+</table>
+<h2>Accuracy</h2>
+<p>Exact accumulation per bin (accumarray). share is unbiased for a signal constant within a bin; what varies inside a bin is averaged and counted as noise, so share is a lower bound of the repeating part. Serial correlation across the border of two groups leaks into share: take groups much longer than the correlation time.</p>
+<h2>Errors</h2>
+<table>
+<tr><th>identifier</th><th>cause</th><th>condition</th></tr>
+<tr><td><code>timeSeriesPreparation:repeatability:sizeMismatch</code></td><td>Input</td><td>value, coordinates and group differ in rows, or edges in columns.</td></tr>
+<tr><td><code>timeSeriesPreparation:repeatability:badEdges</code></td><td>Input</td><td>an edge vector has fewer than two entries, is not finite or not increasing.</td></tr>
+<tr><td><code>timeSeriesPreparation:repeatability:tooFewGroups</code></td><td>Input</td><td>fewer than four groups hold samples.</td></tr>
+<tr><td><code>timeSeriesPreparation:repeatability:noBins</code></td><td>Input</td><td>fewer than three bins have MinCount samples in both halves.</td></tr>
+</table>
+<h2>Example</h2>
+<p>A 1/rev signal of 1 mm in 5 mm of noise, 20 days.</p>
+<pre><code>rs = RandStream(&quot;twister&quot;, &quot;Seed&quot;, 3);
+day = repelem((1:20)&#x27;, 2880);
+u = mod((0:numel(day) - 1)&#x27; * 1.9, 360);
+v = 1e-3 * sind(u) + 5e-3 * randn(rs, numel(u), 1);
+out = timeSeriesPreparation.repeatability(v, u, {0:10:360}, day);</code></pre>
+<h2>Limitations</h2>
+<p>It shows that a signal repeats, not what it is, and it is blind to a deterministic signal that is not fixed in the coordinates given.</p>
+<h2>References</h2>
+<p>docs/CONCEPT.md section 7.</p>
+<h2>See also</h2>
+<p><code>timeSeriesPreparation.binnedMap</code>, <code>timeSeriesPreparation.predictedShare</code>, <code>timeSeriesPreparation.splitBands</code></p>
+<p class="footer">timeSeriesPreparation v4.2.0 - generated from the help block of +timeSeriesPreparation/repeatability.m by ci-actions/matlab-docs. Do not edit.</p>
+</body>
+</html>
