@@ -62,7 +62,7 @@ function [share, info] = predictedShare(y, X, group)
 %   See also timeSeriesPreparation.repeatability, timeSeriesPreparation.crossval, timeSeriesPreparation.regressDrivers.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.2.0 | 2026-12-24 12:45 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude (Anthropic) Opus 5.6
+%   timeSeriesPreparation v4.3.0 | 2026-12-24 12:45 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude (Anthropic) Opus 5.6
 
     arguments
         y (:,1) double

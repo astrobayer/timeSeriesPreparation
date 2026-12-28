@@ -16,6 +16,9 @@ classdef TestNoiseReference < matlab.unittest.TestCase
 %     rounding. The slopes are checked far from the corners: f^-2 for LRI
 %     and KBR, f^-1 for LRI-laser, f^-1/2 for ACC.
 %
+%     The models of 4.3.0 likewise: each at a corner or where its terms
+%     are round numbers; "clock" against the RMS its source states.
+%
 %   COVERAGE
 %     reference      - every model at its corner frequencies and at its
 %                      white level.
@@ -29,7 +32,7 @@ classdef TestNoiseReference < matlab.unittest.TestCase
 %     speed          - exempt: closed-form evaluation.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.2.0 | 2026-09-23 22:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.3.0 | 2026-09-23 22:30 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     methods (Test, TestTags = {'reference'})
         function lriRequirementAtCorners(testCase)
@@ -53,6 +56,36 @@ classdef TestNoiseReference < matlab.unittest.TestCase
             testCase.verifyEqual(nr(0.005, "x"), sqrt(2) * 1e-10, "RelTol", 1e-15);
             testCase.verifyEqual(nr(0.005, "z"), sqrt(2) * 1e-10, "RelTol", 1e-15);
             testCase.verifyEqual(nr(0.1, "y"), sqrt(2) * 1e-9, "RelTol", 1e-15);
+        end
+    end
+
+    methods (Test, TestTags = {'reference'})
+        function futureAndInOrbitModelsAtCorners(testCase)
+            % written from the pages, like the others: the corners and white levels of 4.3.0
+            nr = @timeSeriesPreparation.noiseReference;
+            tol = {"RelTol", 1e-15};
+            % MAGIC CCN1 Eqs. 3, 4 and 23-36: L 1e-15 = 2.2e-10 m at 220 km
+            testCase.verifyEqual(nr("LRI-inorbit", 1e-2, Separation_m = 220e3), hypot(2.2e-9, 1e-8), tol{:});
+            testCase.verifyEqual(nr("NGGM", 1e-2, Separation_m = 220e3), 4.4e-8 * sqrt(2 * 1.01), tol{:});
+            testCase.verifyEqual(nr("NGGM-goal", 1e-3), 20e-9 * sqrt(101 * 2), tol{:});
+            % Eq. 2 at 1 mHz and 0.1 Hz
+            testCase.verifyEqual(nr("NGGM-ACC", 1e-3), 1e-11 * sqrt(1 / 1.0001 + 1 + 1e-8), tol{:});
+            testCase.verifyEqual(nr("NGGM-ACC", 0.1), 1e-11 * sqrt(1e-4 / (1 + 1e-8) + 2), tol{:});
+            testCase.verifyEqual(nr("ACC-2007", 1e-4), 1.3e-8, tol{:});
+            testCase.verifyEqual(nr("ACC-2014", 1e-4), 4.7e-8, tol{:});
+            testCase.verifyEqual(nr("H-STAR", 1e-4), 2.4e-12 + 1e-10 + 8e-19, tol{:});
+            testCase.verifyEqual(nr("S-GRS", 1e-4), 3e-16 + 4e-13 * sqrt(17), tol{:});
+            testCase.verifyEqual(nr("S-GRS-drag", 1e-3), 3e-14 + 5e-13 * sqrt(101), tol{:});
+            testCase.verifyEqual(nr("ACC-low", 1e-3), sqrt(2) * 1e-8, tol{:});
+            testCase.verifyEqual(nr("SCA1B", 1e-3), 1e-4, tol{:});
+            testCase.verifyEqual(nr("SCA1B", 0.099), 2e-6, tol{:});
+        end
+
+        function clockHasThePrintedRms(testCase)
+            % Mueller et al. 2022 state 11 mm / c in 0.1 mHz to 0.05 Hz: half a unit of it
+            f = logspace(-4, log10(0.05), 1e4);
+            rms = sqrt(trapz(f, timeSeriesPreparation.noiseReference("clock", f).^2));
+            testCase.verifyEqual(rms * 299792458, 11e-3, "AbsTol", 0.5e-3);
         end
     end
 
@@ -93,6 +126,12 @@ classdef TestNoiseReference < matlab.unittest.TestCase
             [~, acc] = timeSeriesPreparation.noiseReference("ACC", 1e-3, Axis = "y");
             testCase.verifyEqual([acc.axis acc.status acc.unit], ["y" "simulation model" "m/s^2/sqrt(Hz)"]);
             testCase.verifyTrue(contains(acc.source, "Eq. 9"));
+            testCase.verifyFalse(acc.perPair);
+            [~, pair] = timeSeriesPreparation.noiseReference("NGGM-ACC", 1e-3);
+            testCase.verifyTrue(pair.perPair);
+            [~, sca] = timeSeriesPreparation.noiseReference("SCA1B", [1e-6 1e-2 1e-1]);
+            testCase.verifyEqual(sca.inBand, [true true false]);
+            testCase.verifyEqual(sca.unit, "rad/sqrt(Hz)");
         end
     end
 
@@ -117,6 +156,10 @@ classdef TestNoiseReference < matlab.unittest.TestCase
                 "timeSeriesPreparation:noiseReference:axis");
             testCase.verifyError(@() timeSeriesPreparation.noiseReference("KBR", 1e-3, Axis = "x"), ...
                 "timeSeriesPreparation:noiseReference:axis");
+            testCase.verifyError(@() timeSeriesPreparation.noiseReference("NGGM", 1e-3), ...
+                "timeSeriesPreparation:noiseReference:separation");
+            testCase.verifyError(@() timeSeriesPreparation.noiseReference("KBR", 1e-3, Separation_m = 2e5), ...
+                "timeSeriesPreparation:noiseReference:separation");
             testCase.verifyError(@() timeSeriesPreparation.noiseReference("KBR", 0), ...
                 "MATLAB:validators:mustBePositive");
         end

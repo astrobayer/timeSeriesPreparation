@@ -10,6 +10,20 @@ restates:
 
 ---
 
+## Noise models of in-orbit and future instruments, release 4.3.0 — 2026-12-28; scope frozen 2026-12-28
+
+The owner, 2026-12-28, on routeB's mission simulation: "Add the missing noise models. Make a deep
+research on the models also for future missions". Spectra are this repository's (`noiseReference`);
+what depends on orbit or attitude is routeB's simulation, sensor physics NonGravForces'.
+
+What is true after it: twelve models more, each read in the document its help names; Wang et al.
+2024 Eq. 38 checked on the rendered page. Not included, for want of a formula read in a source:
+GRACE-C's instruments, a star camera per head and axis, the satellites' actual pointing. MINOR:
+the four models of before are unchanged. Predicted: `TestNoiseReference` 11 (9 + 2), the fast tier
+907 (905 + 2). Measured on matthiaspc (scratch clone, in four parts, `Save=false`): 907 / 907.
+
+---
+
 ## Residual diagnosis, release 4.2.0 — 2026-12-24; scope frozen 2026-12-24
 
 The owner, 2026-12-24, on the residual tables of the monthly gravity field solution: "These are

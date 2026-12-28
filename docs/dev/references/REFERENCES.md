@@ -55,6 +55,13 @@ id, citation, where the owner's copy lives, what it is needed for.
 | P-19 | Tapley, B. D. et al. (2015): The GRACE mission: status and performance assessment (thermal-control history) | V-10 |
 | P-20 | Jacobs, F., Hładczuk, N., van den IJssel, J., Siemes, C., Visser, P. (2026): Joint optimization of a GRACE radiation pressure model, the accelerometer scale factors, and an empirical magnetic-field-induced accelerometer bias, Adv. Space Res. 77(12):12096–12121, doi:10.1016/j.asr.2026.04.043 | N-07, N-11 |
 | P-21 | Darbeheshti, N., Wegener, H., Müller, V., Naeimi, M., Heinzel, G., Hewitson, M. (2017): Instrument data simulations for GRACE Follow-on: observation and noise models, Earth Syst. Sci. Data 9:833–848, doi:10.5194/essd-9-833-2017 (CC BY 3.0) — read 2026-09-23: Eq. 9 p. 838 (ACC), Eq. 15 p. 839 (KBR), Eq. 21 p. 841 (LRI laser), SHA-256 `6e8da511f0eb3b95c5674f4234f84d9c4c41e9a706a22c34db0ce8c37e01380d`; local copy to be placed in the DATAPOOL | X-07 `noiseReference` |
+| P-22 | NGGM/MAGIC - Science Support Study During Phase A - CCN1, Final Report, MAGIC-CCN1_FR issue 1.0, 30 Oct 2023 (ESA contract 4000134613/21/NL/FF/ab) — pages 142, 238, 251 read 2026-12-28 as rendered: Eqs. 2-4, 23-36 | `noiseReference` 4.3.0 |
+| P-23 | Heller-Kaikov, B., Pail, R., Daras, I. (2023): Geophys. J. Int. 235(1):718–735 — read 2026-12-28: Eq. 2 | `noiseReference` 4.3.0 |
+| P-24 | Murböck, M. et al. (2023): GFZ Data Services, doi:10.5880/nerograv.2023.001, V1.0, data description — read 2026-12-28: p. 3, in-orbit accelerometer noise 2007 and 2014 | `noiseReference` 4.3.0 |
+| P-25 | Zingerle, P. et al. (2024): The Benefits of Future Quantum Accelerometers for Satellite Gravimetry, Earth Space Sci. 11, e2024EA003630, doi:10.1029/2024EA003630 — read 2026-12-28 as rendered: Eqs. 1 to 3 (S-GRS, H-STAR) | `noiseReference` 4.3.0 |
+| P-26 | Dávila Álvarez, A. et al. (2022): arXiv:2107.08545 — read 2026-12-28 (HTML with LaTeX source): Eqs. 3 and 4, the acceleration part of S-GRS | `noiseReference` 4.3.0 |
+| P-27 | Zhang et al. (2025): Adv. Space Res. 76:5797–5813 — read 2026-12-28: Eq. 13, p. 5807 (low-grade accelerometer) | `noiseReference` 4.3.0 |
+| P-28 | Wang et al. (2024): Remote Sens. 16(5):862, doi:10.3390/rs16050862 — read 2026-12-28 as rendered: Eq. 38 (SCA1B angles) | `noiseReference` 4.3.0 |
 
 Full-text copies of papers are not fetched automatically. Where a paper is
 open access and a work package needs its equations, the Session adds the copy
