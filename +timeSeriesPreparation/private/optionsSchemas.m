@@ -43,7 +43,7 @@ function registry = optionsSchemas()
 %   Generated 2026-12-18 22:52 UTC by Claude Opus 5.5 (Anthropic); convertToEngine.py.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.2.0 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.3.0 | 2026-12-18 22:53 (UTC) | Matthias Weigelt with the help of Claude Code (Anthropic)
 registry = struct();
     registry.Arc_derive = @iTarget_Arc_derive;
     registry.detectImpulses = @iTarget_detectImpulses;
@@ -1222,6 +1222,9 @@ S.fields = {
     "Derivative", 0, "double", [1 1], ...
         "see the help of timeSeriesPreparation.noiseReference", ...
         {"Allowed", [0 1 2], "AllowNaN", true}
+    "Separation_m", [], "double", [1 1], ...
+        "see the help of timeSeriesPreparation.noiseReference", ...
+        {"AllowEmpty", true, "Min", 0, "MinExclusive", true}
     };
 S.rules = cell(0, 3);
 end

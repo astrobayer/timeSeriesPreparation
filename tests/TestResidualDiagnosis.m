@@ -19,7 +19,7 @@ classdef TestResidualDiagnosis < matlab.unittest.TestCase
 %     precision, vectorisation, speed - exempt: exact sums, one QR or FFT.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.2.0 | 2026-12-24 12:55 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude (Anthropic) Opus 5.6
+%   timeSeriesPreparation v4.3.0 | 2026-12-24 12:55 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude (Anthropic) Opus 5.6
 
     methods (Test, TestTags = {'reference'})
         function repeatingSignalInColouredNoise(testCase)

@@ -3,6 +3,14 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.3.0 — 2026-12-28
+
+- `noiseReference` gains twelve published models beside the four it had: ranging `LRI-inorbit`,
+  `NGGM`, `NGGM-goal`; accelerometers `NGGM-ACC` (the pair, `info.perPair`), `ACC-2007`,
+  `ACC-2014`, `H-STAR`, `S-GRS`, `S-GRS-drag`, `ACC-low`; the angles of `SCA1B`; the time tags,
+  `clock`. New option `Separation_m` for the two laser models that scale with it, new output
+  field `info.perPair`. The four existing models return what they did.
+
 ## 4.2.0 — 2026-12-24
 
 - Residual diagnosis: is it noise or an unmodelled signal? `repeatability` (split-half share of the

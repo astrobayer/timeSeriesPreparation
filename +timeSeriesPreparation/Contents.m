@@ -1,5 +1,5 @@
 % timeSeriesPreparation - physics-free preparation of GRACE and GRACE-FO time series
-% Version 4.2.0  2026-12-24
+% Version 4.3.0  2026-12-28
 %
 %   Design: docs/CONCEPT.md. Order of work: docs/GUIDE.md.
 %   Setup: setup_timeSeriesPreparation. Tests: runTest_timeSeriesPreparation(tier),
@@ -17,7 +17,7 @@
 %   Reference models and time (L1)
 %     crnKernel      - The CRN-class digital filter of the GRACE L1B ATBD, as
 %                      printed.
-%     noiseReference - Published noise ASDs of the GRACE-FO instruments
+%     noiseReference - Published noise ASDs of gravity missions' instruments
 %                      (LRI, KBR, ACC).
 %     gpsnsToUtc     - UTC datetimes of int64 GPS nanoseconds, leap seconds
 %                      counted, whole seconds exact.
