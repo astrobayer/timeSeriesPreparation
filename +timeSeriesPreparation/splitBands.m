@@ -54,7 +54,7 @@ function [series, bandRms, bands] = splitBands(value, step, edges)
 %   See also timeSeriesPreparation.repeatability, timeSeriesPreparation.crossCorrelation, timeSeriesPreparation.fill.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.3.0 | 2026-12-24 12:45 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude (Anthropic) Opus 5.6
+%   timeSeriesPreparation v4.3.1 | 2026-12-24 12:45 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude (Anthropic) Opus 5.6
 
     arguments
         value (:,1) double

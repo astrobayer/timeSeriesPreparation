@@ -31,7 +31,7 @@ classdef TestCrnApply < matlab.unittest.TestCase
 %                      arithmetic of its own to the kernel's dot product.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.3.0 | 2026-09-23 08:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.3.1 | 2026-09-23 08:00 (CEST, UTC+02:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     properties (Access = private)
         K
@@ -112,6 +112,24 @@ classdef TestCrnApply < matlab.unittest.TestCase
             oneHz = timeSeriesPreparation.crnApply(arc, testCase.K, OutputEpochs = arc.t(1:10:end));
             testCase.verifyTrue(isequaln(oneHz.obs, full.obs(1:10:end)));
             testCase.verifyEqual(oneHz.t, arc.t(1:10:end));
+        end
+
+        function outputsInBlocksAreTheOutputsAlone(testCase)
+            % The window sums run over 4096 outputs at a time, rows a constant step apart read as
+            % a range (4.3.1): more outputs than one block, irregular steps, and single outputs.
+            arc = arcOf(1e5 + randn(RandStream("twister", "Seed", 5), 11000, 1));
+            for d = [0 1]
+                full = timeSeriesPreparation.crnApply(arc, testCase.K, Derivative = d);
+                some = [1:3:900, 1000:7:11000];
+                part = timeSeriesPreparation.crnApply(arc, testCase.K, Derivative = d, ...
+                    OutputEpochs = arc.t(some));
+                testCase.verifyTrue(isequaln(part.obs, full.obs(some)), "irregular, derivative " + d);
+                for k = [4800 4801 9000]
+                    one = timeSeriesPreparation.crnApply(arc, testCase.K, Derivative = d, ...
+                        OutputEpochs = arc.t(k));
+                    testCase.verifyTrue(isequal(one.obs, full.obs(k)), "alone, derivative " + d);
+                end
+            end
         end
 
         function columnsEqualSingleColumns(testCase)

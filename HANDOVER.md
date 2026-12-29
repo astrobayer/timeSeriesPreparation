@@ -10,6 +10,19 @@ restates:
 
 ---
 
+## crnApply's speed, release 4.3.1 — 2026-12-29; scope frozen 2026-12-29
+
+The owner, 2026-12-28, on the speed of routeB: "Fix the issue in other toolboxes as well. You are
+allowed to open PRs and merged if CI is green. Ensure no loss of precision." `crnApply` took 42 of
+204 s of a calibrated day pair, on 1407 passes over arrays that do not fit in the cache.
+
+What is true after it: the private `windowSums` does the same operations in the same order, 4096
+outputs at a time. Checked against 4.3.0 on 864 000 epochs of three axes with gaps, derivative 0
+and 1, at 1 and 10 Hz: bitwise. PATCH. Predicted: the fast tier 908 (907 + 1,
+`outputsInBlocksAreTheOutputsAlone`: more than one block, regular and irregular steps, bitwise).
+
+---
+
 ## Noise models of in-orbit and future instruments, release 4.3.0 — 2026-12-28; scope frozen 2026-12-28
 
 The owner, 2026-12-28, on routeB's mission simulation: "Add the missing noise models. Make a deep

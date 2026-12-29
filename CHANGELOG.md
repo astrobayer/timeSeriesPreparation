@@ -3,6 +3,12 @@
 Semantic versioning (`ci-actions/VERSIONING.md`); `+timeSeriesPreparation/Contents.m`
 is the single version source. Work packages are the rows of `docs/CONCEPT.md` 10.1.
 
+## 4.3.1 — 2026-12-29
+
+- `crnApply` sums its window for 4096 outputs at a time and reads outputs a constant step apart as
+  a range: 11 times faster for a day of 10 Hz input at 1 Hz output, 1.8 times at 10 Hz output. The
+  operations and their order are the same, so every result is bitwise the one before.
+
 ## 4.3.0 — 2026-12-28
 
 - `noiseReference` gains twelve published models beside the four it had: ranging `LRI-inorbit`,

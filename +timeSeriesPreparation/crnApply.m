@@ -91,7 +91,7 @@ function out = crnApply(arc, kernel, varargin)
 %   See also timeSeriesPreparation.crnKernel, timeSeriesPreparation.Arc.
 %
 %   ---------------------------------------------------------------------
-%   timeSeriesPreparation v4.3.0 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
+%   timeSeriesPreparation v4.3.1 | 2026-12-05 14:00 (CET, UTC+01:00) | Matthias Weigelt with the help of Claude Code (Anthropic)
 
     arguments
         arc (1,1) timeSeriesPreparation.Arc
@@ -153,15 +153,8 @@ function out = crnApply(arc, kernel, varargin)
     inside = outRow - Nh >= 1 & outRow + Nh <= L;
     iv = outRow(inside);
     y = zeros(numel(iv), size(x, 2));
-    % A derivative kernel sums to 0, so the window's centre value can be
-    % subtracted first; a large offset (an LRI range) then keeps its
-    % absolute precision (S-005). The filter (Derivative 0) sums to dcGain.
-    xc = zeros(numel(iv), size(x, 2));
-    if options.Derivative > 0
-        xc = x(iv, :);
-    end
-    for n = -Nh:Nh
-        y = y + taps(n + Nh + 1) * (x(iv - n, :) - xc);
+    for c = 1:size(x, 2)
+        y(:, c) = windowSums(x(:, c), iv, taps, options.Derivative > 0);
     end
     obs = NaN(numel(tOut), size(x, 2));
     obs(inside, :) = y;
@@ -173,6 +166,31 @@ function out = crnApply(arc, kernel, varargin)
         "Nf", 2 * Nh + 1, "fs", kernel.fs, "derivative", options.Derivative, ...
         "dcGain", kernel.dcGain, "source", kernel.source), Units = units);
     out = addLayer(out, "crnWindow", any(isnan(obs), 2));
+end
+
+function y = windowSums(x, rows, taps, centred)
+% y(j) = sum over n = -Nh..Nh, in this order, of taps(n) (x(rows(j) - n) - centre).
+% A derivative kernel sums to 0, so the window's centre value can be subtracted first (centred); a
+% large offset (an LRI range) then keeps its absolute precision (S-005). The filter (Derivative 0)
+% sums to dcGain.
+% 4096 outputs at a time, so the partial sums stay in the cache, and rows a constant step apart
+% are read as a range: the same operations in the same order, a tenth of the time (4.3.1).
+Nh = (numel(taps) - 1) / 2;
+y = zeros(numel(rows), 1);
+step = unique(diff(rows));
+block = 4096;
+for first = 1:block:numel(rows)
+    out = first:min(first + block - 1, numel(rows));
+    r = rows(out);
+    if isscalar(step), r = r(1):step:r(end); end
+    centre = 0;
+    if centred, centre = x(r); end
+    s = zeros(numel(out), 1);
+    for n = -Nh:Nh
+        s = s + taps(n + Nh + 1) * (x(r - n) - centre);
+    end
+    y(out) = s;
+end
 end
 
 function data = dataArguments(data)
