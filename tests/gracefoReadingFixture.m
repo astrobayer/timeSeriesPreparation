@@ -10,7 +10,7 @@ function f = gracefoReadingFixture(testCase, name)
 %     tests/realdata; the files themselves did not change (SHA-256 of
 %     THR1B_2020-01-01_C_04.txt, TN-01_SOE.txt, MAS1B_2020-01-01_C_04.txt
 %     and ACC1B_2008-01-01_A_02.dat equal at gracefoReading v2.2.0 and
-%     v6.0.1). Older gracefoReadings are not searched: CI pins one version
+%     v6.1.1). Older gracefoReadings are not searched: CI pins one version
 %     and this helper reads that version's layout (4.1.1 or later).
 %
 %     testCase  matlab.unittest.TestCase scalar, the calling test.

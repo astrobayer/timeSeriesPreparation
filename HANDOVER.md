@@ -10,6 +10,17 @@ restates:
 
 ---
 
+## CI on the latest releases of its siblings — 2026-12-30; no release; scope frozen 2026-12-30
+
+The owner, 2026-12-30, on what ci-admin's survey reports: "fix the older versions and the routeB
+survey entries too". What is true after it: CI checks out gracefoReading v6.1.1 (was v6.0.1) and
+lsqvce v10.4.0 (was v10.0.1) for both jobs, and ci-actions v3.1.1 (was v2.1.2) for the audit and
+the documentation check, whose two folders are identical at both tags. The five excerpts the fast
+tests read are byte-identical at gracefoReading v6.0.1 and v6.1.1. No code and no tolerance
+changes. Predicted: the fast tier unchanged, 908.
+
+---
+
 ## crnApply's speed, release 4.3.1 — 2026-12-29; scope frozen 2026-12-29
 
 The owner, 2026-12-28, on the speed of routeB: "Fix the issue in other toolboxes as well. You are

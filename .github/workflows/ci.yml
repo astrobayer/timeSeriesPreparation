@@ -38,8 +38,8 @@
 #   gracefoReading.poolFiles (2.2.0 or later; TestPoolDayFile checks it on
 #   every pull request). The fast tests read gracefoReading's committed
 #   excerpts from tests/data/realdata (gracefoReading 4.1.1 or later;
-#   tests/gracefoReadingFixture.m), hence gracefoReading v6.0.1 below,
-#   the latest release (4.0.2; v2.2.0 before it hid the move).
+#   tests/gracefoReadingFixture.m), hence gracefoReading v6.1.1 below,
+#   the latest release (2026-12-30; v2.2.0 until 4.0.2 hid the move).
 #
 # PINS
 #   ci-actions by immutable tag (its README: a moving tag would change this
@@ -93,7 +93,7 @@ permissions:
 
 jobs:
   # The gate on the local runner through the organisation's shared workflow
-  # (ci-actions matlab-local v2.1.2): MATLAB probe, checkout, siblings and
+  # (ci-actions matlab-local v3.1.0): MATLAB probe, checkout, siblings and
   # upload live there; the pool reaches MATLAB as DATAPOOL (header, DATA
   # POOL). Check: "local / MATLAB local", the only one since 2026-12-09.
   # Siblings pinned to release tags: the minimum version tested moves in the
@@ -101,7 +101,7 @@ jobs:
   #
   # The audit and the documentation check (the shared actions matlab-audit
   # and matlab-docs, formerly a hosted job `audit`) run first in the same
-  # job, from a sibling checkout of ci-actions at the same tag (input
+  # job, from a sibling checkout of ci-actions at its newest tag (input
   # `script`, Git Bash on A8): a pull request costs no GitHub-hosted minute.
   local:
     uses: astrobayer/ci-actions/.github/workflows/matlab-local.yml@v3.1.0
@@ -126,9 +126,9 @@ jobs:
       # needs more: set by the tier.
       timeout-minutes: ${{ (inputs.tier == '' || inputs.tier == 'fast') && 8 || 60 }}
       siblings: >-
-        [{"repository": "astrobayer/gracefoReading", "ref": "v6.0.1", "path": "deps/gracefoReading"},
-         {"repository": "astrobayer/lsqvce", "ref": "v10.0.1", "path": "deps/lsqvce"},
-         {"repository": "astrobayer/ci-actions", "ref": "v2.1.2", "path": "deps/ci-actions"}]
+        [{"repository": "astrobayer/gracefoReading", "ref": "v6.1.1", "path": "deps/gracefoReading"},
+         {"repository": "astrobayer/lsqvce", "ref": "v10.4.0", "path": "deps/lsqvce"},
+         {"repository": "astrobayer/ci-actions", "ref": "v3.1.1", "path": "deps/ci-actions"}]
       command: |
         tier = "${{ inputs.tier || 'fast' }}";
         if tier == "deep"
@@ -164,8 +164,8 @@ jobs:
     with:
       timeout-minutes: 15
       siblings: >-
-        [{"repository": "astrobayer/gracefoReading", "ref": "v6.0.1", "path": "deps/gracefoReading"},
-         {"repository": "astrobayer/lsqvce", "ref": "v10.0.1", "path": "deps/lsqvce"}]
+        [{"repository": "astrobayer/gracefoReading", "ref": "v6.1.1", "path": "deps/gracefoReading"},
+         {"repository": "astrobayer/lsqvce", "ref": "v10.4.0", "path": "deps/lsqvce"}]
       artifacts: artifacts/
       shards: |
         [{"name": "fast", "command": "runTest_timeSeriesPreparation('fast', 'Exit', true);"}]
